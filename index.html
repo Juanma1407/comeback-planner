@@ -462,6 +462,36 @@ body::before{animation:drift 22s ease-in-out infinite;will-change:transform}
 .trend path.ln{stroke-dasharray:700;stroke-dashoffset:700;animation:draw 1.3s var(--ease) .15s forwards}
 .gradeneed{margin:8px 2px 0;color:var(--mu)}
 
+/* ---------- Christmas theme ---------- */
+html[data-theme=christmas]{
+  --bg:#050b08;--panel:#0b1510;--panel2:#10201a;
+  --line:rgba(232,196,90,.22);--line2:rgba(255,255,255,.08);
+  --gold:#e3c15a;--gold2:#fbe7a1;--goldd:#8f7a2c;
+  --tx:#f3efe4;--mu:#93a39a;--mu2:#6d7f75;
+  --red:#e0424e;--green:#2f9e5f;
+}
+html[data-theme=christmas] body::before{background:radial-gradient(900px 520px at 90% -8%,rgba(224,66,78,.20),transparent 60%),radial-gradient(800px 560px at -10% 108%,rgba(47,158,95,.20),transparent 60%)}
+html[data-theme=christmas] body::after{background-image:linear-gradient(rgba(79,209,139,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(79,209,139,.045) 1px,transparent 1px)}
+html[data-theme=christmas] #goldGrad stop:first-child{stop-color:#8ff0b8}
+html[data-theme=christmas] #goldGrad stop:last-child{stop-color:#2f9e5f}
+html[data-theme=christmas] .btn.pri{background:linear-gradient(135deg,#ff6b74,#c4262f);color:#fff;box-shadow:0 6px 20px rgba(224,66,78,.35)}
+html[data-theme=christmas] .hero h1{background-image:linear-gradient(95deg,#ffffff 0%,#ffb3b8 55%,#fbe7a1 100%)}
+html[data-theme=christmas] .bar>i{background:linear-gradient(90deg,#1f7a48,#3fbf7a,#fbe7a1);box-shadow:0 0 12px rgba(63,191,122,.45)}
+html[data-theme=christmas] .side{background:linear-gradient(180deg,rgba(8,16,12,.92),rgba(5,11,8,.92))}
+html[data-theme=christmas] .nb.on{border-color:rgba(224,66,78,.55);background:linear-gradient(90deg,rgba(224,66,78,.18),rgba(224,66,78,.04))}
+html[data-theme=christmas] .card{background:linear-gradient(180deg,rgba(18,34,26,.78),rgba(10,20,15,.88))}
+html[data-theme=christmas] .banner{border-color:rgba(224,66,78,.35)}
+html[data-theme=christmas] .spk{background:radial-gradient(circle,#fff,#ff8a92);box-shadow:0 0 8px rgba(255,138,146,.9)}
+html[data-theme=christmas] .rip{background:rgba(255,160,168,.32)}
+html[data-theme=christmas] .topbar{background:rgba(5,11,8,.86)}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:55}
+#lights{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:20px;pointer-events:none;z-index:56}
+#lights .wire{position:absolute;left:0;right:0;top:5px;height:6px;border-top:1.5px solid rgba(255,255,255,.18);border-radius:50%/100% 100% 0 0}
+#lights b{position:absolute;width:7px;height:10px;margin-left:-3.5px;border-radius:50% 50% 55% 55%;background:var(--c);box-shadow:0 0 10px 2px var(--c);animation:twinkle 2.4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:1;filter:brightness(1.15)}50%{opacity:.35;filter:brightness(.7)}}
+.seg button.on{background:rgba(212,175,55,.16);color:var(--gold2)}
+@media print{#snow,#lights{display:none}}
+
 </style>
 </head>
 <body>
@@ -1068,7 +1098,7 @@ function defaults(){
     v:1,created:fmt(N),weekStart:fmt(weekStart(N)),
     settings:{
       name:'',city:'',text:{},
-      hourlyRate:'',taxPct:'',payWeeks:'',payday:'',paycheckNet:'',hoursTarget:0,notify:false,lastExport:'',welcomeDismissed:false,
+      theme:'christmas',snow:true,lights:true,hourlyRate:'',taxPct:'',payWeeks:'',payday:'',paycheckNet:'',hoursTarget:0,notify:false,lastExport:'',welcomeDismissed:false,
       clockOut:{0:'21:10',1:'21:10',2:'21:10',3:'21:10',4:'21:10',5:'21:10',6:'20:10'},
       targets:{gym:4,muayMin:2,muayMax:3,steps:10000,proteinMin:160,proteinMax:180,sleep:8},
       links:{jarvis:'',notebook:'',claude:''}
@@ -1220,6 +1250,13 @@ function countdownTiles(){
 }
 
 /* ---------- banners ---------- */
+function xmasLine(now){
+  if(S.settings.theme!=='christmas')return '';
+  const n=diffDays(fmt(now),now.getFullYear()+'-12-25');
+  if(n>0&&n<=40)return ` · <b class="gold">${n} day${n===1?'':'s'} to Christmas</b>`;
+  if(n===0)return ' · <b class="gold">Merry Christmas!</b>';
+  return '';
+}
 function gradeNeed(c){
   if(c.current===''||c.current==null)return '';
   const w=(c.finalWeight===''||c.finalWeight==null?20:Number(c.finalWeight))/100,cur=Number(c.current),tg=Number(c.target||90);
@@ -1337,7 +1374,7 @@ function pageToday(){
   const welcome=(!S.settings.welcomeDismissed)?`<div class="banner" data-k="bn-welcome"><div class="ico">★</div><div class="bt"><b>Welcome${S.settings.name?', '+esc(S.settings.name):''}. A few quick things to set first:</b><span>${esc(S.settings.text.welcome||'1) Week → add your shifts and routine · 2) College → add your classes · 3) Money → add your bills and savings goals.')}</span></div><button class="btn sm" type="button" data-act="dismissWelcome">Got it</button></div>`:'';
 
   return `<div class="page" data-k="page-today">
-    <div class="hero"><div><div class="eyebrow">${esc(S.settings.text.eyebrow||'Comeback HQ')}</div><h1>${greet}${S.settings.name?', '+esc(S.settings.name):''}.</h1><p>${dlong(now)}${S.settings.city?' · '+esc(S.settings.city):''}</p><button class="btn sm" type="button" data-act="copySummary" style="margin-top:10px">Copy today’s summary</button></div>${ring(score,100,'today')}</div>
+    <div class="hero"><div><div class="eyebrow">${esc(S.settings.text.eyebrow||'Comeback HQ')}${S.settings.theme==='christmas'?' 🎄':''}</div><h1>${greet}${S.settings.name?', '+esc(S.settings.name):''}.</h1><p>${dlong(now)}${S.settings.city?' · '+esc(S.settings.city):''}${xmasLine(now)}</p><button class="btn sm" type="button" data-act="copySummary" style="margin-top:10px">Copy today’s summary</button></div>${ring(score,100,'today')}</div>
     ${welcome}${banners()}${countdownTiles()}
     <div class="grid g2">
       <div class="stack">
@@ -1666,6 +1703,7 @@ function pageSettings(){
     <div class="grid g2e">
       <div class="stack">
         ${card('Sync',`<div class="set-row"><div class="lbl"><b>Status: <span class="gold">${esc(SYNC_TXT[st]||'')}</span></b><span>${esc(syncMsg)}</span>${(st==='offline'&&sync.err)?`<span style="color:var(--warn);word-break:break-word">Details: ${esc(sync.err)}</span>`:''}</div></div>${dbtn}${(!isArt()&&sbCfg())?(sbSess?`<div class="set-row"><div class="lbl"><b>Signed in</b><span>${esc(sbSess.email)}</span></div><button class="btn" type="button" data-act="signOut">Sign out</button></div>`:`<div class="set-row"><div class="lbl"><b>Sign in or create an account</b><span>Use the same email and password on every device.</span></div><button class="btn pri" type="button" data-act="signIn">Sign in</button></div>`):''}<p class="tiny" style="margin-top:8px">Only you can read your synced data. If two devices change the same area within seconds, the later change wins.</p>`)}
+        ${card('Theme',`<div class="set-row"><div class="lbl"><b>Look</b><span>Switch any time — your data never changes.</span></div><div class="seg"><button type="button" class="${cfg.theme==='christmas'?'on':''}" data-act="theme" data-v="christmas">🎄 Christmas</button><button type="button" class="${cfg.theme!=='christmas'?'on':''}" data-act="theme" data-v="classic">Classic gold</button></div></div>${cfg.theme==='christmas'?`<div class="set-row"><div class="lbl"><b>Falling snow</b><span>Gentle snowfall over the app.</span></div>${cbx('settings.snow',cfg.snow!==false,'Falling snow')}</div><div class="set-row"><div class="lbl"><b>String lights</b><span>Twinkling lights along the top.</span></div>${cbx('settings.lights',cfg.lights!==false,'String lights')}</div>`:''}`)}
         ${card('About you',`<div class="row2"><label class="fld"><span>First name</span>${inp('settings.name',cfg.name,{ph:'Shown in the greeting'})}</label><label class="fld"><span>City (optional)</span>${inp('settings.city',cfg.city,{ph:'e.g. Austin, TX'})}</label></div>`)}
         ${card('Backup',`<div class="set-row"><div class="lbl"><b>Download a backup</b><span>${le?'Last backup: '+dnice(le):'No backup yet'} · saves a .json file you can keep anywhere</span></div><button class="btn pri" type="button" data-act="export">Download</button></div>
           <div class="set-row"><div class="lbl"><b>Restore from a backup</b><span>Pick a backup file. This replaces what is in the planner now (with undo).</span></div><button class="btn" type="button" data-act="import">Choose file…</button></div>
@@ -1702,6 +1740,7 @@ function buildShell(){
 }
 
 function render(fresh){
+  applyTheme();
   const main=$('#main');
   const html=(PAGES[ui.page]||pageToday)();
   if(fresh||!main.firstElementChild){main.innerHTML=html;afterFresh();}
@@ -1809,6 +1848,7 @@ const A={
     pushUndo();
     S=defaults();saveNow();render(true);toast('Planner reset to the starter plan',true);
   },
+  theme:el=>{S.settings.theme=el.dataset.v;commit();},
   trend:el=>{ui.trend=el.dataset.m;render();},
   copySummary:async()=>{
     const t=todaySummary();
@@ -1875,6 +1915,56 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();
 /* ---------- start ---------- */
 S=load();
 buildShell();
+/* ---- seasonal theme: snow + string lights ---- */
+let snowRAF=0,flakes=[];
+const calm=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function applyTheme(){
+  const xm=S.settings.theme==='christmas';
+  document.documentElement.dataset.theme=xm?'christmas':'classic';
+  const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=xm?'#050a07':'#060608';
+  setLights(xm&&S.settings.lights!==false);
+  setSnow(xm&&S.settings.snow!==false);
+}
+function setLights(on){
+  let el=document.getElementById('lights');
+  if(!on){if(el)el.remove();return;}
+  const n=Math.ceil(innerWidth/34);
+  if(el&&el.dataset.n==String(n))return;
+  if(el)el.remove();
+  el=document.createElement('div');el.id='lights';el.dataset.n=n;el.setAttribute('aria-hidden','true');
+  const cols=['#ff4d5a','#f4dc8a','#4fd18b','#6fb8ff'];
+  let h='<i class="wire"></i>';
+  for(let i=0;i<n;i++){const c=cols[i%4];h+=`<b style="left:${(i+.5)/n*100}%;--c:${c};animation-delay:${(i*0.37%2.4).toFixed(2)}s;top:${4+Math.sin(i/n*Math.PI*6)*2.5}px"></b>`;}
+  el.innerHTML=h;document.body.appendChild(el);
+}
+function setSnow(on){
+  let cv=document.getElementById('snow');
+  if(!on||calm()){cancelAnimationFrame(snowRAF);snowRAF=0;if(cv)cv.remove();return;}
+  if(cv&&snowRAF)return;
+  if(!cv){cv=document.createElement('canvas');cv.id='snow';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);}
+  const g=cv.getContext('2d');let W=0,H=0,dpr=Math.min(devicePixelRatio||1,2);
+  const size=()=>{W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';g.setTransform(dpr,0,0,dpr,0,0);};
+  size();addEventListener('resize',size);
+  const N=Math.round(Math.min(110,Math.max(45,W/13)));
+  const mk=top=>({x:Math.random()*W,y:top?-10:Math.random()*H,r:.8+Math.random()*2.6,v:.35+Math.random()*1.1,w:Math.random()*Math.PI*2,a:.35+Math.random()*.55});
+  flakes=Array.from({length:N},()=>mk(false));
+  let t0=performance.now();
+  const tick=t=>{
+    snowRAF=requestAnimationFrame(tick);
+    if(document.hidden)return;
+    const dt=Math.min(40,t-t0)/16.7;t0=t;
+    g.clearRect(0,0,W,H);
+    for(const f of flakes){
+      f.y+=f.v*(.6+f.r*.28)*dt;f.w+=.012*dt;f.x+=Math.sin(f.w)*.45*dt;
+      if(f.y>H+6){Object.assign(f,mk(true));}
+      if(f.x<-8)f.x=W+8;else if(f.x>W+8)f.x=-8;
+      g.beginPath();g.fillStyle=`rgba(255,255,255,${f.a})`;g.shadowColor='rgba(255,255,255,.6)';g.shadowBlur=f.r*2;
+      g.arc(f.x,f.y,f.r,0,Math.PI*2);g.fill();
+    }
+  };
+  snowRAF=requestAnimationFrame(tick);
+}
 const h0=pageOf(location.hash.slice(1));
 if(PAGES[h0])ui.page=h0;
 if(firstRun)saveNow();
@@ -1905,7 +1995,6 @@ function drawAppIcon(){
   return c.toDataURL('image/png');
 }
 /* ---- small delights: ripple + sparkle ---- */
-const calm=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function burst(x,y,n){
   if(calm())return;
   for(let i=0;i<n;i++){
