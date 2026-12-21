@@ -952,17 +952,18 @@ async function sbAuth(mode,email,pw){
 }
 const sbAdapter={doc:id=>({set:async({t,json})=>{
   const r=await sbFetch('/rest/v1/planner_docs?on_conflict=user_id,doc_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{doc_id:id,t,json}])});
-  if(!r.ok)throw new Error('push '+r.status);
+  if(!r.ok){let tx='';try{tx=(await r.text()).slice(0,220);}catch(e){}sync.err='Saving: '+r.status+' '+tx;throw new Error('push '+r.status);}
 }})};
 async function sbPoll(){
   if(!sbSess||sync.polling)return;
   sync.polling=true;
   try{
     const r=await sbFetch('/rest/v1/planner_docs?select=doc_id,t,json');
-    if(!r.ok){if(sbSess)setStatus(r.status===401?'signin':'offline');return;}
+    if(!r.ok){let tx='';try{tx=(await r.text()).slice(0,220);}catch(e){}sync.err='Reading: '+r.status+' '+tx;if(sbSess)setStatus(r.status===401?'signin':'offline');return;}
+    sync.err='';
     const rows=await r.json();
     handleSnap({metadata:{fromCache:false,hasPendingWrites:false},docs:rows.map(x=>({id:x.doc_id,data:()=>({t:x.t,json:x.json})}))});
-  }catch(e){if(sbSess)setStatus('offline');}
+  }catch(e){sync.err='Network: '+(e&&e.message||e);if(sbSess)setStatus('offline');}
   finally{sync.polling=false;}
 }
 function sbSignedOut(){
@@ -1560,7 +1561,7 @@ function pageSettings(){
     ${pageHead('Settings','Backup, reminders and housekeeping')}
     <div class="grid g2e">
       <div class="stack">
-        ${card('Sync',`<div class="set-row"><div class="lbl"><b>Status: <span class="gold">${esc(SYNC_TXT[st]||'')}</span></b><span>${esc(syncMsg)}</span></div></div>${dbtn}${(!isArt()&&sbCfg())?(sbSess?`<div class="set-row"><div class="lbl"><b>Signed in</b><span>${esc(sbSess.email)}</span></div><button class="btn" type="button" data-act="signOut">Sign out</button></div>`:`<div class="set-row"><div class="lbl"><b>Sign in or create an account</b><span>Use the same email and password on every device.</span></div><button class="btn pri" type="button" data-act="signIn">Sign in</button></div>`):''}<p class="tiny" style="margin-top:8px">Only you can read your synced data. If two devices change the same area within seconds, the later change wins.</p>`)}
+        ${card('Sync',`<div class="set-row"><div class="lbl"><b>Status: <span class="gold">${esc(SYNC_TXT[st]||'')}</span></b><span>${esc(syncMsg)}</span>${(st==='offline'&&sync.err)?`<span style="color:var(--warn);word-break:break-word">Details: ${esc(sync.err)}</span>`:''}</div></div>${dbtn}${(!isArt()&&sbCfg())?(sbSess?`<div class="set-row"><div class="lbl"><b>Signed in</b><span>${esc(sbSess.email)}</span></div><button class="btn" type="button" data-act="signOut">Sign out</button></div>`:`<div class="set-row"><div class="lbl"><b>Sign in or create an account</b><span>Use the same email and password on every device.</span></div><button class="btn pri" type="button" data-act="signIn">Sign in</button></div>`):''}<p class="tiny" style="margin-top:8px">Only you can read your synced data. If two devices change the same area within seconds, the later change wins.</p>`)}
         ${card('About you',`<div class="row2"><label class="fld"><span>First name</span>${inp('settings.name',cfg.name,{ph:'Shown in the greeting'})}</label><label class="fld"><span>City (optional)</span>${inp('settings.city',cfg.city,{ph:'e.g. Austin, TX'})}</label></div>`)}
         ${card('Backup',`<div class="set-row"><div class="lbl"><b>Download a backup</b><span>${le?'Last backup: '+dnice(le):'No backup yet'} · saves a .json file you can keep anywhere</span></div><button class="btn pri" type="button" data-act="export">Download</button></div>
           <div class="set-row"><div class="lbl"><b>Restore from a backup</b><span>Pick a backup file. This replaces what is in the planner now (with undo).</span></div><button class="btn" type="button" data-act="import">Choose file…</button></div>
