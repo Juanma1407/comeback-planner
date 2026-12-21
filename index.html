@@ -437,6 +437,31 @@ dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(5px);animation:f
 .saved[data-s=offline] i{background:var(--warn);box-shadow:0 0 8px var(--warn)}
 .saved[data-s=local] i{background:var(--mu2);box-shadow:none}
 
+/* ---------- polish ---------- */
+@keyframes drift{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-2%,1.5%,0) scale(1.05)}}
+@keyframes shine{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+@keyframes sheen{to{transform:translateX(100%)}}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+@keyframes draw{to{stroke-dashoffset:0}}
+body::before{animation:drift 22s ease-in-out infinite;will-change:transform}
+.hero h1{background-size:220% 100%;animation:shine 8s ease-in-out infinite}
+.btn{position:relative;overflow:hidden}
+.btn:active{transform:scale(.96)}
+.rip{position:absolute;border-radius:50%;background:rgba(244,220,138,.38);transform:scale(0);opacity:.9;animation:rip .6s ease-out forwards;pointer-events:none}
+.spk{position:fixed;width:var(--s,5px);height:var(--s,5px);margin:-2px 0 0 -2px;border-radius:50%;background:radial-gradient(circle,#fff4cc,#d4af37);box-shadow:0 0 8px rgba(244,220,138,.9);pointer-events:none;z-index:99;animation:spark .8s var(--ease) forwards}
+.bar>i{position:relative;overflow:hidden}
+.bar>i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-100%);animation:sheen 3.4s ease-in-out infinite}
+.card{transition:transform .35s var(--ease),border-color .3s,box-shadow .35s}
+@media (hover:hover){.card:hover{transform:translateY(-2px);border-color:rgba(212,175,55,.32);box-shadow:0 16px 44px rgba(0,0,0,.45)}.btn:hover{transform:translateY(-1px)}.tile{transition:transform .3s var(--ease),border-color .3s}.tile:hover{transform:translateY(-2px);border-color:rgba(212,175,55,.3)}}
+.item.done .txt,.prio.done input[type=text]{transition:opacity .3s,text-decoration-color .3s}
+.trendwrap{position:relative;height:96px}
+.trend{width:100%;height:96px;display:block}
+.tdot{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#d4af37;box-shadow:0 0 8px rgba(212,175,55,.6);animation:pop .5s var(--ease) .9s both}
+.tdot.last{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;background:#f4dc8a;box-shadow:0 0 14px rgba(244,220,138,.9)}
+.trend path.ln{stroke-dasharray:700;stroke-dashoffset:700;animation:draw 1.3s var(--ease) .15s forwards}
+.gradeneed{margin:8px 2px 0;color:var(--mu)}
+
 </style>
 </head>
 <body>
@@ -542,11 +567,28 @@ function load(){
 }
 let saveTimer=null,lastSaved=0;
 function save(){clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,150);}
+function addMonthsStr(s,n){
+  const d=parse(s),day=d.getDate(),x=new Date(d.getFullYear(),d.getMonth()+n,1,12);
+  x.setDate(Math.min(day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return fmt(x);
+}
+function rollBills(){
+  let ch=false;
+  (S.bills||[]).slice().forEach(b=>{
+    if(b.paid&&b.date&&!b.rolled&&(b.repeat==='Monthly'||b.repeat==='Weekly')){
+      b.rolled=true;
+      S.bills.push({id:uid(),t:b.t,amount:b.amount,date:b.repeat==='Monthly'?addMonthsStr(b.date,1):fmt(addDays(parse(b.date),7)),paid:false,note:b.note||'',repeat:b.repeat});
+      ch=true;
+    }
+  });
+  return ch;
+}
 function saveNow(){
+  const rolled=rollBills();
   try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true;lastSaved=Date.now();}
   catch(e){storageOK=false;}
   updateSaved();
   if(sync.on&&sync.ready)schedulePush();
+  if(rolled&&typeof render==='function'){toast('Next repeat of that bill added');render();}
 }
 window.addEventListener('beforeunload',()=>{if(saveTimer){clearTimeout(saveTimer);saveNow();}});
 const SYNC_TXT={signin:'Sign in to sync',local:'Saved on this device',connecting:'Connecting…',synced:'Synced ✓',saving:'Syncing…',offline:'Offline — will sync later'};
@@ -678,7 +720,7 @@ const DAYSOPT=[];
 const ENT={
   task:{list:'tasks',label:'task',fields:[{k:'t',label:'What needs doing?',req:1},{pair:[{k:'due',label:'Due date',type:'date'},{k:'area',label:'Area',type:'select',opts:['Life','College','Money','Work','Body','Project','Content','Guitar']}]},{k:'weekly',label:'Repeats every week (unchecks on weekly reset)',type:'check'}],make:()=>({id:uid(),t:'',done:false,due:'',area:'Life',weekly:false})},
   deadline:{list:'deadlines',label:'deadline',fields:[{k:'t',label:'Deadline',req:1,ph:'e.g. ENGL essay 1 due'},{pair:[{k:'date',label:'Date',type:'date'},{k:'course',label:'Class',type:'select',opts:'COURSES'}]}],make:()=>({id:uid(),t:'',date:'',course:'',done:false})},
-  bill:{list:'bills',label:'bill',fields:[{k:'t',label:'What is it?',req:1,ph:'e.g. Rent, phone bill'},{pair:[{k:'amount',label:'Amount ($)',type:'number'},{k:'date',label:'Due date',type:'date'}]},{k:'note',label:'Note',ph:'optional'}],make:()=>({id:uid(),t:'',amount:'',date:'',paid:false,note:''})},
+  bill:{list:'bills',label:'bill',fields:[{k:'t',label:'What is it?',req:1,ph:'e.g. Rent, phone bill'},{pair:[{k:'amount',label:'Amount ($)',type:'number'},{k:'date',label:'Due date',type:'date'}]},{k:'repeat',label:'Repeats',type:'select',opts:['No repeat','Monthly','Weekly']},{k:'note',label:'Note',ph:'optional'}],make:()=>({id:uid(),t:'',amount:'',date:'',paid:false,note:'',repeat:'No repeat'})},
   weekly:{list:'weekly',label:'weekly cost',fields:[{k:'t',label:'Weekly cost',req:1,ph:'e.g. Groceries'},{k:'amount',label:'Amount per week ($)',type:'number'}],make:()=>({id:uid(),t:'',amount:'',done:false})},
   expense:{list:'expenses',label:'expense',fields:[{k:'t',label:'What did you spend on?',req:1},{pair:[{k:'amount',label:'Amount ($)',type:'number'},{k:'date',label:'Date',type:'date'}]},{k:'cat',label:'Category',type:'select',opts:['Food','Gas / car','Fun','School','Gym / health','Business','Other']}],make:()=>({id:uid(),t:'',amount:'',date:todayKey(),cat:'Other'})},
   saving:{list:'savings',label:'savings goal',fields:[{k:'t',label:'Goal name',req:1,ph:'e.g. Car savings'},{pair:[{k:'target',label:'Target ($)',type:'number'},{k:'saved',label:'Saved so far ($)',type:'number'}]},{k:'note',label:'Note',ph:'optional'}],make:()=>({id:uid(),t:'',target:'',saved:0,note:''})},
@@ -688,7 +730,7 @@ const ENT={
   project:{list:'projects',label:'project',fields:[{k:'name',label:'Project name',req:1},{k:'status',label:'Status',type:'select',opts:['Active','Planning','Paused','Later','Done']},{pair:[{k:'ctrLabel',label:'Weekly counter label',ph:'e.g. Work sessions'},{k:'ctrTarget',label:'Weekly target',type:'number'}]},{k:'link',label:'Link (optional)',type:'url',ph:'https://'}],make:()=>({id:uid(),name:'',status:'Planning',progress:0,next:'',notes:'',link:'',ctrLabel:'Work sessions',count:0,ctrTarget:2})},
   countdown:{list:'countdowns',label:'countdown',fields:[{k:'t',label:'What are you counting down to?',req:1},{k:'date',label:'Date',type:'date',req:1}],make:()=>({id:uid(),t:'',date:''})},
   block:{list:'schedule',label:'time block',fields:[{k:'title',label:'Title',req:1,ph:'e.g. Study block'},{k:'type',label:'Type',type:'select',opts:[['study','Study'],['work','Work'],['gym','Gym'],['muay','Muay Thai'],['plan','Plan'],['other','Other']]},{pair:[{k:'start',label:'Starts',type:'time'},{k:'end',label:'Ends',type:'time'}]},{k:'days',label:'Repeats every week on',type:'days'},{k:'date',label:'…or a single date only (overrides the days above)',type:'date'}],make:()=>({id:uid(),title:'',type:'study',days:[],start:'18:00',end:'19:00',date:''})},
-  class:{list:'classes',label:'class',fields:[{pair:[{k:'code',label:'Course code',req:1},{k:'name',label:'Course name'}]},{k:'days',label:'Meets on',type:'days'},{pair:[{k:'start',label:'Starts',type:'time'},{k:'end',label:'Ends',type:'time'}]},{pair:[{k:'startDate',label:'First day',type:'date'},{k:'mode',label:'Format',type:'select',opts:['In person','Online','Hybrid']}]},{k:'room',label:'Room / notes',ph:'optional'}],make:()=>({id:uid(),code:'',name:'',days:[],start:'',end:'',startDate:'',mode:'In person',room:'',color:'#a99cff',current:'',target:90,notebook:'',claude:''})}
+  class:{list:'classes',label:'class',fields:[{pair:[{k:'code',label:'Course code',req:1},{k:'name',label:'Course name'}]},{k:'days',label:'Meets on',type:'days'},{pair:[{k:'start',label:'Starts',type:'time'},{k:'end',label:'Ends',type:'time'}]},{pair:[{k:'startDate',label:'First day',type:'date'},{k:'mode',label:'Format',type:'select',opts:['In person','Online','Hybrid']}]},{k:'room',label:'Room / notes',ph:'optional'},{k:'finalWeight',label:'Final exam weight (% of grade)',type:'number',ph:'20'}],make:()=>({id:uid(),code:'',name:'',days:[],start:'',end:'',startDate:'',mode:'In person',room:'',color:'#a99cff',current:'',target:90,finalWeight:20,notebook:'',claude:''})}
 };
 function resolveFields(name){
   const ent=ENT[name];
@@ -739,9 +781,9 @@ function ask(msg,o={}){
     dlg.showModal();
   });
 }
-function showBackupText(data){
+function showBackupText(data,title,help){
   const dlg=$('#dlg');if(dlg.open)dlg.close();
-  dlg.innerHTML=`<div class="dform"><h2>Your backup</h2><p class="sub">Copy this text and keep it somewhere safe (a note to yourself works). To restore later, save it as a file ending in .json and use Settings → Choose file.</p><textarea readonly rows="8" style="font:12px/1.4 ui-monospace,monospace" id="bk"></textarea><div class="dacts"><span class="sp"></span><button type="button" class="btn ghost" data-q="x">Close</button><button type="button" class="btn pri" data-q="cp">Copy</button></div></div>`;
+  dlg.innerHTML=`<div class="dform"><h2>${esc(title||'Your backup')}</h2><p class="sub">${esc(help||'Copy this text and keep it somewhere safe (a note to yourself works). To restore later, save it as a file ending in .json and use Settings → Choose file.')}</p><textarea readonly rows="8" style="font:12px/1.4 ui-monospace,monospace" id="bk"></textarea><div class="dacts"><span class="sp"></span><button type="button" class="btn ghost" data-q="x">Close</button><button type="button" class="btn pri" data-q="cp">Copy</button></div></div>`;
   $('#bk',dlg).value=data;
   dlg.querySelector('[data-q=x]').onclick=()=>dlg.close();
   dlg.querySelector('[data-q=cp]').onclick=async e=>{try{await navigator.clipboard.writeText(data);e.target.textContent='Copied ✓';}catch(x){$('#bk',dlg).select();e.target.textContent='Press Ctrl/Cmd+C';}};
@@ -1026,7 +1068,7 @@ function defaults(){
     v:1,created:fmt(N),weekStart:fmt(weekStart(N)),
     settings:{
       name:'',city:'',text:{},
-      hourlyRate:'',payday:'',paycheckNet:'',hoursTarget:0,notify:false,lastExport:'',welcomeDismissed:false,
+      hourlyRate:'',taxPct:'',payWeeks:'',payday:'',paycheckNet:'',hoursTarget:0,notify:false,lastExport:'',welcomeDismissed:false,
       clockOut:{0:'21:10',1:'21:10',2:'21:10',3:'21:10',4:'21:10',5:'21:10',6:'20:10'},
       targets:{gym:4,muayMin:2,muayMax:3,steps:10000,proteinMin:160,proteinMax:180,sleep:8},
       links:{jarvis:'',notebook:'',claude:''}
@@ -1178,6 +1220,33 @@ function countdownTiles(){
 }
 
 /* ---------- banners ---------- */
+function gradeNeed(c){
+  if(c.current===''||c.current==null)return '';
+  const w=(c.finalWeight===''||c.finalWeight==null?20:Number(c.finalWeight))/100,cur=Number(c.current),tg=Number(c.target||90);
+  if(!(w>0&&w<=1))return '';
+  const need=(tg-cur*(1-w))/w;
+  let txt;
+  if(need<=0)txt=`Target secured — even a 0% final keeps you at ${tg}%.`;
+  else if(need>100)txt=`You would need ${Math.round(need)}% on the final — not reachable alone. Ask about extra credit.`;
+  else txt=`Need <b class="gold">${Math.ceil(need)}%</b> on the final (${Math.round(w*100)}% of the grade) to finish at ${tg}%.`;
+  return `<p class="tiny gradeneed">${txt}</p>`;
+}
+function todaySummary(){
+  const now=NOW(),key=fmt(now),L=[`Comeback HQ — ${dlong(now)}`];
+  const P=S.priorities[key]||{},pr=[0,1,2].map(i=>(P['p'+i]||{}).t).filter(Boolean);
+  L.push('','Top priorities:');
+  if(pr.length)pr.forEach((t,i)=>L.push(`${i+1}. ${t}`));else L.push('(not set yet)');
+  const bl=blocksFor(key);L.push('','Schedule:');
+  if(bl.length)bl.forEach(x=>L.push(`${t12(x.start)}–${t12(x.end)}  ${x.title}`));else L.push('(nothing scheduled)');
+  const open=S.tasks.filter(t=>!t.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')).slice(0,8);
+  L.push('','Open tasks:');
+  if(open.length)open.forEach(t=>L.push(`- ${t.t}${t.due?' (due '+dshort(t.due)+')':''}`));else L.push('(none)');
+  const bills=S.bills.filter(x=>!x.paid&&x.date&&diffDays(key,x.date)<=7).sort((a,b)=>a.date.localeCompare(b.date));
+  if(bills.length){L.push('','Bills due within 7 days:');bills.forEach(x=>L.push(`- ${x.t} ${x.amount!==''?money(x.amount):''} — ${dshort(x.date)}`));}
+  const cd=(S.countdowns||[]).filter(c=>c.date&&diffDays(key,c.date)>=0).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
+  if(cd.length){L.push('','Countdowns:');cd.forEach(c=>L.push(`- ${c.t}: ${relDays(diffDays(key,c.date))}`));}
+  return L.join('\n');
+}
 function banners(){
   const now=NOW(),key=fmt(now),out=[];
   if(!storageOK&&sync.status!=='synced'&&sync.status!=='saving')out.push(`<div class="banner alert" data-k="bn-store"><div class="ico">!</div><div class="bt"><b>This browser is not saving your data</b><span>Open the planner in a normal (not private) window and use Settings → Download backup.</span></div></div>`);
@@ -1191,6 +1260,10 @@ function banners(){
       out.push(`<div class="banner alert" data-k="bn-clock"><div class="ico">⏰</div><div class="bt"><b>Clock-out reminder · ${t12(co)}</b><span>Shift ends ${t12(end)}. Wrap up, then clock out on time.</span></div><button class="btn sm pri" type="button" data-act="clockedOut">I clocked out</button></div>`);
     }
   }
+  // bills due soon
+  S.bills.filter(x=>!x.paid&&x.date).map(x=>({x,n:diffDays(key,x.date)})).filter(o=>o.n>=0&&o.n<=3).sort((a,b)=>a.n-b.n).slice(0,2).forEach(o=>{
+    out.push(`<div class="banner" data-k="bn-bill-${o.x.id}"><div class="ico">$</div><div class="bt"><b>${esc(o.x.t)} due ${o.n===0?'today':o.n===1?'tomorrow':'in '+o.n+' days'}</b><span>${o.x.amount!==''?money(o.x.amount)+' · ':''}${dnice(o.x.date)}</span></div>${ui.page==='money'?'':'<button class="btn sm" type="button" data-act="nav" data-p="money">Open Money</button>'}</div>`);
+  });
   // new-week nudge
   if(diffDays(S.weekStart,key)>=7){
     out.push(`<div class="banner" data-k="bn-week"><div class="ico">↻</div><div class="bt"><b>A new week has started</b><span>Run the weekly reset to clear weekly goals and start fresh.</span></div><button class="btn sm pri" type="button" data-act="weeklyReset">Weekly reset</button></div>`);
@@ -1264,7 +1337,7 @@ function pageToday(){
   const welcome=(!S.settings.welcomeDismissed)?`<div class="banner" data-k="bn-welcome"><div class="ico">★</div><div class="bt"><b>Welcome${S.settings.name?', '+esc(S.settings.name):''}. A few quick things to set first:</b><span>${esc(S.settings.text.welcome||'1) Week → add your shifts and routine · 2) College → add your classes · 3) Money → add your bills and savings goals.')}</span></div><button class="btn sm" type="button" data-act="dismissWelcome">Got it</button></div>`:'';
 
   return `<div class="page" data-k="page-today">
-    <div class="hero"><div><div class="eyebrow">${esc(S.settings.text.eyebrow||'Comeback HQ')}</div><h1>${greet}${S.settings.name?', '+esc(S.settings.name):''}.</h1><p>${dlong(now)}${S.settings.city?' · '+esc(S.settings.city):''}</p></div>${ring(score,100,'today')}</div>
+    <div class="hero"><div><div class="eyebrow">${esc(S.settings.text.eyebrow||'Comeback HQ')}</div><h1>${greet}${S.settings.name?', '+esc(S.settings.name):''}.</h1><p>${dlong(now)}${S.settings.city?' · '+esc(S.settings.city):''}</p><button class="btn sm" type="button" data-act="copySummary" style="margin-top:10px">Copy today’s summary</button></div>${ring(score,100,'today')}</div>
     ${welcome}${banners()}${countdownTiles()}
     <div class="grid g2">
       <div class="stack">
@@ -1344,6 +1417,7 @@ function pageCollege(){
       <p class="sub" style="margin-top:6px">${when}${c.room?' · '+esc(c.room):''}</p>
       <div class="grade"><div class="l">${letter(c.current)}</div><div class="f"><label class="fld"><span>Current %</span>${inp(`classes.@${c.id}.current`,c.current,{type:'number',ph:'—',aria:c.code+' current grade'})}</label><label class="fld"><span>Target %</span>${inp(`classes.@${c.id}.target`,c.target,{type:'number',aria:c.code+' target grade'})}</label></div></div>
       ${bar(pct,c.current!==''&&Number(c.current)>=Number(c.target)?'ok':'')}
+      ${gradeNeed(c)}
       <div class="mini"><div class="row"><span class="mu">Next deadlines</span><span class="tiny">${dls.length?'':'none yet'}</span></div>${dls.map(d=>`<div class="row"><span>${esc(d.t)}</span>${dueChip(d.date,false)}</div>`).join('')}</div>
       <div class="links">
         <div class="lk">${inp(`classes.@${c.id}.notebook`,c.notebook,{ph:'NotebookLM link',aria:c.code+' NotebookLM link'})}${nb?`<a class="ib" href="${esc(nb)}" target="_blank" rel="noopener noreferrer" title="Open NotebookLM" aria-label="Open NotebookLM">${svg('open')}</a>`:''}</div>
@@ -1398,7 +1472,7 @@ function pageMoney(){
   const seq=bills.map((b,i)=>{
     const n=b.date?diffDays(key,b.date):null;
     const sub=b.date?`${dnice(b.date)}`:'<span class="chip warn">Set the exact date</span>';
-    return `<div class="step ${b.paid?'paid':''}" data-k="bl-${b.id}"><div class="dot">${b.paid?'✓':i+1}</div><div><div class="st">${esc(b.t)}</div><div class="sub">${sub}${b.note?' · '+esc(b.note):''}${n!=null&&!b.paid?` · <span class="${n<0?'':'gold'}" style="${n<0?'color:var(--bad)':''}">${relDays(n)}</span>`:''}</div></div><div><div class="amt">${b.amount===''?'<span class="chip warn">Set $</span>':money(b.amount)}</div><div class="acts"><label class="tgl" style="width:78px"><input type="checkbox" data-set="bills.@${b.id}.paid" ${b.paid?'checked':''} aria-label="Paid"><span>${b.paid?'Paid ✓':'Mark paid'}</span></label>${ibEdit('bill',b.id)}${ibDel('bill',b.id)}</div></div></div>`;
+    return `<div class="step ${b.paid?'paid':''}" data-k="bl-${b.id}"><div class="dot">${b.paid?'✓':i+1}</div><div><div class="st">${esc(b.t)}</div><div class="sub">${sub}${(b.repeat==='Monthly'||b.repeat==='Weekly')?' · ↻ '+b.repeat.toLowerCase():''}${b.note?' · '+esc(b.note):''}${n!=null&&!b.paid?` · <span class="${n<0?'':'gold'}" style="${n<0?'color:var(--bad)':''}">${relDays(n)}</span>`:''}</div></div><div><div class="amt">${b.amount===''?'<span class="chip warn">Set $</span>':money(b.amount)}</div><div class="acts"><label class="tgl" style="width:78px"><input type="checkbox" data-set="bills.@${b.id}.paid" ${b.paid?'checked':''} aria-label="Paid"><span>${b.paid?'Paid ✓':'Mark paid'}</span></label>${ibEdit('bill',b.id)}${ibDel('bill',b.id)}</div></div></div>`;
   }).join('')||'<div class="empty">No bills yet.</div>';
 
   const wk=S.weekly.map(w=>`<div class="item ${w.done?'done':''}" data-k="wk-${w.id}"><label>${cbx(`weekly.@${w.id}.done`,w.done,w.t)}<span class="txt">${esc(w.t)}</span></label><div class="meta"><b class="gold">${money(w.amount)}</b><span class="chip">/ week</span></div><div class="acts">${ibEdit('weekly',w.id)}${ibDel('weekly',w.id)}</div></div>`).join('');
@@ -1420,6 +1494,14 @@ function pageMoney(){
     <div class="hr"></div>
     <div class="tiles"><div class="tile"><small>Planned this week</small><b>${fh(st.workPlan)} h</b><em>${rate?'≈ '+money(Math.round(gross))+' before tax':'add your hourly rate'}</em></div><div class="tile"><small>Worked so far</small><b>${fh(st.workDone)} h</b><em>${rate?'≈ '+money(Math.round(grossDone))+' before tax':'tick “Worked” on Today'}</em></div><div class="tile"><small>Payday</small><b>${pd==null?'—':pd<0?'passed':pd===0?'Today':pd+' d'}</b><em>${cfg.payday?dnice(cfg.payday):'set the date'}</em></div></div>`;
 
+  const tax=clamp(num(cfg.taxPct),0,60),pw=Math.max(1,num(cfg.payWeeks)||1);
+  const netWeek=gross*(1-tax/100);
+  const expect=num(cfg.paycheckNet)||netWeek*pw;
+  const weeklyCosts=S.weekly.reduce((s,w)=>s+num(w.amount),0)*pw;
+  const dueBefore=cfg.payday?unpaid.filter(b=>b.date&&b.date<=cfg.payday).reduce((s,b)=>s+num(b.amount),0):0;
+  const left=expect-dueBefore-weeklyCosts;
+  const payExtra=`<div class="hr"></div><div class="row2"><label class="fld"><span>Tax withheld (%)</span>${inp('settings.taxPct',cfg.taxPct,{type:'number',ph:'e.g. 12',aria:'Tax withheld percent'})}</label><label class="fld"><span>Weeks per paycheck</span>${inp('settings.payWeeks',cfg.payWeeks,{type:'number',ph:'1 or 2',aria:'Weeks per paycheck'})}</label></div>
+    ${(rate||num(cfg.paycheckNet))?`<div class="tiles" style="margin-top:12px"><div class="tile"><small>Est. take-home this week</small><b>${money(Math.round(netWeek))}</b><em>${tax?'after '+tax+'% tax':'set a tax % for a closer guess'}</em></div><div class="tile"><small>Next paycheck</small><b>${money(Math.round(expect))}</b><em>${num(cfg.paycheckNet)?'your figure':'estimated from planned hours'}</em></div><div class="tile"><small>Left after bills</small><b style="${left<0?'color:var(--bad)':''}">${money(Math.round(left))}</b><em>${cfg.payday?'bills due by '+dshort(cfg.payday)+' + weekly costs':'set your next payday'}</em></div></div>`:''}`;
   const saved=S.savings.reduce((s,g)=>s+num(g.saved),0);
   return `<div class="page" data-k="page-money">
     ${pageHead('Money',esc(S.settings.text.money||'Bills, weekly spending and savings'),addBtn('bill','Add bill'))}
@@ -1436,7 +1518,7 @@ function pageMoney(){
         ${card('Savings goals',sv,{right:addBtn('saving','Add goal')})}
       </div>
       <div class="stack">
-        ${card('Paycheck',paycheck)}
+        ${card('Paycheck',paycheck+payExtra)}
         ${card('Every week',`<div class="list">${wk}</div><p class="tiny" style="margin:8px 6px 0">Total ${money(wkTotal)} per week · unchecks on weekly reset</p>`,{right:addBtn('weekly','Add')})}
         ${card('Extra spending this week',`<div class="list">${expRows}</div><form class="addrow" data-form="addExpense"><input name="t" placeholder="What?" autocomplete="off" aria-label="Expense"><input name="amount" type="number" step="any" inputmode="decimal" placeholder="$" style="max-width:96px" aria-label="Amount"><button class="btn sm pri" type="submit">Add</button></form>`,{right:`<span class="chip gold">${money(st.spent)}</span>`})}
       </div>
@@ -1456,6 +1538,27 @@ function miniChart(dates,field,target,max,unit,hitFn){
   }).join('');
   const tp=clamp(target/max*100);
   return `<div class="vc">${cols}<div class="tgt" style="bottom:calc(${tp}% * .78 + 18px)"><em>${unit}</em></div></div>`;
+}
+const TM=[['gym','Gym'],['avgSteps','Steps'],['avgSleep','Sleep'],['habitPct','Habits'],['workHours','Work h'],['spent','Spent']];
+function trendCard(){
+  const m=ui.trend||'gym';
+  const cw=weekStats(parse(S.weekStart));
+  const cur={weekStart:S.weekStart,gym:cw.gym,avgSteps:cw.avgSteps,avgSleep:cw.avgSleep,habitPct:cw.habitTot?Math.round(cw.habitHit/cw.habitTot*100):0,workHours:cw.workDone,spent:cw.spent};
+  const rows=S.history.slice(-11).concat([cur]),vals=rows.map(r=>num(r[m])),n=vals.length;
+  const mx=Math.max(...vals,1),W=300,H=96,pad=10;
+  const X=i=>n===1?W/2:pad+i*(W-2*pad)/(n-1),Y=v=>H-16-(v/mx)*(H-38);
+  const pts=vals.map((v,i)=>[X(i),Y(v)]);
+  const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const area=n>1?line+` L${pts[n-1][0].toFixed(1)} ${H-16} L${pts[0][0].toFixed(1)} ${H-16} Z`:'';
+  const fmtV=v=>m==='avgSteps'?Math.round(v).toLocaleString('en-US'):m==='spent'?money(Math.round(v)):m==='avgSleep'||m==='workHours'?fh(v)+' h':m==='habitPct'?Math.round(v)+'%':String(Math.round(v));
+  const last=vals[n-1],prev=n>1?vals[n-2]:null;
+  const dl=prev==null?'first week on record':last===prev?'same as last week':(last>prev?'▲ ':'▼ ')+fmtV(Math.abs(last-prev))+' vs last week';
+  const chips=TM.map(t=>`<button type="button" class="chip ${m===t[0]?'gold':''}" data-act="trend" data-m="${t[0]}" style="cursor:pointer">${t[1]}</button>`).join('');
+  return card('Weekly trends',`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">${chips}</div>
+    <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:6px"><b style="font-size:28px;color:var(--gold2)">${fmtV(last)}</b><span class="sub">this week · ${dl}</span></div>
+    <div class="trendwrap"><svg class="trend" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Trend over the last ${n} weeks"><defs><linearGradient id="trg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4af37" stop-opacity=".35"/><stop offset="1" stop-color="#d4af37" stop-opacity="0"/></linearGradient></defs>${area?`<path d="${area}" fill="url(#trg)"/>`:''}${n>1?`<path class="ln" d="${line}" fill="none" stroke="#e8c85a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`:''}</svg>${pts.map((p,i)=>`<i class="tdot ${i===n-1?'last':''}" style="left:${(p[0]/W*100).toFixed(2)}%;top:${p[1].toFixed(1)}px"></i>`).join('')}</div>
+    <div style="display:flex;justify-content:space-between" class="tiny"><span>${dshort(rows[0].weekStart)}</span><span>now</span></div>
+    ${n<2?'<p class="tiny" style="margin-top:8px">Run the weekly reset at the end of each week and your trend line builds up here.</p>':''}`);
 }
 function pageBody(){
   const now=NOW(),ws=addDays(weekStart(now),7*ui.bodyOff),dates=weekDates(ws),today=todayKey();
@@ -1489,6 +1592,7 @@ function pageBody(){
       <div><div class="chtitle"><b>Sleep</b><span>goal ${T.sleep} h</span></div>${miniChart(dates,'sleep',T.sleep,Math.max(T.sleep*1.3,...dates.map(d=>num(bodyOf(d).sleep))),'goal',v=>v>=T.sleep)}</div>
     </div></div>
     <div style="height:18px"></div>
+    ${trendCard()}
     ${card('Previous weeks',histHtml)}
   </div>`;
 }
@@ -1705,6 +1809,12 @@ const A={
     pushUndo();
     S=defaults();saveNow();render(true);toast('Planner reset to the starter plan',true);
   },
+  trend:el=>{ui.trend=el.dataset.m;render();},
+  copySummary:async()=>{
+    const t=todaySummary();
+    try{await navigator.clipboard.writeText(t);toast('Summary copied — paste it anywhere');}
+    catch(e){showBackupText(t,'Today’s summary','Select all, copy, then paste it where you need it.');}
+  },
   signIn:()=>{try{localStorage.removeItem(SBL);}catch(e){}openAuth();},
   signOut:()=>sbSignOut(),
   desktopInstall:async()=>{
@@ -1794,6 +1904,36 @@ function drawAppIcon(){
   g.beginPath();g.arc(128,128,26,0,Math.PI*2);g.fill();
   return c.toDataURL('image/png');
 }
+/* ---- small delights: ripple + sparkle ---- */
+const calm=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function burst(x,y,n){
+  if(calm())return;
+  for(let i=0;i<n;i++){
+    const s=document.createElement('i');s.className='spk';
+    const a=Math.random()*Math.PI*2,d=26+Math.random()*(n>10?70:34);
+    s.style.cssText=`left:${x}px;top:${y}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;--s:${3+Math.random()*4}px`;
+    document.body.appendChild(s);setTimeout(()=>s.remove(),900);
+  }
+}
+document.addEventListener('pointerdown',e=>{
+  const bt=e.target.closest&&e.target.closest('.btn');if(!bt||calm())return;
+  const r=bt.getBoundingClientRect(),sz=Math.max(r.width,r.height)*1.6,sp=document.createElement('span');
+  sp.className='rip';sp.style.cssText=`width:${sz}px;height:${sz}px;left:${e.clientX-r.left-sz/2}px;top:${e.clientY-r.top-sz/2}px`;
+  bt.appendChild(sp);setTimeout(()=>sp.remove(),650);
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.matches&&t.matches('input.c')&&t.checked){
+    const r=t.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,8);
+    setTimeout(()=>{
+      const k=todayKey();
+      if(ui.page==='today'&&ui.fired!==k&&todayScore(k)===100){
+        ui.fired=k;const g=document.querySelector('.hero .ring');
+        if(g){const q=g.getBoundingClientRect();burst(q.left+q.width/2,q.top+q.height/2,28);toast('Perfect day ✦',true);}
+      }
+    },350);
+  }
+},true);
 if(isArt())initArt();
 else if(sbCfg())startSupabaseSync();
 else setTimeout(()=>{if(isArt())initArt();},1500);
