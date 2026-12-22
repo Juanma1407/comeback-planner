@@ -645,6 +645,14 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .say .tiny{text-align:center}.sayl .item{padding:9px 6px}.okc{color:var(--ok,#62d6a0)}.sayl .bad small{color:var(--bad)}
 .mt.sayb{flex-direction:row;align-items:center;gap:14px;min-height:0;padding:14px 16px}.mt.sayb svg{margin:0;flex:none}.mt.sayb b{display:block;color:var(--tx);font-size:15px}
 .tiles.t2{grid-template-columns:1fr 1fr;margin-bottom:8px}
+.ringb{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;cursor:pointer;flex:none;border-radius:50%;display:block}.ringb:focus-visible{outline:2px solid var(--gold2);outline-offset:6px}
+.g3v{display:none}.g3v canvas,.g3st canvas,.g3i canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.g3on .ringb .ring>svg{visibility:hidden}.g3on .g3v{display:block;position:absolute;inset:-15%}.g3on .hero .rt b{font-size:20px}.g3on .ringb .rt{text-shadow:0 1px 8px #000,0 0 2px #000}
+.g3st{display:none}.g3on .g3st{display:block;position:relative;height:clamp(150px,22vw,230px);margin:-6px -6px 4px}
+@media (min-width:700px){.g3on .journey{position:relative;min-height:268px;display:flex;flex-direction:column}.g3on .journey .yrs{margin-top:auto}.g3on .journey .g3st{position:absolute;right:56px;top:4px;width:min(54%,520px);height:auto;bottom:46px;margin:0}}
+.g3i{position:relative;display:block;width:24px;height:24px;margin-bottom:8px}.g3i svg{margin:0}.g3on .g3i{width:58px;height:58px;margin:-14px 0 -4px -10px}.g3on .g3i svg{display:none}
+#appwrap.wait{visibility:hidden}
+.fly{position:fixed;inset:0;z-index:95;overflow:hidden;touch-action:none}.fly canvas{position:absolute;inset:0;width:100%;height:100%}.flybg{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 45%,#0e2558,#050b1a 70%)}.flybg.g{background:radial-gradient(circle at 50% 45%,#3a1a0c,#0a0504 70%)}
 .side-add{margin-top:12px}@media (max-width:940px){.side-add{display:none}}
 </style>
 </head>
@@ -882,6 +890,7 @@ function syncNode(a,b){
   if(a.nodeType!==1){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return;}
   for(const at of Array.from(a.attributes)){if(!b.hasAttribute(at.name))a.removeAttribute(at.name);}
   for(const at of Array.from(b.attributes)){if(a.getAttribute(at.name)!==at.value)a.setAttribute(at.name,at.value);}
+  if(a.hasAttribute('data-g3'))return; // fx3d.js draws in here
   const tag=a.tagName;
   if(tag==='INPUT'){
     if(a.type==='checkbox'||a.type==='radio'){a.checked=b.hasAttribute('checked');a.disabled=b.hasAttribute('disabled');}
@@ -1371,7 +1380,7 @@ function defaults(){
     v:1,created:fmt(N),weekStart:fmt(weekStart(N)),
     settings:{
       name:'',city:'',text:{},
-      theme:'christmas',snow:true,lights:true,hourlyRate:'',taxPct:'',payWeeks:'',payday:'',paycheckNet:'',hoursTarget:0,notify:false,lastExport:'',welcomeDismissed:false,
+      theme:'christmas',snow:true,lights:true,fx3d:true,hourlyRate:'',taxPct:'',payWeeks:'',payday:'',paycheckNet:'',hoursTarget:0,notify:false,lastExport:'',welcomeDismissed:false,
       clockOut:{0:'21:10',1:'21:10',2:'21:10',3:'21:10',4:'21:10',5:'21:10',6:'20:10'},
       targets:{gym:4,muayMin:2,muayMax:3,steps:10000,proteinMin:160,proteinMax:180,sleep:8},
       links:{jarvis:'',notebook:'',claude:''}
@@ -1700,7 +1709,7 @@ function pageToday(){
   const welcome=(!S.settings.welcomeDismissed)?`<div class="banner" data-k="bn-welcome"><div class="ico">★</div><div class="bt"><b>Welcome${S.settings.name?', '+esc(S.settings.name):''}.</b><span>${esc(S.settings.text.welcome||'Start with your shifts in Week, your classes in College and your bills in Money.')}</span></div><button class="btn sm" type="button" data-act="dismissWelcome">Got it</button></div>`:'';
 
   return `<div class="page" data-k="page-today">
-    <div class="hero"><div><h1>${greet}${S.settings.name?', '+esc(S.settings.name):''}.</h1><p>${dlong(now)}${S.settings.city?' · '+esc(S.settings.city):''}${xmasLine(now)}</p>${line?`<p class="nowline">${line}</p>`:''}</div>${ring(score,88,'today')}</div>
+    <div class="hero"><div><h1>${greet}${S.settings.name?', '+esc(S.settings.name):''}.</h1><p>${dlong(now)}${S.settings.city?' · '+esc(S.settings.city):''}${xmasLine(now)}</p>${line?`<p class="nowline">${line}</p>`:''}</div>${heroRing(score)}</div>
     ${welcome}${banners(firstMove(key))}
     <div class="grid g2">
       <div class="stack">
@@ -1984,12 +1993,17 @@ function journeyInfo(){
   let yr=0;for(let i=1;i<=5;i++)if(key>=mk(i-1))yr=i;
   return{end,start,left:diffDays(key,end),pct:clamp(el/tot*100),yr:clamp(yr,1,5),begun:key>=start,mk};
 }
+/* Today's score; a tap turns it over to show 20 -> 25. */
+function heroRing(score){
+  const J=journeyInfo(),b=ui.ringFace==='25'&&J,p=b?J.pct:score;
+  return `<button type="button" class="ringb" data-act="flipRing" aria-label="${b?'20 to 25: '+Math.round(p)+'% of the way. Tap for today':'Today: '+Math.round(p)+'% done. Tap for 20 to 25'}">${ring(p,88,b?'to 25':'today').replace(/<\/div>$/,`<span class="g3v" data-g3="ring" data-p="${p.toFixed(1)}" data-face="${b?25:'t'}"></span></div>`)}</button>`;
+}
 function journeyCard(){
   const J=journeyInfo();
   if(!J)return `<section class="card journey" data-k="c-journey"><div class="ch"><h3>20 → 25</h3></div><p class="jbig">When do you turn 25?</p><p class="sub">Set it once. The planner counts down and splits the five years into five chapters.</p><button type="button" class="btn pri" data-act="setJourney" style="margin-top:12px">Set the date</button></section>`;
   const seg=[1,2,3,4,5].map(i=>{const a=diffDays(J.mk(i-1),todayKey()),l=diffDays(J.mk(i-1),J.mk(i));return `<div class="${i===J.yr?'on':''}"><i><u style="width:${clamp(a/l*100)}%"></u></i><small>${19+i}</small></div>`;}).join('');
   return `<section class="card journey" data-k="c-journey"><div class="ch"><h3>20 → 25</h3><button type="button" class="ib" data-act="setJourney" aria-label="Change the date">${svg('edit')}</button></div>
-    ${J.left>0?`<p class="jbig"><b>${J.left.toLocaleString('en-US')}</b> days to 25</p>`:'<p class="jbig"><b>25.</b> You made it.</p>'}<p class="sub">Year ${J.yr} of 5, age ${19+J.yr}. ${Math.round(J.pct)}% of the way through.</p><div class="yrs" aria-hidden="true">${seg}</div></section>`;
+    ${J.left>0?`<p class="jbig"><b>${J.left.toLocaleString('en-US')}</b> days to 25</p>`:'<p class="jbig"><b>25.</b> You made it.</p>'}<p class="sub">Year ${J.yr} of 5, age ${19+J.yr}. ${Math.round(J.pct)}% of the way through.</p><div class="g3st" data-g3="stairs" data-p="${J.pct.toFixed(2)}" aria-hidden="true"></div><div class="yrs" aria-hidden="true">${seg}</div></section>`;
 }
 const yearKey=i=>'y'+i;
 function yearCard(i,J){
@@ -2077,7 +2091,7 @@ function pageJournal(){
    MORE: everything that does not need its own tab on a phone
    ===================================================================== */
 function pageMore(){
-  const t=(act,v,ic,b,s)=>`<button type="button" class="mt" data-act="${act}" data-p="${v}" data-v="${v}">${svg(ic)}<b>${b}</b><span>${s}</span></button>`;
+  const t=(act,v,ic,b,s)=>`<button type="button" class="mt" data-act="${act}" data-p="${v}" data-v="${v}">${act==='openApp'?`<span class="g3i" data-g3="${v==='rosette'?'guitar':'dumb'}">${svg(ic)}</span>`:svg(ic)}<b>${b}</b><span>${s}</span></button>`;
   const rv=S.reviews.length;
   return `<div class="page" data-k="page-more">
     ${pageHead('More','The rest of your headquarters')}
@@ -2119,7 +2133,7 @@ function pageSettings(){
     <div class="grid g2e">
       <div class="stack">
         ${card('Sync',`<div class="set-row"><div class="lbl"><b>Status: <span class="gold">${esc(SYNC_TXT[st]||'')}</span></b><span>${esc(syncMsg)}</span>${(st==='offline'&&sync.err)?`<span style="color:var(--warn);word-break:break-word">Details: ${esc(sync.err)}</span>`:''}</div></div>${dbtn}${(!isArt()&&sbCfg())?(sbSess?`<div class="set-row"><div class="lbl"><b>Signed in</b><span>${esc(sbSess.email)}</span></div><button class="btn" type="button" data-act="signOut">Sign out</button></div>`:`<div class="set-row"><div class="lbl"><b>Sign in or create an account</b><span>Use the same email and password on every device.</span></div><button class="btn pri" type="button" data-act="signIn">Sign in</button></div>`):''}<p class="tiny" style="margin-top:8px">Only you can read your synced data. Changes made on two devices are combined. If both change the very same box, one of the two is kept.</p>`)}
-        ${card('Theme',`<div class="set-row col"><div class="lbl"><b>Look</b><span>Switch any time — your data never changes.</span></div><div class="seg"><button type="button" class="${cfg.theme==='christmas'?'on':''}" data-act="theme" data-v="christmas">🎄 Christmas</button><button type="button" class="${cfg.theme!=='christmas'?'on':''}" data-act="theme" data-v="classic">Classic gold</button></div></div>${cfg.theme==='christmas'?`<div class="set-row"><div class="lbl"><b>Falling snow</b><span>Gentle snowfall over the app.</span></div>${cbx('settings.snow',cfg.snow!==false,'Falling snow')}</div><div class="set-row"><div class="lbl"><b>String lights</b><span>Twinkling lights along the top.</span></div>${cbx('settings.lights',cfg.lights!==false,'String lights')}</div>`:''}`)}
+        ${card('Theme',`<div class="set-row col"><div class="lbl"><b>Look</b><span>Switch any time — your data never changes.</span></div><div class="seg"><button type="button" class="${cfg.theme==='christmas'?'on':''}" data-act="theme" data-v="christmas">🎄 Christmas</button><button type="button" class="${cfg.theme!=='christmas'?'on':''}" data-act="theme" data-v="classic">Classic gold</button></div></div>${cfg.theme==='christmas'?`<div class="set-row"><div class="lbl"><b>Falling snow</b><span>Gentle snowfall over the app.</span></div>${cbx('settings.snow',cfg.snow!==false,'Falling snow')}</div><div class="set-row"><div class="lbl"><b>String lights</b><span>Twinkling lights along the top.</span></div>${cbx('settings.lights',cfg.lights!==false,'String lights')}</div>`:''}<div class="set-row"><div class="lbl"><b>3D effects</b><span>The gold ring, the 20 → 25 staircase, and flying into Gym Log and Rosette.</span></div>${cbx('settings.fx3d',cfg.fx3d!==false,'3D effects')}</div>`)}
         ${card('About you',`<div class="row2"><label class="fld"><span>First name</span>${inp('settings.name',cfg.name,{ph:'Shown in the greeting'})}</label><label class="fld"><span>City (optional)</span>${inp('settings.city',cfg.city,{ph:'e.g. Austin, TX'})}</label></div>`)}
         ${card('Backup',`<div class="set-row"><div class="lbl"><b>Download a backup</b><span>${le?'Last backup: '+dnice(le):'No backup yet'} · saves a .json file you can keep anywhere</span></div><button class="btn pri" type="button" data-act="export">Download</button></div>
           <div class="set-row"><div class="lbl"><b>Restore from a backup</b><span>Pick a backup file. This replaces what is in the planner now (with undo).</span></div><button class="btn" type="button" data-act="import">Choose file…</button></div>
@@ -2164,7 +2178,16 @@ function render(fresh){
   if(fresh||!main.firstElementChild){main.innerHTML=html;afterFresh();}
   else{const tmp=document.createElement('div');tmp.innerHTML=html;syncChildren(main,tmp);}
   $$('#side .nb').forEach(b=>{const on=!!b.dataset.p&&(b.dataset.p===ui.page||(b.dataset.p==='more'&&MOREP.includes(ui.page)));b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
-  updateSaved();
+  updateSaved();fxSync();
+}
+/* 3D lives in its own file. If it is off, missing or unsupported, the flat version shows. */
+let fxLoad=0;
+function fxSync(){
+  const on=S.settings.fx3d!==false,X=window.FX3D,R=document.documentElement;
+  if(!on){if(X)X.off();R.classList.remove('g3on');return;}
+  if(X){const ok=X.start();R.classList.toggle('g3on',ok);if(ok)X.scan();return;}
+  if(fxLoad||isArt()||!/^https?:$/.test(location.protocol))return;
+  fxLoad=1;const s=document.createElement('script');s.src='fx3d.js';s.onload=fxSync;document.head.appendChild(s);
 }
 function commit(){save();render();}
 function afterFresh(){
@@ -2183,6 +2206,8 @@ const hashOf=p=>p==='settings'?'prefs':p;
 const pageOf=h=>h==='prefs'?'settings':h;
 function go(p,keepScroll){
   if(!PAGES[p])p='today';
+  // finish any box being typed in first, so its save cannot collide with drawing the new page
+  const f=document.activeElement;if(f&&f!==document.body&&$('#main').contains(f))f.blur();
   ui.page=p;
   if(location.hash!=='#'+hashOf(p))history.replaceState(null,'','#'+hashOf(p));
   render(true);
@@ -2297,8 +2322,9 @@ const A={
   monthReview:()=>{const k=todayKey();reviewForm('month',Number(k.slice(8))<=7?ymAdd(k.slice(0,7),-1):k.slice(0,7));},
   editReview:el=>{const r=S.reviews.find(x=>x.id===el.dataset.id);if(r)reviewForm(r.kind,r.key);},
   openApp:el=>openApp(el.dataset.v),
-  closeApp:()=>closeApp(),
+  closeApp:()=>leaveApp(),
   quick:()=>quickAdd(),
+  flipRing:()=>{if(!journeyInfo()){A.setJourney();return;}ui.ringFace=ui.ringFace==='25'?'':'25';render();},
   say:()=>sayIt(),
   setCash:()=>{const c=cashNow();openForm({title:'Money left',values:{amt:c?c.now:''},intro:'<p class="sub">What you have right now. From here the planner takes off what you log as spent and bills you mark paid, and adds what you log as paid to you.</p>',fields:[{k:'amt',label:'How much do you have? ($)',type:'number'}],check:o=>o.amt===''?'Type an amount.':'',onSave:o=>{S.cash={amt:o.amt,at:Date.now(),date:todayKey()};commit();}});},
   snapBack:async el=>{
@@ -2671,9 +2697,18 @@ function openApp(id){
   w.innerHTML=`<div class="abar"><button type="button" class="btn sm" data-act="closeApp">‹ Planner</button><b>${APPS[id]}</b><span></span></div><iframe src="${id}/index.html" title="${APPS[id]}" allow="microphone; camera; autoplay; clipboard-write; screen-wake-lock; web-share"></iframe>`;
   document.body.appendChild(w);document.documentElement.classList.add('noscroll');
   history.pushState({app:id},'',location.href);
+  let ready=false;w.querySelector('iframe').addEventListener('load',()=>{ready=true;},{once:true});
+  if(S.settings.fx3d!==false&&window.FX3D&&FX3D.fly(id,{ready:()=>ready,cover:()=>w.classList.remove('wait')}))w.classList.add('wait');
+}
+function leaveApp(){
+  const w=$('#appwrap');if(!w)return;
+  const id=w.querySelector('iframe').getAttribute('src').split('/')[0];
+  if(!(S.settings.fx3d!==false&&window.FX3D&&FX3D.fly(id,{back:true,cover:()=>closeApp()})))closeApp();
 }
 function closeApp(fromBack){
   const w=$('#appwrap');if(!w)return;
+  if(fromBack&&window.FX3D)FX3D.stop();
+  if(!w.isConnected)return;
   w.remove();document.documentElement.classList.remove('noscroll');
   if(!fromBack)history.replaceState(null,'',location.href);
   const n=importGym();render();if(n)toast(n===1?'Workout ticked off from Gym Log':n+' workouts ticked off from Gym Log');
