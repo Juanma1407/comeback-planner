@@ -317,22 +317,23 @@ function openTune(t, play = 'solo') { job++; ui.found = { ...tuneSong(t), play, 
 function openVideo(b) {
   if (b?.dataset) { if (b.dataset.t) (ui.fields ||= {})['v-title'] = b.dataset.t; keep(); } stopTab(); const d = $('#sheet');
   d.innerHTML = `<div class="head"><h2 id="sheet-t">Learn it from a video</h2><button class="alt" data-act="chord-close">Close</button></div>
-  <ol class="vsteps"><li><div class="gap"><p><b>Paste the YouTube link.</b> A lesson, or a video with tab on screen, works best.</p><label>YouTube link<input id="v-link" data-keep type="url" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…" value="${esc(f('v-link'))}"></label><label>Song<input id="v-title" data-keep autocomplete="off" maxlength="160" value="${esc(f('v-title'))}"></label></div></li>
-  <li><div class="gap"><p><b>Copy the prompt.</b> Your link is already in it.</p><div><button data-act="v-copy">Copy the prompt</button></div></div></li>
-  <li><div class="gap"><p><b>Paste it into Gemini and send it.</b> When it answers, copy the whole answer.</p><div class="act"><a class="btn" href="https://aistudio.google.com/prompts/new_chat" target="_blank" rel="noopener">Open AI Studio</a><a class="btn alt" href="https://gemini.google.com/app" target="_blank" rel="noopener">Open Gemini</a></div><p class="soft">Both are Google’s Gemini. AI Studio is the safer choice: it watches the picture and listens to the sound. NotebookLM only reads the words spoken, so it can’t hear the notes.</p></div></li>
-  <li><div class="gap"><p><b>Come back and paste the answer.</b></p><div><button data-act="v-paste">Paste the answer</button></div><label>Or paste it here<textarea id="v-text" rows="3" spellcheck="false" autocapitalize="off"></textarea></label><p id="v-err" role="alert"></p><div><button class="alt" data-act="v-make">Make the song</button></div></div></li></ol>`;
+  <ol class="vsteps"><li><div class="gap"><p><b>Paste the YouTube link here.</b> It must be a public video. A lesson, or one with tab on screen, works best.</p><label>YouTube link<input id="v-link" data-keep type="url" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…" value="${esc(f('v-link'))}"></label><label>Song<input id="v-title" data-keep autocomplete="off" maxlength="160" value="${esc(f('v-title'))}"></label></div></li>
+  <li><div class="gap"><p><b>Add the video to AI Studio.</b> Copy the link, open AI Studio, tap <b>+</b> by the message box and choose <b>YouTube Video</b>. Paste the link and save.</p><div class="act"><button data-act="v-link">Copy the link</button><a class="btn alt" href="https://aistudio.google.com/prompts/new_chat" target="_blank" rel="noopener">Open AI Studio</a></div><p class="soft">Wait until you can see the video in the message box. Without it, the AI only gets words and will say it can’t watch videos.</p></div></li>
+  <li><div class="gap"><p><b>Add the prompt and send.</b> Copy it here, paste it into the same message as the video, then press Run.</p><div><button data-act="v-copy">Copy the prompt</button></div></div></li>
+  <li><div class="gap"><p><b>Bring the answer back.</b> Copy the AI’s whole answer first.</p><div><button data-act="v-paste">Paste the answer</button></div><label>Or paste it here<textarea id="v-text" rows="3" spellcheck="false" autocapitalize="off"></textarea></label><p id="v-err" role="alert"></p><div><button class="alt" data-act="v-make">Make the song</button></div></div></li></ol>`;
   if (!d.open) { d.showModal ? d.showModal() : d.setAttribute('open', ''); }
 }
-async function copyPrompt() {
-  const link = $('#v-link').value.trim(), id = Video.idOf(link); if (!id) { $('#v-link').focus(); return vErr('Paste the YouTube link first, at step 1.'); }
-  vErr(''); const text = Video.prompt('https://www.youtube.com/watch?v=' + id, $('#v-title').value.trim()); let ok = false;
+async function copyOut(b, text, label) {
+  vErr(''); let ok = false;
   try { await navigator.clipboard.writeText(text); ok = true; } catch { const t = document.createElement('textarea'); t.value = text; $('#sheet').append(t); t.select(); try { ok = document.execCommand('copy'); } catch {} t.remove(); }
-  const b = $('[data-act=v-copy]'); if (ok) { b.textContent = 'Copied'; setTimeout(() => b.isConnected && (b.textContent = 'Copy the prompt'), 2500); } else { $('#v-text').value = text; vErr('Your phone blocked copying, so I put the prompt in the box below. Select it all and copy it.'); }
+  if (ok) { b.textContent = 'Copied'; setTimeout(() => b.isConnected && (b.textContent = label), 2500); } else { $('#v-text').value = text; vErr('Your phone blocked copying, so I put it in the box below. Select it all and copy it.'); }
 }
+function copyLink(b) { const id = Video.idOf($('#v-link').value.trim()); if (!id) { $('#v-link').focus(); return vErr('Paste the YouTube link first, at step 1.'); } copyOut(b, 'https://www.youtube.com/watch?v=' + id, 'Copy the link'); }
+const copyPrompt = b => copyOut(b, Video.prompt($('#v-title').value.trim()), 'Copy the prompt');
 const vErr = t => { const e = $('#v-err'); if (e) { e.textContent = t; if (t) e.scrollIntoView({ block: 'center' }); } };
 async function pasteVideo() { let t = ''; try { t = await navigator.clipboard.readText(); } catch {} if (!t.trim()) { $('#v-text').focus(); return vErr('Your phone didn’t let me read it. Hold your finger on the box, choose Paste, then press Make the song.'); } $('#v-text').value = t; makeVideo(); }
 function makeVideo() {
-  const text = $('#v-text').value; if (/^Watch and listen to this guitar video/.test(text.trim())) return vErr('That is the prompt, not the answer. Send it to Gemini first, then copy what it replies.');
+  const text = $('#v-text').value; if (/^Watch and listen to the guitar video/.test(text.trim())) return vErr('That is the prompt, not the answer. Send it to Gemini first, then copy what it replies.');
   const r = Video.read(text, $('#v-link').value, TUNINGS); if (r.error) return vErr(r.error);
   const s = { ...r.song, midi: TUNINGS[r.song.orig.tuning], id: uid(), created: Date.now(), status: 'Learning', notes: '' };
   ACT['chord-close'](); ['v-link', 'v-title'].forEach(k => delete ui.fields?.[k]); put('songs', s.id, s); Object.assign(ui, { song: s.id, found: null, part: 'all', edit: false, shape: {} }); go('songbook');
@@ -579,7 +580,7 @@ const ACT = {
   chord(b) { if (!take) openChord(b.dataset.n); }, 'chord-close'() { $('#sheet').close?.(); $('#sheet').removeAttribute('open'); },
   'chord-next'(b) { const n = b.dataset.n; ui.shape[n] = (ui.shape[n] || 0) + 1; keep(); openChord(n); ACT.hear(b); if (!tp) render(); },
   choose: chooseSong, 'reload-lib'() { libFail = false; showFound(); openLibrary(); },
-  video: openVideo, 'v-copy': copyPrompt, 'v-paste': pasteVideo, 'v-make': makeVideo,
+  video: openVideo, 'v-link': copyLink, 'v-copy': copyPrompt, 'v-paste': pasteVideo, 'v-make': makeVideo,
   pats: openPats, 'pat-info': patInfo, 'pat-hear'(b) { const a = F.pick(['G'], 4, b.dataset.k); audio(); a.notes.forEach(n => play(M.OPEN[n.s] + n.f, .1 + n.t * .6, n.v === 'b' ? .42 : .3)); },
   'use-capo'() { patchSong({ capo: current().hint }); render(); },
   'tune-to'(b) { setPref({ tuning: b.dataset.t }); tun.lock = -1; tun.done.clear(); ui.back = ui.song; go('tuner'); startTuner(); },

@@ -2,7 +2,7 @@
 const Video = (() => {
   const M = typeof Music !== 'undefined' ? Music : require('./music.js');
   const idOf = u => (String(u || '').match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([\w-]{11})/) || [])[1] || '';
-  const prompt = (link, title) => `Watch and listen to this guitar video from start to finish: ${link || '(I will attach the video)'}
+  const prompt = title => `Watch and listen to the guitar video attached to this message, from start to finish. If no video is attached, reply only with: NO VIDEO.
 ${title ? `The song is ${title}.\n` : ''}
 I want to play the song exactly the way THIS video plays it, not the way other websites chart it. Look at the player's hands, read any chords or tab shown on screen, listen to the notes, and use what the player says.
 
@@ -63,7 +63,8 @@ Rules:
     return null;
   }
   function read(text, link, tunings) {
-    const o = pull(text); if (!o) return { error: /\{/.test(text || '') ? 'The answer looks cut off. Ask the AI to send the whole code block again, then copy all of it.' : 'I can’t see the code block in that. Copy the AI’s whole answer, starting from the { sign.' };
+    const o = pull(text); if (!o && /no video|(can(no|['’]?)t|unable|not able|don['’]?t have the ability|no puedo|incapaz)[^.]{0,80}(watch|listen|view|access|video|ver|escuchar)/i.test(text || '')) return { error: 'The AI never got the video, only the words. In AI Studio start a new chat, tap +, choose YouTube Video, paste the link and save. Once you can see the video in the box, paste the prompt and send.' };
+    if (!o) return { error: /\{/.test(text || '') ? 'The answer looks cut off. Ask the AI to send the whole code block again, then copy all of it.' : 'I can’t see the code block in that. Copy the AI’s whole answer, starting from the { sign.' };
     const beats = int(o.beats, 4, 1, 12), bad = new Set(), fr = {};
     for (const [k, v] of Object.entries(o.shapes || {})) { const n = name(k), f = fretsOf(v); if (n && f) fr[n] = f; }
     let odd = 0;
