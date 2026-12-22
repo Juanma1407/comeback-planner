@@ -81,8 +81,9 @@ ul{list-style:none;margin:0;padding:0}li{display:flex;gap:10px;align-items:cente
 .plain{display:grid;gap:9px}.plain li{display:block;border:0;padding:0}.plain .t{color:#f0a566}details{border-top:1px solid var(--line)}.pg>details:only-child{border:0}details summary{list-style:none;justify-content:space-between;min-height:54px}details summary::-webkit-details-marker{display:none}details summary::after{content:"";width:9px;height:9px;border:solid var(--ab);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 6px 5px 14px;flex:none}details[open]>summary::after{transform:rotate(225deg);margin-bottom:-5px}details[open]{padding-bottom:12px}
 ol{margin:0;padding-left:1.3em;display:grid;gap:10px}ol li{display:list-item;border:0;padding:0 0 0 4px}ol li::marker{color:var(--ab);font-weight:600}.steps button{color:var(--ab);padding-block:4px;min-height:44px}
 dialog{border:0;padding:clamp(20px,4vw,32px);border-radius:26px;background:#1b181c;color:var(--ink);width:min(660px,calc(100vw - 24px));max-height:88vh;overflow:auto;box-shadow:0 30px 90px #000,inset 0 0 0 1px #ffffff26}dialog::backdrop{background:#000b}dialog h2{font-size:42px}.sheet{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:26px;align-items:center;margin-top:16px}.sheet svg{width:100%;display:block;margin:auto}
-.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:99px;background:linear-gradient(#fbf5ea,#d8cdbb);color:#171214;font-weight:600;text-decoration:none}.hand li{margin-bottom:6px}.hand li p,.steps li>p{margin-top:8px}
-.steps button:not(.bare){color:#171214}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:99px;background:linear-gradient(#fbf5ea,#d8cdbb);color:#171214;font-weight:600;text-decoration:none}.pickb{width:100%;min-height:56px;border-radius:12px;background:#26222a;color:var(--ink);box-shadow:inset 0 0 0 1px #ffffff3d;font-weight:500;justify-content:space-between;text-align:left;padding:0 16px;font-size:16px}.pickb:hover{background:#312c36}
+.pats{display:grid;gap:10px;margin-top:18px}.patrow{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px}.patn{min-height:54px;background:#ffffff0f;color:var(--ink);box-shadow:none;border-radius:14px;text-align:left;padding:0 18px;font-weight:500}.patn:hover{background:#ffffff1f}.patrow.on .patn{box-shadow:inset 0 0 0 1.5px var(--ab)}.infob{width:52px;min-height:52px;padding:0;border-radius:50%;font:italic 600 20px Georgia,serif}.patx{grid-column:1/-1;display:grid;gap:12px;padding:6px 4px 14px}.patx[hidden]{display:none}.patx .bar{cursor:default}
+.ready{display:grid;gap:10px}.tunerow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.bars button.here{box-shadow:inset 0 0 0 2px var(--ab)}
 .lib .busy{opacity:1;box-shadow:inset 0 0 0 1.5px var(--ab)}.ch{cursor:pointer}
 .find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}.find button{align-self:end;min-height:50px}
 /* tab */
@@ -131,6 +132,7 @@ main{padding-bottom:130px}#msg{bottom:100px}.view{padding-top:calc(26px + env(sa
 <div id="msg" role="status" aria-live="polite"></div>
 <script src="music.js"></script>
 <script src="fingerstyle.js"></script>
+<script src="library.js"></script>
 <script src="hosted.js"></script>
 <script src="app.js"></script>
 </body>

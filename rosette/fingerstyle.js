@@ -144,11 +144,11 @@ const Finger = (() => {
 
   /* ---------- picking patterns: eight half-beats, R root, A next bass string, 4-1 string numbers ---------- */
   const PATTERNS = [
-    { id: 'walk', name: 'String by string', tip: 'Thumb starts on the lowest string, then climb one string at a time and come back.', p: ['0', '1', '2', '3', '4', '3', '2', '1'] },
-    { id: 'roll', name: 'Rolling', tip: 'Thumb, index, middle, ring. Four fingers, four strings, nice and even.', p: ['R', '3s', '2s', '1s', 'A', '3s', '2s', '1s'], w: ['R', '3s', '2s', '1s', '2s', '3s'] },
-    { id: 'pinch', name: 'Pinch and roll', tip: 'Pinch the bass and top string together, then roll through the middle.', p: ['R 1s', '3s', '2s', '3s', 'A 1s', '3s', '2s', '3s'], w: ['R 1s', '3s', '2s', '3s', '2s', '3s'] },
-    { id: 'travis', name: 'Travis picking', tip: 'The thumb keeps swapping between two bass strings like a clock. Learn that first, then add the fingers.', p: ['R 1s', '', 'A', '2s', 'R', '3s', 'A', '2s'], w: ['R 1s', '', 'A', '2s', 'A', '3s'] },
-    { id: 'slow', name: 'Slow and spacious', tip: 'One note per beat. The best place to start.', p: ['R', '', '3s', '', '2s', '', '1s', ''], w: ['R', '', '3s', '', '2s', ''] }
+    { id: 'walk', name: 'Up and down', tip: 'Play the strings one at a time from the lowest to the thinnest, then come back. The even, flowing sound of House of the Rising Sun.', p: ['0', '1', '2', '3', '4', '3', '2', '1'] },
+    { id: 'roll', name: 'Arpeggio', tip: 'Thumb plays the bass, then index, middle and ring take one string each. The all-round pattern for ballads.', p: ['R', '3s', '2s', '1s', 'A', '3s', '2s', '1s'], w: ['R', '3s', '2s', '1s', '2s', '3s'] },
+    { id: 'pinch', name: 'Pinch and roll', tip: 'Thumb and ring finger pluck the bass and thinnest string together, then the middle strings follow. Fuller, good for choruses.', p: ['R 1s', '3s', '2s', '3s', 'A 1s', '3s', '2s', '3s'], w: ['R 1s', '3s', '2s', '3s', '2s', '3s'] },
+    { id: 'travis', name: 'Travis picking', tip: 'The thumb swaps between two bass strings on every beat while the fingers play in between. The bouncy sound of country and folk.', p: ['R 1s', '', 'A', '2s', 'R', '3s', 'A', '2s'], w: ['R 1s', '', 'A', '2s', 'A', '3s'] },
+    { id: 'slow', name: 'Slow arpeggio', tip: 'One note on each beat, left to ring. Sparse, good for quiet verses.', p: ['R', '', '3s', '', '2s', '', '1s', ''], w: ['R', '', '3s', '', '2s', ''] }
   ];
   // id is a pattern's id, or the song's own pattern: half-beats of R, A or string numbers, such as ['R 1','3','2','3'].
   function pick(names, beats, id) {
