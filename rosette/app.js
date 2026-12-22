@@ -18,7 +18,18 @@ function put(kind, id, obj) {
     chain[key] = (chain[key] || Promise.resolve()).then(() => obj ? col(kind).doc(id).set(obj) : col(kind).doc(id).delete()).catch(() => say('That did not save. Check your connection, then try again.'));
   } else local.set(kind, data[kind]);
   if (!obj) { delete data[kind][id]; if (store !== 'db') local.set(kind, data[kind]); }
+  if (store === 'local') window.AppSync?.touch('rosette');
 }
+// Another tab or a sync may have saved since: always work from what is stored.
+const reread = () => { if (store !== 'local') return; let diff = false; for (const k in data) { const v = local.get(k, {}); if (JSON.stringify(v) !== JSON.stringify(data[k])) { data[k] = v; diff = true; } } if (diff) soft(); };
+function startSync() {
+  addEventListener('storage', e => { if (e.key?.startsWith('sixstring-') && e.key !== 'sixstring-ui') reread(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) reread(); });
+  if (window.AppSync?.ready() && location.protocol.startsWith('http')) AppSync.start('rosette', { busy: () => ui.edit || !!take, changed: reread, status: () => { const p = $('#syncline'); if (p) p.textContent = AppSync.text('rosette'); } });
+}
+const syncBox = () => { if (!window.AppSync?.ready()) return '<p class="soft">Your songs and practice are saved on this phone only.</p>'; const u = AppSync.session();
+  return u ? `<p class="soft"><span id="syncline" role="status">${esc(AppSync.text('rosette'))}</span> Signed in as ${esc(u.email)}.${window.parent === window ? ' <button class="bare" data-act="sync-out">Sign out</button>' : ''}</p>`
+    : `<p class="soft" id="syncline" role="status">${esc(AppSync.text('rosette'))}</p>` + fold('sync', 'Sync with your Comeback Planner', '<form class="gap" data-form="sync-in"><p class="soft">Use the same email and password as your planner. You only do this once.</p><label>Email<input id="sy-mail" type="email" autocomplete="username" required></label><label>Password<input id="sy-pw" type="password" autocomplete="current-password" required></label><button>Sign in to sync</button></form>'); };
 async function openStore() {
   let db = null, id = null;
   try {
@@ -29,7 +40,7 @@ async function openStore() {
   if (!db || !id) {
     store = 'local';
     for (const k in data) data[k] = { ...local.get(k, {}), ...data[k] };
-    return render();
+    render(); return startSync();
   }
   col = k => db.collection('data/users/' + id + '/lists/' + k);
   // Anything entered before the database answered is carried over.
@@ -417,7 +428,7 @@ function vPractice() {
     : `<div class="pg gap"><h3>${store === 'loading' ? 'Loading your songs…' : 'No songs yet'}</h3><ol class="steps"><li><b>Tune your guitar.</b> <button class="bare" data-go="tuner">Open the tuner</button></li><li><b>Pick a song.</b> <button class="bare" data-go="songbook">Find one</button></li><li><b>Practise it slowly.</b> The app shows you where your fingers go.</li><li><b>Record yourself.</b> You get a score and one thing to work on.</li></ol></div>`}
   <div class="two"><div class="pg gap"><div class="head"><h2>Last five weeks</h2><b>${Math.round(week / 60)} min in 7 days</b></div><div class="cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<div class="hd">${x}</div>`).join('')}${days.join('')}</div><label style="max-width:200px">Daily goal in minutes<input id="goal" inputmode="numeric" value="${goal}"></label></div>
   <div class="pg gap"><h2>Practice log</h2>${recent.length ? `<ul>${recent.map(([id, s]) => `<li><span><b>${Math.max(1, Math.round(s.secs / 60))} min</b> ${esc(data.songs[s.song]?.title || 'Free practice')} <span class="soft">${new Date(s.at).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</span></span><button class="bare" data-act="drop-session" data-id="${esc(id)}">Remove</button></li>`).join('')}</ul>` : '<p class="soft">Your sessions will appear here.</p>'}
-  <form class="find" data-form="add-min"><label>Practised away from the app?<input id="add-min" inputmode="numeric" placeholder="Minutes today" required></label><button style="align-self:end">Add</button></form>${store === 'local' ? '<p class="soft">Your songs and practice are saved on this phone only.</p>' : ''}</div></div></div>`;
+  <form class="find" data-form="add-min"><label>Practised away from the app?<input id="add-min" inputmode="numeric" placeholder="Minutes today" required></label><button style="align-self:end">Add</button></form>${store === 'local' ? syncBox() : ''}</div></div></div>`;
 }
 
 /* ---------- tuner ---------- */
@@ -656,6 +667,7 @@ const ACT = {
   edit() { ui.edit = !ui.edit; render(); },
   'close-song'() { ui.song = ''; ui.found = null; ui.edit = false; keep(); render(); scrollTo(0, 0); },
   'drop-song'(b) { if (b.dataset.sure) { ACT['close-song'](); put('songs', b.dataset.id, null); say('Removed. Your practice minutes are kept.'); render(); } else { b.dataset.sure = 1; b.textContent = 'Press again to remove it for good'; } },
+  async 'sync-out'() { AppSync.signOut(); render(); say('Signed out. Your songs stay on this phone.'); },
   'drop-session'(b) { if (b.dataset.sure) { put('sessions', b.dataset.id, null); render(); } else { b.dataset.sure = 1; b.textContent = 'Sure?'; } },
   tune: startTuner, auto() { tun.lock = -1; tun.tr?.reset(); pegs(); }, rec: record
 };
@@ -681,6 +693,7 @@ const FORM = {
   },
   manual() { const c = clean($('#m-chords').value); if (!c.length) return say('I could not read any chords there. Try something like G D Em C.'); const s = { id: uid(), title: $('#m-title').value.trim(), artist: $('#m-artist').value.trim(), key: '', capo: 0, bpm: num($('#m-bpm').value, 90, 40, 220), beats: 4, strum: '', tip: '', sections: [{ name: 'Song', easy: [], standard: c, rich: [] }], level: 'standard', shift: 0, status: 'Learning', notes: '', created: Date.now() }; ['m-title', 'm-artist', 'm-bpm', 'm-chords'].forEach(k => delete ui.fields?.[k]); put('songs', s.id, s); ui.song = s.id; keep(); render(); say('Added to your songs.'); },
   'save-song'(fm) { const s = current(), v = n => fm.elements[n].value, lvl = s.level || 'standard'; const sections = s.sections.map((x, i) => { const c = clean(v('s' + i)); return c.length ? { ...x, [lvl]: c, ...(x.len && x.len.length !== c.length ? { len: c.map((_, i) => x.len[i] || s.beats) } : {}) } : x; }); ui.edit = false; patchSong({ title: v('title').trim() || s.title, artist: v('artist').trim(), bpm: num(v('bpm'), s.bpm, 40, 220), beats: num(v('beats'), s.beats, 1, 8), capo: num(v('capo'), 0, 0, 11), notes: v('notes').slice(0, 2000), sections }); say('Saved.'); render(); },
+  async 'sync-in'(form) { const p = $('#syncline'), b = form.querySelector('button'); b.disabled = true; p.textContent = 'Signing in…'; const err = await AppSync.signIn($('#sy-mail').value.trim(), $('#sy-pw').value); b.disabled = false; if (err) return p.textContent = err; document.activeElement?.blur(); render(); say('Signed in. Syncing now.'); AppSync.now('rosette'); },
   'add-min'() { const n = num($('#add-min').value, 0, 1, 600); if (!n) return say('Enter the minutes as a number.'); addSession(n * 60, ''); $('#add-min').value = ''; document.activeElement.blur(); render(); }
 };
 document.addEventListener('submit', e => { e.preventDefault(); FORM[e.target.dataset.form]?.(e.target); });

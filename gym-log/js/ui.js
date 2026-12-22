@@ -58,7 +58,7 @@ A.dock=()=>{const a=A.S.active,el=$('#dock');
     :a?`<button class="btn big" data-a="tab" data-v="today">Back to your workout <b class="elapsed"></b></button>`:'';
   el.innerHTML=restHTML+fin;document.body.style.setProperty('--dock',el.offsetHeight+'px');A.drawFocus();A.tick()};
 A.restState=()=>rest;
-A.tick=()=>{const a=A.S.active;document.querySelectorAll('.elapsed').forEach(e=>e.textContent=a&&!a.editing?A.clock((Date.now()-a.start)/1000):'');
+A.tick=()=>{if(!A.S)return;const a=A.S.active;document.querySelectorAll('.elapsed').forEach(e=>e.textContent=a&&!a.editing?A.clock((Date.now()-a.start)/1000):'');
   if(rest){const left=(rest.end-Date.now())/1000;if(left<=0){const late=left<-5;rest=null;keep();if(!late){A.beep();A.toast('Rest over. Next set.','pr')}A.dock();return}
     document.querySelectorAll('.restNum').forEach(n=>n.textContent=A.clock(Math.ceil(left)));document.querySelectorAll('.restFill').forEach(f=>f.style.width=100*left/rest.total+'%');}};
 setInterval(A.tick,500);

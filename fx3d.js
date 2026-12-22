@@ -263,35 +263,52 @@ function fly(kind,o){
   const fov=.62,asp=w/h,tan=Math.tan(fov/2),wide=asp>1;
   // how near the object must be to hide everything behind it, and to have its hole hide it
   const near=gtr?Math.min(wide?1.42/(tan*asp):1.5/tan,wide?1.1/tan:1.1/(tan*asp)):2.2/(tan*Math.hypot(1,asp)),rh=gtr?.5:.3,pass=.8*rh/(tan*Math.hypot(1,asp)),far=gtr?26:19;
-  const A=o.back?430:620,B=o.back?430:560;let t0=performance.now(),phase=0,held=0,over=false,spin=0,prev=t0;
+  const A=o.back?460:640,B=o.back?500:700;let clock=0,phase=0,held=0,over=false,prev=0,q0=0,v0=0,q=0,pace=16,shown=0,eased=0;
   const cover=()=>{if(!over){over=true;o.cover&&o.cover();}};
   const end=()=>{if(!flying)return;cover();flying=null;clearTimeout(guard);cv.style.cssText='';box.remove();o.done&&o.done();views.forEach(v=>v.dirty=true);wake();kick();};
   const guard=setTimeout(end,4200);flying={end};
   box.addEventListener('pointerdown',end);document.body.appendChild(box);
-  // k: 0 far away, 1 fills the screen, 2 passed through the hole
-  const frame=k=>{
-    begin(w,h,fov);
-    if(k<=1){const e=easeOut(k),d=mix(far,near*.92,e),r=1-e;bg.style.opacity=clamp(k*1.7);
-      const m=gtr?M(T(r*3.2,r*-5,-d),RX(-.75*r),RY(1.5*r),RZ((wide?PI/2:0)+.9*r)):M(T(r*-2.4,r*6.5,-d),RX(1.15*r),RY(-1.25*r),RZ(2.6*r-spin));
-      gtr?drawGuitar(m,1):drawPlate(m,1);
-    }else{const e=k-1,q=Math.pow(e,1.25),d=near*.92*Math.pow(pass/(near*.92),q);bg.style.opacity=0;
-      const m=M(T(0,0,-d),RZ((gtr?(wide?PI/2:0):-spin)+(gtr?-.35:-1.1)*q)),a=1-clamp(e*3.2);
-      gtr?drawGuitar(m,a,false,1-clamp((e-.45)*2.6)):drawPlate(m,a);}
+  // One unbroken movement: each part starts at the speed the last one ended with.
+  const curve=(k,m0,m1)=>{const a=k*k,b=a*k;return(b-2*a+k)*m0+(3*a-2*b)+(b-a)*m1;};
+  const stop=near*.92,L1=Math.log(far/stop),L2=Math.log(stop/pass),END=.5,V=END*L1/A/L2; // V: speed through the hole when the approach ends
+  const inQ=(k,from,v)=>{const d=1-from;return from+d*curve(k,v*B/d,.9);};
+  const approach=k=>{
+    begin(w,h,fov);const e=curve(k,.75,END),d=far*Math.exp(-L1*e),r=1-e;bg.style.opacity=clamp(k*1.7);cv.style.opacity=1;
+    const m=gtr?M(T(r*3.2,r*-5,-d),RX(-.75*r),RY(1.5*r),RZ((wide?PI/2:0)+.9*r)):M(T(r*-2.4,r*6.5,-d),RX(1.15*r),RY(-1.25*r),RZ(2.6*r));
+    gtr?drawGuitar(m,1):drawPlate(m,1);
+  };
+  const through=(q,open)=>{ // open: 0 while the hole is still dark, up to 1
+    begin(w,h,fov);const d=stop*Math.exp(-L2*q),z=-2.6*END*q*(L1/L2);bg.style.opacity=0;cv.style.opacity=1-clamp((q-.8)/.2);
+    const m=M(T(0,0,-d),RZ((gtr?(wide?PI/2:0):0)+(gtr?-.3*q*q:z))),a=1-open;
+    gtr?drawGuitar(m,a,false,1-clamp((q-.45)*2.4)):drawPlate(m,a);
   };
   const step=now=>{
-    if(!flying)return;const dt=now-prev;prev=now;
-    let k;
-    if(!o.back){
-      if(phase===0){k=(now-t0)/A;if(k>=1){k=1;phase=1;cover();}}
-      if(phase===1){k=1;held+=dt;spin+=dt*.0012;if((o.ready?o.ready():true)||held>1100){phase=2;t0=now;}}
-      else if(phase===2){k=1+(now-t0)/B;if(k>=2)return end();}
+    if(!flying)return;
+    // One slow frame pauses the flight for a moment instead of making it jump. A slow device gets a lighter picture, never a longer flight.
+    const real=prev?now-prev:16,dt=Math.min(real,Math.max(34,pace*1.7));prev=now;clock+=dt;pace+=(real-pace)*.35;
+    if(++shown>4&&pace>26&&eased<2){eased++;shown=0;w=Math.round(w*.7);h=Math.round(h*.7);}
+    if(o.back){
+      const t=A+B-clock;if(t<=0)return end();
+      if(t>A){const k=(t-A)/B;through(inQ(k,0,V),clamp(k*2.6));}else{cover();approach(t/A);}
+    }else if(phase===0){
+      approach(Math.min(1,clock/A));if(clock>=A){phase=1;clock=0;v0=V;cover();}
+    }else if(phase===1){
+      held+=dt;v0=V*Math.exp(-held/420);q+=v0*dt;through(q,0);
+      if((o.ready?o.ready():true)||held>1700){phase=2;clock=0;q0=q;}
     }else{
-      k=2-(now-t0)/B;if(k<=1){cover();k=1-(now-t0-B)/A;if(k<=0)return end();}
+      const k=clock/B;if(k>=1)return end();through(inQ(k,q0,v0),clamp(k*2.6));
     }
-    frame(k);requestAnimationFrame(step);
+    requestAnimationFrame(step);
   };
-  size();frame(o.back?1.999:0);requestAnimationFrame(step);
+  if(o.back)through(1,1);else approach(0);requestAnimationFrame(step);
   return true;
 }
-window.FX3D={start,scan,off,fly,wake,stop:()=>{if(flying)flying.end();},get flying(){return !!flying;},get views(){return views.length;},_frame:null};
+/* Build the big models ahead of time so the first flight does not stutter. */
+function warm(){
+  if(warm.done||dead||!gl||calm())return;warm.done=true;
+  const later=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:2500}):f=>setTimeout(f,400);
+  const go=f=>later(()=>{if(flying||dead)return;begin(32,32,.6);f(T(0,0,-20),1);views.forEach(v=>v.dirty=true);kick();});
+  setTimeout(()=>{go(drawPlate);setTimeout(()=>go(drawGuitar),500);},900);
+}
+window.FX3D={start:()=>{const ok=start();if(ok)warm();return ok;},scan,off,fly,wake,stop:()=>{if(flying)flying.end();},get flying(){return !!flying;},get views(){return views.length;}};
 })();

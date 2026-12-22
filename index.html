@@ -670,6 +670,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 <input type="file" id="file" accept=".json,application/json" hidden>
 <noscript><p style="padding:30px;color:#d4af37">The planner needs JavaScript turned on.</p></noscript>
 <script src="config.js?v=3"></script>
+<script src="appsync.js"></script>
 <script>
 (function(){
 'use strict';
@@ -1162,7 +1163,7 @@ function handleSnap(snap){
   const cached=snap.metadata.fromCache;
   let changed=false;
   snap.docs.forEach(d=>{
-    const id=d.id;
+    const id=d.id;if(id.startsWith('app-'))return; // Gym Log and Rosette, see appsync.js
     const r=d.data()||{};if(typeof r.json!=='string')return;
     const rt=Number(r.t)||0,m=sync.meta[id];
     const mine=splitDocs()[id];
@@ -1261,8 +1262,11 @@ function sbRaw(path,opt){
 function sbRefresh(){
   if(!sbSess)return Promise.resolve(false);
   if(sbRefreshing)return sbRefreshing;
-  sbRefreshing=(async()=>{
+  const renew=async()=>{
     try{
+      // Gym Log or Rosette may have renewed the shared sign-in already.
+      let cur=null;try{cur=JSON.parse(localStorage.getItem(SBK));}catch(e){}
+      if(cur&&cur.uid===sbSess.uid&&cur.access_token!==sbSess.access_token){sbSess=cur;if(cur.expires_at*1000-Date.now()>60000)return true;}
       const r=await sbRaw('/auth/v1/token?grant_type=refresh_token',{method:'POST',auth:false,body:JSON.stringify({refresh_token:sbSess.refresh_token})});
       if(!r.ok){
         if([400,401,403].includes(r.status)){
@@ -1277,7 +1281,8 @@ function sbRefresh(){
       sbStore(s);return true;
     }catch(e){return false;}
     finally{sbRefreshing=null;}
-  })();
+  };
+  sbRefreshing=navigator.locks?navigator.locks.request('cp-auth',renew):renew();
   return sbRefreshing;
 }
 async function sbFetch(path,opt){
@@ -1306,7 +1311,7 @@ function sbPoll(){
   if(sync.pull)return sync.pull;
   sync.pull=(async()=>{
     try{
-      const r=await sbFetch('/rest/v1/planner_docs?select=doc_id,t,json');
+      const r=await sbFetch('/rest/v1/planner_docs?select=doc_id,t,json&doc_id=not.like.app-*');
       if(!r.ok){let tx='';try{tx=(await r.text()).slice(0,220);}catch(e){}sync.err='Reading: '+r.status+' '+tx;if(sbSess)setStatus(r.status===401?'signin':'offline');return false;}
       sync.err='';
       const rows=await r.json();
@@ -1329,15 +1334,21 @@ function sbBegin(){
   for(const id in sync.meta){const m=sync.meta[id],d=rawDocs&&rawDocs[id];if(m.b===undefined&&d&&hash(d)===m.h)m.b=d;}
   setStatus('connecting');
   clearTimeout(sync.timer);sync.timer=setTimeout(()=>{if(!sync.ready)setStatus('offline');},10000);
-  clearInterval(sync.poller);sync.poller=setInterval(sbPoll,12000);
-  sbPoll();
+  clearInterval(sync.poller);sync.poller=setInterval(()=>{sbPoll();appsRun();},12000);
+  sbPoll();appsRun();
+}
+/* Keeps Gym Log and Rosette up to date here while they are closed, so workouts from the phone get ticked off. */
+function appsRun(){
+  if(!window.AppSync||!sbSess||document.hidden||$('#appwrap'))return;
+  AppSync.once('gym').then(r=>{if(r.changed&&importGym())render();}).catch(()=>{});
+  AppSync.once('rosette').catch(()=>{});
 }
 function startSupabaseSync(){
   if(sync.on)return;
   sbLoad();
   if(!sync.hooked){
     sync.hooked=true;
-    const poke=()=>{if(sync.on&&document.visibilityState!=='hidden'){sbPoll();if(sync.ready)schedulePush(300);}};
+    const poke=()=>{if(sync.on&&document.visibilityState!=='hidden'){sbPoll();if(sync.ready)schedulePush(300);appsRun();}};
     window.addEventListener('focus',poke);window.addEventListener('online',poke);
     document.addEventListener('visibilitychange',poke);
   }
@@ -1369,7 +1380,7 @@ function openAuth(){
 }
 async function sbSignOut(){
   if(!await ask('Sign out on this device? Your data stays here and in your account; syncing stops until you sign in again.',{ok:'Sign out'}))return;
-  try{await sbRaw('/auth/v1/logout',{method:'POST'});}catch(e){}
+  try{await sbRaw('/auth/v1/logout?scope=local',{method:'POST'});}catch(e){}
   sbSignedOut();
   try{localStorage.setItem(SBL,'1');}catch(e){}
 }
@@ -2694,15 +2705,15 @@ const APPS={'gym-log':'Gym Log','rosette':'Rosette'};
 function openApp(id){
   if(!APPS[id]||$('#appwrap'))return;
   const w=document.createElement('div');w.id='appwrap';w.setAttribute('role','dialog');w.setAttribute('aria-label',APPS[id]);
-  w.innerHTML=`<div class="abar"><button type="button" class="btn sm" data-act="closeApp">‹ Planner</button><b>${APPS[id]}</b><span></span></div><iframe src="${id}/index.html" title="${APPS[id]}" allow="microphone; camera; autoplay; clipboard-write; screen-wake-lock; web-share"></iframe>`;
+  w.innerHTML=`<div class="abar"><button type="button" class="btn sm" data-act="closeApp">‹ Planner</button><b>${APPS[id]}</b><span></span></div><iframe data-app="${id}" title="${APPS[id]}" allow="microphone; camera; autoplay; clipboard-write; screen-wake-lock; web-share"></iframe>`;
   document.body.appendChild(w);document.documentElement.classList.add('noscroll');
   history.pushState({app:id},'',location.href);
-  let ready=false;w.querySelector('iframe').addEventListener('load',()=>{ready=true;},{once:true});
-  if(S.settings.fx3d!==false&&window.FX3D&&FX3D.fly(id,{ready:()=>ready,cover:()=>w.classList.remove('wait')}))w.classList.add('wait');
+  let ready=false;const fr=w.querySelector('iframe'),go=()=>{w.classList.remove('wait');if(!w.isConnected)return;fr.addEventListener('load',()=>{ready=true;},{once:true});fr.src=id+'/index.html';};
+  if(S.settings.fx3d!==false&&window.FX3D&&FX3D.fly(id,{ready:()=>ready,cover:go}))w.classList.add('wait');else go();
 }
 function leaveApp(){
   const w=$('#appwrap');if(!w)return;
-  const id=w.querySelector('iframe').getAttribute('src').split('/')[0];
+  const id=w.querySelector('iframe').dataset.app;
   if(!(S.settings.fx3d!==false&&window.FX3D&&FX3D.fly(id,{back:true,cover:()=>closeApp()})))closeApp();
 }
 function closeApp(fromBack){
@@ -2712,6 +2723,7 @@ function closeApp(fromBack){
   w.remove();document.documentElement.classList.remove('noscroll');
   if(!fromBack)history.replaceState(null,'',location.href);
   const n=importGym();render();if(n)toast(n===1?'Workout ticked off from Gym Log':n+' workouts ticked off from Gym Log');
+  if(sync.on)setTimeout(appsRun,300);
 }
 window.addEventListener('popstate',()=>closeApp(true));
 /* Reads finished workouts from Gym Log (never writes to it). A tick you removed yourself stays removed. */

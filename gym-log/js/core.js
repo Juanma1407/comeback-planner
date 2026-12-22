@@ -53,12 +53,16 @@ A.clean=o=>{
 };
 
 A.load=()=>{
-  try{const raw=localStorage.getItem(KEY);A.S=raw?A.clean(JSON.parse(raw)):fresh();}
+  try{const raw=seen=localStorage.getItem(KEY);A.S=raw?A.clean(JSON.parse(raw)):fresh();}
   catch(e){ /* never overwrite unreadable data: keep a copy */
     try{localStorage.setItem(KEY+'.broken',localStorage.getItem(KEY))}catch(_){}
     A.S=fresh();A.loadError=true;}
 };
-A.save=()=>{try{localStorage.setItem(KEY,JSON.stringify(A.S));}catch(e){A.toast&&A.toast('Could not save. Storage is full or blocked. Export a backup now.');}};
+/* Saved somewhere else since this page last looked (another tab, or a sync)? */
+A.stale=()=>localStorage.getItem(KEY)!==seen;
+A.fresh=fresh;
+let seen=null;
+A.save=()=>{try{localStorage.setItem(KEY,seen=JSON.stringify(A.S));window.AppSync&&AppSync.touch('gym');}catch(e){A.toast&&A.toast('Could not save. Storage is full or blocked. Export a backup now.');}};
 
 /* ---------- exercises ---------- */
 let cache,cacheN=-1;

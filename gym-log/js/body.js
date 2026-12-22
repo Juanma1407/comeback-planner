@@ -50,9 +50,17 @@ A.actions.settings=()=>A.sheet(()=>{const g=S().settings,hasSample=S().sessions.
   ${f('gymGoal','Gym days per week')}${f('protein','Protein goal (g)')}${f('water','Water goal (oz)')}${f('steps','Step goal',500)}${f('sleep','Sleep goal (hours)',.5)}${f('restDefault','Default rest (seconds)',15)}
   <h3>Sample data</h3><p class="muted">Eight weeks of pretend workouts so you can see the charts. It never counts as your records.</p>
   <button class="btn big" data-a="${hasSample?'sampleOff':'sampleOn'}">${hasSample?'Delete sample data':'Show sample data'}</button>
-  <h3>Backup</h3><p class="muted">Your data is only on this device. Export a backup now and then${g.lastBackup?'. Last one: '+A.short(g.lastBackup):''}.</p>
+  ${A.syncHTML()}
+  <h3>Backup</h3><p class="muted">Export a backup now and then${g.lastBackup?'. Last one: '+A.short(g.lastBackup):''}.</p>
   <button class="btn big" data-a="export">Export backup file</button><label class="btn big">Restore from backup<input type="file" accept=".json,application/json" data-file="import"></label>
   <button class="btn primary big" data-a="close">Done</button>`});
+A.syncHTML=()=>{if(!window.AppSync||!AppSync.ready())return'';const u=AppSync.session();
+  return`<h3>Sync</h3><p class="muted" id="syncline" role="status">${esc(AppSync.text('gym'))}</p>`+(u?`<p class="muted">Signed in as ${esc(u.email)}. Workouts, plan and body numbers sync. Progress photos stay on this device.</p>${window.parent===window?'<button class="btn big" data-a="syncOut">Sign out of sync</button>':''}`
+    :`<p class="muted">Use the same email and password as your Comeback Planner. You only do this once on each app.</p><form id="syncf" autocomplete="on"><label class="field">Email<input type="email" name="email" autocomplete="username" required></label><label class="field">Password<input type="password" name="pw" autocomplete="current-password" required></label><button class="btn primary big" data-a="syncIn">Sign in to sync</button></form>`)};
+A.actions.syncIn=async(d,el)=>{const f=A.$('#syncf'),p=A.$('#syncline');if(!f.reportValidity())return;el.disabled=true;p.textContent='Signing in…';
+  const err=await AppSync.signIn(f.email.value.trim(),f.pw.value);if(err){el.disabled=false;p.textContent=err;return}
+  A.closeSheet();A.render();A.toast('Signed in. Syncing now.');AppSync.now('gym')};
+A.actions.syncOut=()=>A.ask('Sign out of sync?','Your workouts stay on this device and in your account.','Sign out',()=>{AppSync.signOut()});
 A.inputs.set=(v,d)=>{S().settings[d.k]=d.k==='name'?v:Math.max(0,+v||0);A.save()};
 A.actions.flip=d=>{const g=S().settings;if(d.k==='theme')g.theme=g.theme==='light'?'dark':'light';else if(d.k==='unit'){g.unit=g.unit==='kg'?'lb':'kg';g.bar=g.unit==='kg'?20:45}else g[d.k]=!g[d.k];A.save();A.refresh()};
 
@@ -61,7 +69,7 @@ A.actions.export=async()=>{S().settings.lastBackup=A.ymd();A.save();await A.load
   if(/iPhone|iPad|Android/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();A.toast('Backup saved to your downloads')};
 A.importFile=async file=>{let o,clean;try{o=JSON.parse(await file.text());clean=A.clean(o)}catch(e){return A.toast('That is not a Gym Log backup file.')}
-  A.ask('Restore this backup?',`It has ${clean.sessions.length} workouts and will replace what is on this device now.`,'Replace my data',()=>{A.S=clean;A.resetCache();
+  A.ask('Restore this backup?',`It has ${clean.sessions.length} workouts ${window.AppSync&&AppSync.session()?'. They are added to what is already in your account':' and will replace what is on this device now'}.`,'Replace my data',()=>{A.S=clean;A.resetCache();window.AppSync&&AppSync.forget('gym','mine');
     for(const[k,v]of Object.entries(o.photos||{}))if(/^\d{4}-\d\d-\d\d\|(Front|Side|Back)$/.test(k)&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v))tx('readwrite',s=>s.put(v,k)).then(A.loadPhotos).catch(()=>{})})};
 
 /* ---- sample data ---- */
