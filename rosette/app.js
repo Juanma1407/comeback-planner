@@ -278,6 +278,7 @@ function songView(s, saved) {
   ${more.length ? fold('more', 'More options', `<div class="gap">${more.join('')}</div>`) : ''}
   ${s.video && s.order && style !== 'strum' ? `<p class="soft">Order in the song: ${esc(s.order)}</p>` : ''}
   ${s.video ? `<div class="vbox"><p><b>Something missing or wrong?</b></p><button class="alt" data-act="video-again">Get it from the video again</button></div>` : ''}
+  <div class="vbox"><p><b>Keep it or give it to a friend.</b></p><button data-act="music-sheet">Full music sheet (PDF)</button></div>
   ${s.unsure ? `<p><b>The AI wasn’t sure about:</b> ${esc(s.unsure)}</p>` : ''}
   ${s.video ? `<p class="soft">Worked out from ${s.video === 'yes' ? 'your video' : `<a href="https://www.youtube.com/watch?v=${esc(s.video)}" target="_blank" rel="noopener">this video</a>`} by another AI, so check it by ear against the video.</p>` : s.tune ? '' : `<div class="vbox"><p><b>Doesn’t sound like the version you want?</b></p><button class="alt" data-act="video" data-t="${esc(s.title + (s.artist ? ' by ' + s.artist : ''))}">Learn it from a YouTube video</button></div>`}
   ${s.lib ? `<p class="soft">${s.lib === 'mine' ? 'This chart was written by hand' : s.lib === 'chart2' ? 'This chart comes from the <a href="https://www.kaggle.com/datasets/eitanbentora/chords-and-lyrics-dataset" target="_blank" rel="noopener">Chords and Lyrics Dataset</a>, a collection of players’ charts' : 'This chart comes from <a href="https://doi.org/10.48550/arXiv.2410.22046" target="_blank" rel="noopener">Chordonomicon</a>, a collection of players’ charts'}. It has the chord order but not how long each one lasts, so listen to the record for the changes.${s.noBpm ? ' I don’t know this song’s speed either, so set it by ear with the slider.' : ''}</p>` : ''}</div>`;
@@ -356,6 +357,43 @@ function makeVideo() {
   const gone = Video.missing(s);
   say(gone.length ? 'Saved, but the answer left out: ' + gone.join(', ') + '. Tap “Get the missing parts”.' : r.bad.length ? 'Saved, but I left out chords I could not read: ' + r.bad.slice(0, 5).join(', ') + '.' : 'Saved to your songs. Press Listen and compare it with the video.');
 }
+/* ---------- the whole song as a PDF ---------- */
+function sheetSpec(s) {
+  const style = s.play || 'strum', was = ui.part, part = i => { ui.part = i; try { return tabOf(s); } finally { ui.part = was; } };
+  const beats = (x, j) => { const n = x.len?.[j]; return n && n !== s.beats ? n + (n === 1 ? ' beat' : ' beats') : ''; };
+  let sections;
+  if (style === 'solo' && s.melody) sections = [{ name: 'Fingerstyle arrangement', tab: part('all') }];
+  else sections = s.sections.map((x, i) => style === 'pick' || style === 'tab' ? { name: x.name, tab: part(String(i)) } : { name: x.name, chords: chordsOf(s, x).map((name, j) => ({ name, beats: beats(x, j) })) });
+  // In tab view the first label repeats the section's name, so only keep what it adds.
+  sections.forEach(x => { if (x.tab?.bars[0]?.sec) x.name = x.tab.bars[0].sec; });
+  const chords = style === 'solo' ? [] : [...new Set(allChords(s))].map(name => { const all = shapesOf(name); return { name, fr: all[(ui.shape[name] || 0) % (all.length || 1)] }; }).filter(c => c.fr);
+  const own = s.strum ? [...s.strum.toUpperCase()].map(c => c === 'D' ? '↓' : c === 'U' ? '↑' : c === 'X' ? '×' : '·').join('  ') : '';
+  return {
+    title: s.title, artist: s.artist || '',
+    facts: [s.capo ? 'Capo on fret ' + s.capo : 'No capo', 'Tuning: ' + tuningOf(s), s.noBpm ? '' : Math.round(s.bpm) + ' beats a minute', s.beats + ' beats a bar', { strum: 'Strumming', pick: 'Fingerpicking', solo: 'Fingerstyle', tab: 'As in the video' }[style]].filter(Boolean),
+    notes: [s.order ? 'Order: ' + s.order : '', s.orig?.how || '', s.notes ? 'My notes: ' + s.notes : '', s.video && Video.missing(s).length ? 'Not the whole song. Missing: ' + Video.missing(s).join(', ') + '.' : '', s.unsure ? 'Check by ear: ' + s.unsure : ''].filter(Boolean),
+    chords, sections,
+    pattern: style === 'strum' ? { label: 'Strumming pattern', text: own || (s.beats === 4 && s.bpm <= 145 ? '↓   ↓ ↑   ↑ ↓ ↑   (a suggested pattern)' : 'Strum down on each beat (a suggestion).') } : null,
+    foot: [style === 'solo' ? 'Read the tab from the thinnest string at the top.' : 'In the chord boxes the thickest string is on the left. × means don’t play it, o means play it open. In tab the thinnest string is the top line.',
+      s.video ? 'Worked out from a video by an AI. Check it by ear.' : s.lib === 'mine' ? 'Chart written by hand.' : s.lib === 'chart2' ? 'Chart from the Chords and Lyrics Dataset (Eitan Bentora).' : s.lib ? 'Chart from Chordonomicon (CC BY-NC 4.0, non-commercial use).' : '', 'Made with Rosette.'].filter(Boolean)
+  };
+}
+let pdfFile = null, pdfUrl = '';
+async function openSheet() {
+  const s = current(), d = $('#sheet'); if (!s) return; stopTab();
+  d.innerHTML = `<div class="head"><h2 id="sheet-t">Music sheet</h2><button class="alt" data-act="chord-close">Close</button></div><p id="pdf-wait">Writing it out…</p>`;
+  if (!d.open) { d.showModal ? d.showModal() : d.setAttribute('open', ''); }
+  try {
+    await Promise.race([Promise.all([document.fonts.load('32px Marcellus'), document.fonts.load('22px Figtree')]), new Promise(r => setTimeout(r, 1500))]).catch(() => {});
+    await new Promise(r => setTimeout(r, 30));
+    const pages = Sheet.pages(sheetSpec(s)), blob = Sheet.pdf(pages), name = (s.title + (s.artist ? ' - ' + s.artist : '')).replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 90) + '.pdf';
+    pdfFile = new File([blob], name, { type: 'application/pdf' }); if (pdfUrl) URL.revokeObjectURL(pdfUrl); pdfUrl = URL.createObjectURL(blob);
+    if (!$('#pdf-wait')) return;
+    const share = !!navigator.canShare?.({ files: [pdfFile] });
+    $('#pdf-wait').outerHTML = `<div class="gap"><p>${pages.length} page${pages.length === 1 ? '' : 's'}, in the style you have chosen.</p><div class="act">${share ? '<button data-act="pdf-share">Save or send</button>' : ''}<a class="btn${share ? ' alt' : ''}" href="${pdfUrl}" download="${esc(name)}">Download PDF</a></div>${share ? '<p class="soft">Tap <b>Save or send</b>, then <b>Save to Files</b> to keep it, or pick a friend.</p>' : ''}<div class="pgs">${pages.slice(0, 3).map((c, i) => `<img alt="Page ${i + 1}" src="${c.toDataURL('image/jpeg', .6)}">`).join('')}</div></div>`;
+  } catch { const w = $('#pdf-wait'); if (w) w.textContent = 'I couldn’t make the sheet on this phone. Close this and try once more.'; }
+}
+async function sharePdf() { try { await navigator.share({ files: [pdfFile] }); } catch (e) { if (e.name !== 'AbortError') say('Your phone would not share it. Use Download PDF instead.'); } }
 /* ---------- practice view ---------- */
 const byDay = () => { const o = {}; Object.values(data.sessions).forEach(s => o[s.day] = (o[s.day] || 0) + s.secs); return o; };
 function streak(d) { let n = 0, i = (d[dayOf()] || 0) >= 60 ? 0 : 1; while ((d[dayOf(back(i))] || 0) >= 60) { n++; i++; } return n; }
@@ -599,6 +637,7 @@ const ACT = {
   chord(b) { if (!take) openChord(b.dataset.n); }, 'chord-close'() { $('#sheet').close?.(); $('#sheet').removeAttribute('open'); },
   'chord-next'(b) { const n = b.dataset.n; ui.shape[n] = (ui.shape[n] || 0) + 1; keep(); openChord(n); ACT.hear(b); if (!tp) render(); },
   choose: chooseSong, 'reload-lib'() { libFail = false; showFound(); openLibrary(); },
+  'music-sheet': openSheet, 'pdf-share': sharePdf,
   video: openVideo, 'video-again'() {
     const s = current(); (ui.fields ||= {})['v-title'] = s.title + (s.artist ? ' by ' + s.artist : ''); ui.fields['v-link'] = s.video && s.video !== 'yes' ? 'https://youtu.be/' + s.video : ''; ui.again = { id: s.id, names: Video.missing(s) }; keep(); openVideo();
   }, 'v-copy': copyPrompt, 'v-paste': pasteVideo, 'v-make': makeVideo,

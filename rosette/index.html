@@ -75,7 +75,7 @@ ul{list-style:none;margin:0;padding:0}li{display:flex;gap:10px;align-items:cente
 .tick{position:absolute;left:50%;top:14%;width:58px;height:58px;margin-left:-29px;border-radius:50%;background:#4fdb8b;display:grid;place-items:center;opacity:0;scale:.3}.tick svg{width:34px!important;fill:none;stroke:#08130c;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.pop .tick{animation:tick 1.5s cubic-bezier(.2,1.6,.4,1)}.pop .note{animation:pop .5s cubic-bezier(.2,1.7,.4,1)}.pop .glow{animation:burst .7s ease-out}
 @keyframes tick{0%{opacity:0;scale:.3}18%,78%{opacity:1;scale:1}100%{opacity:0;scale:.9}}@keyframes pop{0%{scale:1}35%{scale:1.32}100%{scale:1}}@keyframes burst{0%{scale:.8;opacity:.95}100%{scale:1.9;opacity:0}}
 .vsteps{list-style:none;counter-reset:v;margin:18px 0 0;padding:0}.vsteps>li{counter-increment:v;display:grid;grid-template-columns:38px minmax(0,1fr);gap:14px;align-items:start;padding:18px 0}.vsteps>li::before{content:counter(v);width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#74d9c322;color:var(--ab);font:400 20px/1 var(--head)}.vsteps textarea{min-height:88px;font-size:16px}#v-err:empty{display:none}#v-err{color:#ffb27a}
-.vbox{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:18px}.bars small{display:block;font:500 12.5px/1.2 Figtree,sans-serif;color:var(--soft);margin-top:5px}.tsec{margin-top:8px;grid-column:1/-1}
+.vbox{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:18px}.pgs{display:grid;gap:12px}.pgs img{width:100%;border-radius:8px;display:block}.bars small{display:block;font:500 12.5px/1.2 Figtree,sans-serif;color:var(--soft);margin-top:5px}.tsec{margin-top:8px;grid-column:1/-1}
 .tell{font:400 25px/1.25 var(--head);min-height:32px}
 /* chords */
 .pills{display:inline-flex;gap:4px;background:#0b0a0c;border-radius:99px;padding:5px;box-shadow:inset 0 0 0 1px var(--line);max-width:100%;justify-self:start}.pills button{background:none;box-shadow:none;color:var(--soft);min-height:44px;padding:8px 18px}.pills button[aria-pressed=true]{background:#322d33;color:var(--ink);box-shadow:inset 0 1px 0 #ffffff26}
@@ -139,6 +139,7 @@ main{padding-bottom:130px}#msg{bottom:100px}.view{padding-top:calc(26px + env(sa
 <script src="fingerstyle.js"></script>
 <script src="library.js"></script>
 <script src="video.js"></script>
+<script src="sheet.js"></script>
 <script src="hosted.js"></script>
 <script src="app.js"></script>
 </body>
