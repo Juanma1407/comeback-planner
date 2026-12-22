@@ -219,5 +219,5 @@ const text=id=>{
   if(s.state==='offline')return'No connection just now. It will sync when you are back online.';
   return s.at?'In sync with your account.':'Syncing…';
 };
-window.AppSync={once,start,signIn,signOut,forget,text,status,session,ready:()=>!!cfg(),touch:id=>live[id]&&live[id].touch&&live[id].touch(),now:id=>live[id]&&live[id].now&&live[id].now(),_merge:merge,_apps:APPS};
+window.AppSync={api,once,start,signIn,signOut,forget,text,status,session,ready:()=>!!cfg(),touch:id=>live[id]&&live[id].touch&&live[id].touch(),now:id=>live[id]&&live[id].now&&live[id].now(),_merge:merge,_apps:APPS};
 })();

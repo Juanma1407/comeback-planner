@@ -207,6 +207,40 @@ const VIEW={
   dumb(v,w,h){begin(w,h,.5);cam=M(T(0,0,-6.1),RX(.28+v.my*.3),RZ(.42),RY(.62+.5*sin(v.t*.8)+v.mx));drawDumb(I());},
   guitar(v,w,h){begin(w,h,.5);cam=M(T(0,0,-17.5),RX(-.12+v.my*.3),RZ(-.5),RY(.75*sin(v.t*.8)+v.mx),T(0,-1.7,.4));drawGuitar(I(),1,true);}
 };
+/* ---- trophies: one dark stand, one object, four metals ---- */
+const TIER=[INK,{c:[.62,.27,.11],m:1,r:.2},{c:[.84,.87,.92],m:1,r:.13},GOLD,{c:[.42,.8,1],m:1,r:.05}];
+const moonMesh=()=>grid(40,16,(u,v)=>{const a=-1.95+u*3.9+PI,r=.3*Math.pow(sin(PI*clamp(u,.004,.996)),.8)+.004,b=v*2*PI,n=[cos(b)*cos(a),cos(b)*sin(a),sin(b)];return[cos(a)*.62+n[0]*r,sin(a)*.62+n[1]*r,n[2]*r*.75,...n];});
+const flameMesh=()=>{const f=(u,v)=>{const y=u*1.9,r=.56*Math.pow(sin(PI*Math.pow(clamp(u,.001,.999),.62)),.9)*(1-.25*u),a=v*2*PI,s=.2*sin(u*3.4)*u;return[cos(a)*r+s,y-.85,sin(a)*r*.8];};
+  return grid(28,28,(u,v)=>{const p=f(u,v),e=.004,q=f(Math.min(1,u+e),v),w=f(u,v+e),A=q.map((x,i)=>x-p[i]),B=w.map((x,i)=>x-p[i]);let n=[A[1]*B[2]-A[2]*B[1],A[2]*B[0]-A[0]*B[2],A[0]*B[1]-A[1]*B[0]];const l=Math.hypot(...n);n=l>1e-9?n.map(x=>x/l):[0,u<.5?-1:1,0];if(n[0]*cos(v*2*PI)+n[2]*sin(v*2*PI)<-.01)n=n.map(x=>-x);return[...p,...n];});};
+const flat=q=>q===INK?q:{c:q.c,m:.7,r:.5,k:.7}; // flat faces need a softer metal, or they mirror the dark
+const upY=RZ(PI/2); // turns a shape made along x so that it stands up
+const MODEL={
+  bar(m,q,n){draw(geo('tbar',()=>lathe([[-1.35,0],[-1.35,.05],[1.35,.05],[1.35,0]].reverse(),24,'x')),M(m,T(0,.12,0)),q===INK?INK:CHROME);
+    for(let i=0;i<n;i++)[-1,1].forEach(s=>draw(geo('tpl',()=>lathe([[-.07,.05],[-.07,.6],[-.04,.64],[.04,.64],[.07,.6],[.07,.05]].reverse(),56,'x')),M(m,T(s*(.72+i*.17),.12,0),Sc(1,1-i*.1,1-i*.1)),flat(q)));
+    [-.42,.42].forEach(x=>draw(cube(),M(m,T(x,-.42,0),Sc(.09,1.02,.09)),INK));},
+  bar1:(m,q)=>MODEL.bar(m,q,1),bar2:(m,q)=>MODEL.bar(m,q,2),bar3:(m,q)=>MODEL.bar(m,q,3),
+  dumb(m,q){const k=M(m,T(0,-.05,0),RZ(.5),Sc(.62));draw(geo('bar',()=>lathe([[-.75,.15],[-.6,.17],[0,.185],[.6,.17],[.75,.15]].reverse(),48,'x')),k,q===INK?INK:CHROME);[0,PI].forEach(a=>draw(geo('thead',()=>lathe([[0,0],[0,.62],[.05,.72],[.1,.76],[.42,.76],[.47,.72],[.52,.6],[.52,.0]].reverse(),6,'x')),M(k,RY(a),T(.68,0,0)),q));},
+  glove(m,q){draw(ball(),M(m,T(.04,.3,0),Sc(.62,.6,.5)),q);draw(ball(),M(m,T(-.42,.16,.22),RZ(.5),Sc(.2,.38,.22)),q);draw(geo('cuff',()=>lathe([[-.5,0],[-.5,.42],[-.4,.46],[0,.4],[.1,.36],[.1,0]].reverse(),48,'x')),M(m,T(.03,-.35,0),upY),q);draw(geo('cuffb',()=>lathe([[-.06,.44],[-.06,.475],[.06,.475],[.06,.44]].reverse(),48,'x')),M(m,T(.03,-.6,0),upY),q===INK?INK:EBONY);},
+  plate(m,q){const f=flat(q);draw(geo('plate2',()=>lathe([[-.09,.13],[-.09,.3],[-.06,.33],[-.06,.7],[-.1,.74],[-.1,.88],[-.06,.92],[.06,.92],[.1,.88],[.1,.74],[.06,.7],[.06,.33],[.09,.3],[.09,.13],[-.09,.13]].reverse(),72,'z')),m,f);},
+  flame(m,q){draw(geo('flame',flameMesh),m,q);},moon(m,q){draw(geo('moon',moonMesh),M(m,RZ(-.35)),q);},
+  steps(m,q){const f=flat(q);for(let i=0;i<3;i++)draw(cube(),M(m,T(-.52+i*.52,-.92+(.45+i*.42)/2,0),Sc(.5,.45+i*.42,.72)),f);draw(ball(),M(m,T(.52,.53,0),Sc(.16)),q===INK?INK:CHROME);},
+  coins(m,q){[[-.36,5],[.4,3],[.02,2]].forEach(([x,n],k)=>{for(let i=0;i<n;i++)draw(geo('coin',()=>lathe([[-.07,0],[-.07,.36],[-.05,.39],[.05,.39],[.07,.36],[.07,.3],[.05,.28],[.05,0]].reverse(),48,'x')),M(m,T(x+.03*sin(i*2.3+k),-.85+i*.15,(k===2?.45:-.12)+.03*cos(i*3.1)),upY),q);});},
+  gem(m,q){draw(geo('gem',()=>lathe([[-.95,0],[-.05,.8],[.12,.8],[.42,.48],[.42,0]].reverse(),8,'x')),M(m,T(0,.12,0),upY),q);},
+  cap(m,q){const f=flat(q);draw(geo('capb',()=>lathe([[-.42,0],[-.42,.48],[0,.52],[0,0]].reverse(),40,'x')),M(m,T(0,-.1,0),upY),f);draw(cube(),M(m,T(0,.16,0),RY(PI/4),Sc(1.35,.07,1.35)),f);draw(cube(),M(m,T(.72,-.14,.18),Sc(.035,.6,.035)),q===INK?INK:GOLD);draw(ball(),M(m,T(.72,-.46,.18),Sc(.07,.12,.07)),q===INK?INK:GOLD);},
+  note(m,q){[[-.42,-.55],[.46,-.38]].forEach(([x,y])=>{draw(ball(),M(m,T(x,y,0),RZ(.4),Sc(.3,.21,.2)),q);draw(cube(),M(m,T(x+.25,y+.62,0),Sc(.08,1.2,.1)),q);});draw(cube(),M(m,T(.27,.74,0),RZ(.19),Sc(.98,.2,.12)),q);},
+  guitar(m,q){const f=flat(q);const k=M(m,T(-.1,-.32,.1),RZ(-.22),Sc(.235));draw(geo('body',bodyMesh),k,f);draw(geo('back',backMesh),k,f);draw(geo('gdisc',()=>lathe([[0,0],[0,.51]].reverse(),48,'z')),M(k,T(0,0,-.09)),INK);draw(cube(),M(k,T(0,3,0),Sc(.5,5.1,.34)),q===INK?INK:EBONY);draw(cube(),M(k,T(0,5.98,-.05),Sc(.75,1.3,.25)),f);draw(cube(),M(k,T(0,-1.75,.06),Sc(1.25,.28,.16)),q===INK?INK:EBONY);},
+  star(m,q){draw(geo('tstar',()=>star(.92,.4,.3)),M(m,T(0,.06,0)),q);},
+  cup(m,q,top){draw(geo('cup',()=>lathe([[-.95,0],[-.95,.42],[-.86,.42],[-.8,.16],[-.5,.1],[-.36,.2],[-.2,.44],[.1,.6],[.62,.68],[.66,.7],[.66,.62],[.1,.52],[-.16,.3],[-.2,0]].reverse(),64,'x')),M(m,upY),q);[-1,1].forEach(s=>draw(geo('hand',()=>arc(.3,.055,PI*.62,PI*1.24,30)),M(m,T(s*.66,.22,0),s>0?I():RY(PI)),q));if(top)draw(geo('tstar',()=>star(.92,.4,.3)),M(m,T(0,.98,0),Sc(.42)),q);},
+  crown:(m,q)=>MODEL.cup(M(m,T(0,-.1,0),Sc(.92)),q,true)
+};
+VIEW.tro=(v,w,h)=>{
+  const q=TIER[+v.el.dataset.tier||0];if(v.spin>0)v.spin=Math.max(0,v.spin-v.dt/1.7);
+  begin(w,h,.42);cam=M(T(0,.02,-7.6),RX(.2));const r=M(RY(-.42+(v.spin>0?2*PI*easeIO(1-v.spin):0)));
+  draw(geo('stand',()=>lathe([[-.2,0],[-.2,.95],[-.14,1],[.08,.92],[.14,.84],[.14,0]].reverse(),64,'x')),M(T(0,-1.17,0),upY),INK);
+  draw(geo('band',()=>lathe([[-.1,.985],[-.1,1.012],[0,.985],[0,.95]].reverse(),64,'x')),M(T(0,-1.17,0),upY),q);
+  (MODEL[v.el.dataset.m]||MODEL.star)(M(r,T(0,-.02,0)),q);
+};
+const spin=el=>{const v=views.find(x=>x.el===el);if(v&&!calm()){v.spin=1;v.awake=2;kick();}};
 const AWAKE=7;
 function scan(root){
   if(dead||!gl)return;
@@ -216,34 +250,36 @@ function scan(root){
     if(!v){
       const c=document.createElement('canvas');c.setAttribute('aria-hidden','true');el.appendChild(c);
       v={el,c,x:c.getContext('2d'),type:el.dataset.g3,p,face,t:Math.random()*2,mx:0,my:0,tx:0,ty:0,dt:0,awake:AWAKE,see:true};
+      if(v.type==='tro'){v.still=true;v.awake=0;}
       if(calm()){v.val=p;v.hop=99;v.t=.8;}
       views.push(v);if(io)io.observe(el);v.dirty=true;
-    }else if(v.p!==p||v.face!==face){if(v.face!==face&&!calm())v.flip=1;v.p=p;v.face=face;v.awake=AWAKE;v.dirty=true;if(calm())v.val=p;}
+    }else if(v.p!==p||v.face!==face){if(v.face!==face&&!calm())v.flip=1;v.p=p;v.face=face;if(!v.still)v.awake=AWAKE;v.dirty=true;if(calm())v.val=p;}
   });
   kick();
 }
 function kick(){if(!raf&&!dead&&!flying&&views.length&&!document.hidden){last=performance.now();raf=requestAnimationFrame(tick);}}
 function tick(now){
   raf=0;if(dead||flying)return;
+  if(now-last<30){raf=requestAnimationFrame(tick);return;} // 30 a second is smooth enough for something this small
   const dt=Math.min(.05,(now-last)/1000);last=now;let any=false;
   for(const v of views){
     if(!v.el.isConnected||!v.see)continue;
     if(!v.dirty&&v.awake<=0)continue;
-    const r=v.el.getBoundingClientRect();if(!r.width)continue;
-    v.dt=dt;v.awake-=dt;if(!calm()){v.t+=dt*clamp(v.awake/1.5,0,1);v.mx+=(v.tx-v.mx)*Math.min(1,dt*6);v.my+=(v.ty-v.my)*Math.min(1,dt*6);}
-    const d=Math.min(3,devicePixelRatio||1),w=Math.max(8,Math.round(v.c.clientWidth*d)),h=Math.max(8,Math.round(v.c.clientHeight*d));
+    const r=v.el.getBoundingClientRect();if(!r.width)continue;v.cx=r.left+r.width/2;v.cy=r.top+r.height/2;v.w=r.width;v.h=r.height;
+    v.dt=dt;v.awake-=dt;if(v.still&&!(v.spin>0))v.awake=0;if(!calm()){v.t+=dt*clamp(v.awake/1.5,0,1);v.mx+=(v.tx-v.mx)*Math.min(1,dt*6);v.my+=(v.ty-v.my)*Math.min(1,dt*6);}
+    const d=Math.min(2,devicePixelRatio||1),w=Math.max(8,Math.round(v.c.clientWidth*d)),h=Math.max(8,Math.round(v.c.clientHeight*d));
     if(v.c.width!==w||v.c.height!==h){v.c.width=w;v.c.height=h;}
     VIEW[v.type](v,w,h);v.x.clearRect(0,0,w,h);v.x.drawImage(cv,0,0);v.dirty=false;
     if(v.awake>0&&!calm())any=true;
   }
   if(any)raf=requestAnimationFrame(tick);
 }
-function wake(f){let n=0;views.forEach(v=>{if(!f||f(v)){v.awake=Math.max(v.awake,AWAKE*.5);n++;}});if(n)kick();}
+function wake(f){let n=0;views.forEach(v=>{if(!v.still&&(!f||f(v))){v.awake=Math.max(v.awake,AWAKE*.5);n++;}});if(n)kick();}
 function start(){
   if(!init())return false;
-  if('IntersectionObserver' in window&&!io)io=new IntersectionObserver(es=>{es.forEach(e=>{const v=views.find(x=>x.el===e.target);if(v){if(e.isIntersecting&&!v.see){v.awake=Math.max(v.awake,AWAKE*.6);v.dirty=true;}v.see=e.isIntersecting;}});kick();},{rootMargin:'40px'});
+  if('IntersectionObserver' in window&&!io)io=new IntersectionObserver(es=>{es.forEach(e=>{const v=views.find(x=>x.el===e.target);if(v){if(e.isIntersecting&&!v.see){if(!v.still)v.awake=Math.max(v.awake,AWAKE*.6);v.dirty=true;}v.see=e.isIntersecting;}});kick();},{rootMargin:'40px'});
   if(!start.on){start.on=true;
-    addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||calm())return;views.forEach(v=>{v.tx=clamp(e.clientX/innerWidth*2-1,-1,1);v.ty=clamp(e.clientY/innerHeight*2-1,-1,1);});wake();},{passive:true});
+    addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||calm())return;const near=v=>v.see&&Math.abs(e.clientX-v.cx)<v.w/2+140&&Math.abs(e.clientY-v.cy)<v.h/2+140;views.forEach(v=>{if(near(v)){v.tx=clamp((e.clientX-v.cx)/v.w,-1,1);v.ty=clamp((e.clientY-v.cy)/v.h,-1,1);}});wake(near);},{passive:true});
     addEventListener('scroll',()=>{if(calm())return;views.forEach(v=>{const r=v.el.getBoundingClientRect();if(!matchMedia('(hover:hover)').matches)v.ty=clamp((r.top+r.height/2)/innerHeight*2-1,-1,1)*-.7;});wake();},{passive:true});
     addEventListener('resize',()=>{views.forEach(v=>v.dirty=true);kick();});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden){views.forEach(v=>v.dirty=true);wake();}});
@@ -259,56 +295,39 @@ function fly(kind,o){
   const gtr=kind==='rosette',box=document.createElement('div'),bg=document.createElement('div');
   box.className='fly';box.setAttribute('aria-hidden','true');bg.className='flybg '+(gtr?'g':'p');box.append(bg,cv);
   cancelAnimationFrame(raf);raf=0;
-  let w,h;const size=()=>{const W=innerWidth,H=innerHeight,d=Math.min(devicePixelRatio||1,Math.sqrt(1.9e6/(W*H)));w=Math.round(W*d);h=Math.round(H*d);};size();
+  let w,h;const size=()=>{const W=innerWidth,H=innerHeight,d=Math.min(devicePixelRatio||1,Math.sqrt((W>900?1.25e6:1.7e6)/(W*H)));w=Math.round(W*d);h=Math.round(H*d);};size();
   const fov=.62,asp=w/h,tan=Math.tan(fov/2),wide=asp>1;
   // how near the object must be to hide everything behind it, and to have its hole hide it
   const near=gtr?Math.min(wide?1.42/(tan*asp):1.5/tan,wide?1.1/tan:1.1/(tan*asp)):2.2/(tan*Math.hypot(1,asp)),rh=gtr?.5:.3,pass=.8*rh/(tan*Math.hypot(1,asp)),far=gtr?26:19;
-  const A=o.back?460:640,B=o.back?500:700;let clock=0,phase=0,held=0,over=false,prev=0,q0=0,v0=0,q=0,pace=16,shown=0,eased=0;
+  const A=o.back?430:620,B=o.back?430:560;let t0=performance.now(),phase=0,held=0,over=false,spin=0,prev=t0;
   const cover=()=>{if(!over){over=true;o.cover&&o.cover();}};
   const end=()=>{if(!flying)return;cover();flying=null;clearTimeout(guard);cv.style.cssText='';box.remove();o.done&&o.done();views.forEach(v=>v.dirty=true);wake();kick();};
   const guard=setTimeout(end,4200);flying={end};
   box.addEventListener('pointerdown',end);document.body.appendChild(box);
-  // One unbroken movement: each part starts at the speed the last one ended with.
-  const curve=(k,m0,m1)=>{const a=k*k,b=a*k;return(b-2*a+k)*m0+(3*a-2*b)+(b-a)*m1;};
-  const stop=near*.92,L1=Math.log(far/stop),L2=Math.log(stop/pass),END=.5,V=END*L1/A/L2; // V: speed through the hole when the approach ends
-  const inQ=(k,from,v)=>{const d=1-from;return from+d*curve(k,v*B/d,.9);};
-  const approach=k=>{
-    begin(w,h,fov);const e=curve(k,.75,END),d=far*Math.exp(-L1*e),r=1-e;bg.style.opacity=clamp(k*1.7);cv.style.opacity=1;
-    const m=gtr?M(T(r*3.2,r*-5,-d),RX(-.75*r),RY(1.5*r),RZ((wide?PI/2:0)+.9*r)):M(T(r*-2.4,r*6.5,-d),RX(1.15*r),RY(-1.25*r),RZ(2.6*r));
-    gtr?drawGuitar(m,1):drawPlate(m,1);
-  };
-  const through=(q,open)=>{ // open: 0 while the hole is still dark, up to 1
-    begin(w,h,fov);const d=stop*Math.exp(-L2*q),z=-2.6*END*q*(L1/L2);bg.style.opacity=0;cv.style.opacity=1-clamp((q-.8)/.2);
-    const m=M(T(0,0,-d),RZ((gtr?(wide?PI/2:0):0)+(gtr?-.3*q*q:z))),a=1-open;
-    gtr?drawGuitar(m,a,false,1-clamp((q-.45)*2.4)):drawPlate(m,a);
+  // k: 0 far away, 1 fills the screen, 2 passed through the hole
+  const frame=k=>{
+    begin(w,h,fov);
+    if(k<=1){const e=easeOut(k),d=mix(far,near*.92,e),r=1-e;bg.style.opacity=clamp(k*1.7);
+      const m=gtr?M(T(r*3.2,r*-5,-d),RX(-.75*r),RY(1.5*r),RZ((wide?PI/2:0)+.9*r)):M(T(r*-2.4,r*6.5,-d),RX(1.15*r),RY(-1.25*r),RZ(2.6*r-spin));
+      gtr?drawGuitar(m,1):drawPlate(m,1);
+    }else{const e=k-1,q=Math.pow(e,1.25),d=near*.92*Math.pow(pass/(near*.92),q);bg.style.opacity=0;
+      const m=M(T(0,0,-d),RZ((gtr?(wide?PI/2:0):-spin)+(gtr?-.35:-1.1)*q)),a=1-clamp(e*3.2);
+      gtr?drawGuitar(m,a,false,1-clamp((e-.45)*2.6)):drawPlate(m,a);}
   };
   const step=now=>{
-    if(!flying)return;
-    // One slow frame pauses the flight for a moment instead of making it jump. A slow device gets a lighter picture, never a longer flight.
-    const real=prev?now-prev:16,dt=Math.min(real,Math.max(34,pace*1.7));prev=now;clock+=dt;pace+=(real-pace)*.35;
-    if(++shown>4&&pace>26&&eased<2){eased++;shown=0;w=Math.round(w*.7);h=Math.round(h*.7);}
-    if(o.back){
-      const t=A+B-clock;if(t<=0)return end();
-      if(t>A){const k=(t-A)/B;through(inQ(k,0,V),clamp(k*2.6));}else{cover();approach(t/A);}
-    }else if(phase===0){
-      approach(Math.min(1,clock/A));if(clock>=A){phase=1;clock=0;v0=V;cover();}
-    }else if(phase===1){
-      held+=dt;v0=V*Math.exp(-held/420);q+=v0*dt;through(q,0);
-      if((o.ready?o.ready():true)||held>1700){phase=2;clock=0;q0=q;}
+    if(!flying)return;const dt=now-prev;prev=now;
+    let k;
+    if(!o.back){
+      if(phase===0){k=(now-t0)/A;if(k>=1){k=1;phase=1;cover();}}
+      if(phase===1){k=1;held+=dt;spin+=dt*.0012;if((o.ready?o.ready():true)||held>1100){phase=2;t0=now;}}
+      else if(phase===2){k=1+(now-t0)/B;if(k>=2)return end();}
     }else{
-      const k=clock/B;if(k>=1)return end();through(inQ(k,q0,v0),clamp(k*2.6));
+      k=2-(now-t0)/B;if(k<=1){cover();k=1-(now-t0-B)/A;if(k<=0)return end();}
     }
-    requestAnimationFrame(step);
+    frame(k);requestAnimationFrame(step);
   };
-  if(o.back)through(1,1);else approach(0);requestAnimationFrame(step);
+  size();frame(o.back?1.999:0);requestAnimationFrame(step);
   return true;
 }
-/* Build the big models ahead of time so the first flight does not stutter. */
-function warm(){
-  if(warm.done||dead||!gl||calm())return;warm.done=true;
-  const later=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:2500}):f=>setTimeout(f,400);
-  const go=f=>later(()=>{if(flying||dead)return;begin(32,32,.6);f(T(0,0,-20),1);views.forEach(v=>v.dirty=true);kick();});
-  setTimeout(()=>{go(drawPlate);setTimeout(()=>go(drawGuitar),500);},900);
-}
-window.FX3D={start:()=>{const ok=start();if(ok)warm();return ok;},scan,off,fly,wake,stop:()=>{if(flying)flying.end();},get flying(){return !!flying;},get views(){return views.length;}};
+window.FX3D={start,spin,scan,off,fly,wake,stop:()=>{if(flying)flying.end();},get flying(){return !!flying;},get views(){return views.length;},_frame:null};
 })();
