@@ -53,7 +53,7 @@ A.views.today=()=>{const st=A.stats(),a=S().active,rd=A.readiness(),today=A.ymd(
     h+=`<section class="hud"><div><small>${a.editing?'Editing':'Time'}</small><b class="${a.editing?'':'elapsed'}">${a.editing?A.short(a.date):''}</b></div><div><small>Sets done</small><b>${A.sessionSets(a)}</b></div><div><small>Volume ${U()}</small><b>${A.num(vol)}</b></div></section>`;
     if(a.date<today&&!a.editing)h+=`<p class="warn">⚠ This workout was started ${A.ago(a.date).toLowerCase()}. Finish or discard it when ready.</p>`;
     if(!a.editing&&a.entries.length)h+=`<button class="btn big focusbtn" data-a="focus">◎ Focus mode</button>`;
-    h+=a.entries.map(card).join('');
+    h+=`<div class="cards">${a.entries.map(card).join('')}</div>`;
     h+=`<button class="btn big" data-a="pick" data-to="workout">${A.icon('plus')} Add exercise</button>
     <div class="row"><button class="btn" data-a="rest" data-v="${S().settings.restDefault}">Start rest timer</button><button class="btn" data-a="plates">Plate calculator</button></div>
     <button class="btn ghost" data-a="discard">${a.editing?'Cancel editing':'Discard workout'}</button>`;
@@ -61,6 +61,7 @@ A.views.today=()=>{const st=A.stats(),a=S().active,rd=A.readiness(),today=A.ymd(
   const tid=A.plannedId(),t=S().templates[tid],doneToday=A.sessions().filter(s=>s.date===today&&!s.sample);
   h+=`<section class="hud"><div><small>Gym this week</small><b>${st.week}<i>/${st.goal}</i></b></div><div><small>Week streak</small><b>${st.streak}</b></div><div><small>Readiness</small><b>${rd?rd.score:'–'}</b></div></section>`;
   if(doneToday.length)h+=`<div class="card good">✓ Done today: ${doneToday.map(s=>`<button class="link" data-a="summary" data-id="${s.id}">${esc(s.name)}</button>`).join(' ')}</div>`;
+  h+='<div class="cols c-today"><div class="col">';
   if(t.type==='rest')h+=`<section class="card hero"><small>Today's plan</small><h2>Rest day</h2><p>Muscle grows while you recover. Walk, stretch, hit your protein, sleep ${S().settings.sleep} hours.</p><button class="btn primary big" data-a="tab" data-v="body">Log recovery</button><button class="btn big" data-a="trainAnyway">Train anyway</button></section>`;
   else{h+=`<section class="card hero"><small>Today's plan</small><h2>${esc(t.name)}</h2><p>${t.items.length} exercises · ${t.items.reduce((s,i)=>s+i.sets,0)} sets</p>
       <button class="btn primary big" data-a="start" data-t="${tid}">Start workout</button>
@@ -68,8 +69,8 @@ A.views.today=()=>{const st=A.stats(),a=S().active,rd=A.readiness(),today=A.ymd(
       <div class="row"><button class="btn" data-a="copyLast" data-t="${tid}">Copy last ${esc(t.name)}</button><button class="btn" data-a="trainAnyway">Other workout</button></div></section>
     <ul class="list">${t.items.map(i=>`<li><button data-a="info" data-id="${esc(i.exId)}"><span><b>${esc(A.ex(i.exId).name)}</b><small>${esc(planLine(i))}</small></span><em>${i.sets} × ${esc(i.reps)}</em></button></li>`).join('')}</ul>`;}
   const b=S().body[today]||{},g=S().settings;
-  h+=`<section class="card"><h3>Fuel today</h3>${[['protein','Protein',g.protein,'g',[25,40]],['water','Water',g.water,'oz',[8,16]]].map(([k,l,goal,u,adds])=>`<div class="fuel"><div><span>${l}</span><b>${A.num(b[k])}<i> / ${goal} ${u}</i></b></div><div class="meter"><i style="width:${Math.min(100,100*(b[k]||0)/goal)}%"></i></div><div class="row">${adds.map(n=>`<button class="btn" data-a="quick" data-k="${k}" data-n="${n}">+${n} ${u}</button>`).join('')}<button class="btn slim" data-a="quick" data-k="${k}" data-n="${-adds[0]}" aria-label="Remove">−${adds[0]}</button></div></div>`).join('')}</section>
-  <div class="row"><button class="btn" data-a="muay">Log Muay Thai</button><button class="btn" data-a="cardio">Log cardio</button></div>`;
+  h+=`</div><div class="col"><section class="card"><h3>Fuel today</h3>${[['protein','Protein',g.protein,'g',[25,40]],['water','Water',g.water,'oz',[8,16]]].map(([k,l,goal,u,adds])=>`<div class="fuel"><div><span>${l}</span><b>${A.num(b[k])}<i> / ${goal} ${u}</i></b></div><div class="meter"><i style="width:${Math.min(100,100*(b[k]||0)/goal)}%"></i></div><div class="row">${adds.map(n=>`<button class="btn" data-a="quick" data-k="${k}" data-n="${n}">+${n} ${u}</button>`).join('')}<button class="btn slim" data-a="quick" data-k="${k}" data-n="${-adds[0]}" aria-label="Remove">−${adds[0]}</button></div></div>`).join('')}</section>
+  <div class="row"><button class="btn" data-a="muay">Log Muay Thai</button><button class="btn" data-a="cardio">Log cardio</button></div></div></div>`;
   return h;};
 
 A.actions.quick=d=>{const t=A.ymd(),b=S().body[t]=S().body[t]||{};if(b.sample)b.sample=false;b[d.k]=Math.max(0,(b[d.k]||0)+ +d.n);A.save();A.render()};
@@ -149,6 +150,12 @@ A.actions.padLog=()=>{const{i,j}=P,s=padSet();if(!(+s.r>0)){P.f='r';P.fresh=true
   if(s.w===''){P.f='w';P.fresh=true;A.redraw();return A.toast('Enter the weight first')}
   A.closeSheet();if(s.done){A.save();A.render()}else A.actions.done({i,j})};
 
+/* number pad from a real keyboard */
+document.addEventListener('keydown',e=>{if(!P||e.ctrlKey||e.metaKey||e.altKey||!$('#sheet .keys')||e.target.matches('input,textarea,select'))return;
+  const k=e.key==='Backspace'?'⌫':e.key;
+  if(/^[0-9.⌫]$/.test(k)){e.preventDefault();A.actions.key({k})}
+  else if(e.key==='Enter'&&!e.target.closest('#sheet button')){e.preventDefault();P.f==='w'?A.actions.padF({f:'r'}):A.actions.padLog()}});
+
 /* ---- plate calculator ---- */
 let plateW=135;
 A.actions.plates=()=>A.sheet(()=>{const kg=U()==='kg',bar=S().settings.bar,sizes=kg?[25,20,15,10,5,2.5,1.25]:[45,35,25,10,5,2.5];let side=(plateW-bar)/2;const got=[];
@@ -167,15 +174,15 @@ A.matches=()=>{const words=F.q.toLowerCase().split(/\s+/).filter(Boolean),norm=s
    .sort((a,b)=>(F.m?(b.primary===F.m)-(a.primary===F.m):0)||a.name.localeCompare(b.name))};
 let target=null;
 A.results=()=>{const l=A.matches();return`<p class="muted">${l.length} exercise${l.length===1?'':'s'}</p><ul class="list">${l.map(x=>`<li><button data-a="${target?'choose':'info'}" data-id="${x.id}"><span><b>${esc(x.name)}</b><small>${LIB.muscles[x.primary]} · ${LIB.equipment[x.equipment]}${x.custom?' · yours':''}</small></span>${target?A.icon('plus'):A.icon('right')}</button></li>`).join('')}</ul>${l.length?'':'<p class="empty">No match. Create it below.</p>'}<button class="btn big" data-a="custom">${A.icon('plus')} Create custom exercise</button>`};
-A.searchUI=()=>`<input type="search" class="search" data-in="q" placeholder="Search exercises" value="${esc(F.q)}" autocomplete="off">
+A.searchUI=()=>`<div class="filters"><input type="search" class="search" data-in="q" placeholder="Search exercises" value="${esc(F.q)}" autocomplete="off">
   <div class="scroller">${[['','All muscles'],...Object.entries(LIB.muscles)].map(([k,l])=>`<button class="chip${F.m===k?' on':''}" data-a="fm" data-v="${k}">${l}</button>`).join('')}</div>
   <div class="scroller">${[['','Any equipment'],...Object.entries(LIB.equipment)].map(([k,l])=>`<button class="chip${F.e===k?' on':''}" data-a="fe" data-v="${k}">${l}</button>`).join('')}</div>
-  <div id="results">${A.results()}</div>`;
+  </div><div id="results">${A.results()}</div>`;
 A.inputs.q=v=>{F.q=v;$('#results').innerHTML=A.results()};
 const chipPick=(k,d,el)=>{F[k]=d.v;el.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===el));$('#results').innerHTML=A.results()};
 A.actions.fm=(d,el)=>chipPick('m',d,el);
 A.actions.fe=(d,el)=>chipPick('e',d,el);
-A.views.library=()=>{target=null;return`<header class="top"><div><small>Tap one for how-to and alternatives</small><h1>Library</h1></div></header>${A.searchUI()}`};
+A.views.library=()=>{target=null;return`<header class="top"><div><small>Tap one for how-to and alternatives</small><h1>Library</h1></div></header><div class="lib">${A.searchUI()}</div>`};
 A.openPicker=t=>{target=t;F.q='';F.m='';F.e='';A.sheet(()=>`<h2>${t.to==='swap'?'Swap exercise':'Add exercise'}</h2>${A.searchUI()}`,()=>{target=null;F.q=F.m=F.e=''})};
 A.actions.pick=d=>A.openPicker({to:d.to,i:d.i,t:d.t});
 A.actions.choose=d=>{const t=target,x=A.ex(d.id);if(!t)return;const timed=A.timed(x.type),it={exId:x.id,sets:x.type==='cardio'?1:3,reps:x.type==='time'?'30':x.type==='cardio'?'20':x.type==='rounds'?'3':'8-12',rest:timed?60:S().settings.restDefault,notes:''};

@@ -18,16 +18,16 @@ A.views.body=()=>{const today=A.ymd();day=picked||today;const b=S().body[day]||{
   const series=(k,n=30)=>Object.keys(S().body).sort().filter(d=>S().body[d][k]!=null).slice(-n).map(d=>({y:S().body[d][k],x:A.short(d),label:A.short(d)}));
   const weights=series('weight',60),slots=[...new Set([...Object.keys(S().body).filter(d=>S().body[d].slot),...Object.keys(photos).map(k=>k.split('|')[0])])].sort().reverse();
   return`<header class="top"><div><small>Recovery</small><h1>Body</h1></div><input type="date" class="datepick" data-in="bday" value="${day}" max="${today}" aria-label="Day"></header>
-  <section class="card ready">${rd?`<div class="dial" style="--p:${rd.score}"><b>${rd.score}</b><small>readiness</small></div><div><h2>${rd.label}</h2><p>${esc(rd.tip)}</p></div>
+  <div class="cols c-two"><div class="col"><section class="card ready">${rd?`<div class="dial" style="--p:${rd.score}"><b>${rd.score}</b><small>readiness</small></div><div><h2>${rd.label}</h2><p>${esc(rd.tip)}</p></div>
     <details><summary>How this score works</summary>${rd.parts.map(p=>`<div class="pr-row"><span><b>${p.label}</b><small>${esc(p.why)}</small></span><em>${p.got}/${p.max}</em></div>`).join('')}<p class="muted">A simple guide from what you enter. It is not medical advice. Pain or illness matters more than any number.</p></details>`
     :'<div><h2>Readiness</h2><p>Enter sleep, energy or soreness below to get a score.</p></div>'}</section>
   <section class="card">${num('sleep','Sleep (hours)','hrs',.5,g.sleep)}${scale('energy','Energy','drained','great')}${scale('sore','Soreness','none','very sore')}</section>
   <section class="card">${num('protein','Protein (g)','g',10,g.protein)}${num('water','Water (oz)','oz',8,g.water)}${num('steps','Steps','steps',500,A.num(g.steps))}${num('weight','Bodyweight ('+U()+')',U(),.5)}</section>
-  <section class="card"><h3>Bodyweight</h3>${A.chart(weights,{unit:U(),label:'Bodyweight'})}</section>
+  </div><div class="col"><section class="card"><h3>Bodyweight</h3>${A.chart(weights,{unit:U(),label:'Bodyweight'})}</section>
   ${series('sleep').length>1?`<section class="card"><h3>Sleep</h3>${A.chart(series('sleep',14),{unit:'h',bar:true,goal:g.sleep,label:'Sleep'})}<h3>Protein</h3>${A.chart(series('protein',14),{unit:'g',bar:true,goal:g.protein,label:'Protein'})}${series('steps').length?`<h3>Steps</h3>${A.chart(series('steps',14),{unit:'steps',bar:true,goal:g.steps,label:'Steps'})}`:''}</section>`:''}
   <section class="card"><h3>Progress photos</h3><p class="muted">Stored only on this device. Same light, same spot, every 2 to 4 weeks.</p>
   ${slots.map(d=>`<h4>${A.fmtDate(d,{month:'long',day:'numeric',year:'numeric'})}</h4><div class="shots">${['Front','Side','Back'].map(v=>photos[d+'|'+v]?`<button data-a="photo" data-k="${d}|${v}"><img src="${photos[d+'|'+v]}" alt="${v}"></button>`:`<label>+<small>${v}</small><input type="file" accept="image/*" data-file="photo" data-k="${d}|${v}"></label>`).join('')}</div>`).join('')}
-  <button class="btn big" data-a="slot">${A.icon('plus')} New photo date (${A.short(day)})</button></section>`;};
+  <button class="btn big" data-a="slot">${A.icon('plus')} New photo date (${A.short(day)})</button></section></div></div>`;};
 A.inputs.bday=v=>{picked=v&&v!==A.ymd()?v:null;A.render()};
 A.inputs.b=(v,d)=>{const b=rec(day);if(v==='')delete b[d.k];else b[d.k]=Math.max(0,+v);A.save()};
 A.actions.bstep=d=>{const b=rec(day),k=d.k;let start=b[k];

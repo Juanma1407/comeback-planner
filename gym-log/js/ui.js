@@ -10,13 +10,16 @@ const I={today:'<path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/>',plan:'<rec
 A.icon=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 const TABS=[['today','Today'],['plan','Plan'],['library','Library'],['progress','Progress'],['body','Body']];
 A.tab='today';
+/* computer layout: the same rule as the wide block in app.css */
+A.wide=()=>matchMedia('(min-width:900px) and (min-height:500px)').matches;
 
 A.render=()=>{
   document.documentElement.dataset.theme=A.S.settings.theme;
   const sample=A.S.sessions.some(s=>s.sample)||Object.values(A.S.body).some(b=>b.sample);
   $('#banner').innerHTML=sample?`<div class="sample">SAMPLE DATA is showing. These are not your workouts.<button data-a="sampleOff">Delete it</button></div>`:'';
   $('#view').innerHTML=A.views[A.tab]();
-  $('#nav').innerHTML=TABS.map(([k,l])=>`<button data-a="tab" data-v="${k}" class="${A.tab===k?'on':''}">${A.icon(k)}<span>${l}</span></button>`).join('');
+  document.body.dataset.tab=A.tab;document.body.classList.toggle('working',!!A.S.active&&A.tab==='today');
+  $('#nav').innerHTML='<b class="navbrand">Gym Log</b>'+TABS.map(([k,l])=>`<button data-a="tab" data-v="${k}" class="${A.tab===k?'on':''}">${A.icon(k)}<span>${l}</span></button>`).join('');
   A.dock();
 };
 A.actions.tab=d=>{A.tab=d.v;A.render();window.scrollTo(0,0)};

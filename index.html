@@ -636,6 +636,15 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
   .mts{grid-template-columns:1fr 1fr}
   dialog{width:min(520px,96vw);max-height:88dvh}.dform{padding:18px}
 }
+.cash{display:flex;align-items:center;gap:14px;margin-bottom:14px;padding:16px 18px}
+.cashb{flex:1;min-width:0;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}.cashb small{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mu)}.cashb b{display:block;font-size:34px;line-height:1.2;color:var(--gold2);letter-spacing:-.02em}.cashb em{font-style:normal;font-size:12.5px;color:var(--mu)}
+.micb{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:78px;height:78px;border-radius:50%;border:1px solid var(--line);background:rgba(212,175,55,.09);color:var(--gold2);font:600 11.5px/1 inherit;font-family:inherit;cursor:pointer;transition:.2s}
+.micb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.micb:hover{border-color:var(--gold2)}.cashb:focus-visible,.micb:focus-visible{outline:2px solid var(--gold2);outline-offset:3px;border-radius:12px}.micb:focus-visible{border-radius:50%}
+.micb.live{width:104px;height:104px;margin:6px auto;background:linear-gradient(135deg,#ff6b74,#c4262f);color:#fff;border-color:transparent;animation:mic 1.4s ease-in-out infinite}.micb.live svg{width:36px;height:36px}@keyframes mic{50%{box-shadow:0 0 0 14px rgba(224,66,78,.18)}}
+.heard{min-height:52px;text-align:center;font-size:18px;line-height:1.4;overflow-wrap:anywhere}.heard.wait{color:var(--mu);font-size:14.5px}
+.say .tiny{text-align:center}.sayl .item{padding:9px 6px}.okc{color:var(--ok,#62d6a0)}.sayl .bad small{color:var(--bad)}
+.mt.sayb{flex-direction:row;align-items:center;gap:14px;min-height:0;padding:14px 16px}.mt.sayb svg{margin:0;flex:none}.mt.sayb b{display:block;color:var(--tx);font-size:15px}
+.tiles.t2{grid-template-columns:1fr 1fr;margin-bottom:8px}
 .side-add{margin-top:12px}@media (max-width:940px){.side-add{display:none}}
 </style>
 </head>
@@ -932,6 +941,7 @@ function openForm(spec){
     if(d.dataset.d==='cancel')dlg.close();
     if(d.dataset.d==='del'){dlg.close();spec.onDelete();}
   });
+  if(spec.live){form.addEventListener('input',()=>spec.live(form));spec.live(form);}
   dlg.showModal();dlg.scrollTop=0;
   const first=form.querySelector('input:not([type=checkbox]),textarea,select');
   if(first&&!matchMedia('(pointer:coarse)').matches)first.focus();
@@ -939,13 +949,19 @@ function openForm(spec){
 
 /* ---------- generic add / edit / delete for list items ---------- */
 const CATS=['Food','Gas / car','Fun','School','Gym / health','Business','Other'];
+const PAYHOW=[['once','One-time fee'],['hour','By the hour']],cents=n=>Math.round(n*100)/100;
 const CLSCOL=['#7fb8d6','#a99cff','#62d6a0','#f2a65a','#d77bd0','#f07474'];
 const ENT={
   task:{list:'tasks',label:'task',fields:[{k:'t',label:'What needs doing?',req:1},{pair:[{k:'due',label:'Due date',type:'date'},{k:'area',label:'Area',type:'select',opts:['Life','College','Money','Work','Body','Project','Content','Guitar']}]},{k:'weekly',label:'Repeats every week (unchecks on weekly reset)',type:'check'}],make:()=>({id:uid(),t:'',done:false,due:'',area:'Life',weekly:false})},
   deadline:{list:'deadlines',label:'deadline',fields:[{k:'t',label:'Deadline',req:1,ph:'e.g. ENGL essay 1 due'},{pair:[{k:'date',label:'Date',type:'date'},{k:'course',label:'Class',type:'select',opts:'COURSES'}]}],make:()=>({id:uid(),t:'',date:'',course:'',done:false})},
   bill:{list:'bills',label:'bill',fields:[{k:'t',label:'What is it?',req:1,ph:'e.g. Rent, phone bill'},{pair:[{k:'amount',label:'Amount ($)',type:'number'},{k:'date',label:'Due date',type:'date'}]},{k:'repeat',label:'Repeats',type:'select',opts:['No repeat','Monthly','Weekly']},{k:'note',label:'Note',ph:'optional'}],make:()=>({id:uid(),t:'',amount:'',date:'',paid:false,note:'',repeat:'No repeat'}),saved:(b,o,n,was)=>{if(n||was.date!==b.date){if(b.date)b.day=domOf(b.date);else delete b.day;}}},
   weekly:{list:'weekly',label:'weekly cost',fields:[{k:'t',label:'Weekly cost',req:1,ph:'e.g. Groceries'},{k:'amount',label:'Amount per week ($)',type:'number'}],make:()=>({id:uid(),t:'',amount:'',done:false})},
-  expense:{list:'expenses',label:'expense',fields:[{k:'t',label:'What did you spend on?',req:1},{pair:[{k:'amount',label:'Amount ($)',type:'number'},{k:'date',label:'Date',type:'date'}]},{k:'cat',label:'Category',type:'select',opts:CATS}],make:()=>({id:uid(),t:'',amount:'',date:todayKey(),cat:'Other'})},
+  expense:{list:'expenses',label:'expense',fields:[{k:'t',label:'What did you spend on?',req:1},{pair:[{k:'amount',label:'Amount ($)',type:'number'},{k:'date',label:'Date',type:'date'}]},{k:'cat',label:'Category',type:'select',opts:CATS}],make:()=>({id:uid(),t:'',amount:'',date:todayKey(),cat:'Other',at:Date.now()})},
+  gig:{list:'gigs',label:'side hustle',fields:[{k:'t',label:'What is it?',req:1,ph:'e.g. Tutoring, reselling'},{pair:[{k:'how',label:'How you get paid',type:'select',opts:PAYHOW},{k:'rate',label:'Usual pay ($)',type:'number',ph:'optional'}]}],make:()=>({id:uid(),t:'',how:'once',rate:''})},
+  income:{list:'income',label:'money in',fields:[{k:'t',label:'What was it for?',req:1,ph:'e.g. Washed a car'},{pair:[{k:'how',label:'Paid',type:'select',opts:PAYHOW},{k:'src',label:'From',type:'select',opts:[['side','Side hustle'],['job','My main job']]}]},{k:'amount',label:'Amount ($)',type:'number'},{pair:[{k:'hours',label:'Hours',type:'number'},{k:'rate',label:'Per hour ($)',type:'number'}]},{k:'date',label:'Date',type:'date'}],
+    make:()=>({id:uid(),t:'',how:'once',src:'side',amount:'',hours:'',rate:'',date:todayKey(),gig:'',at:Date.now()}),
+    check:o=>{if(o.how==='hour'){if(!(num(o.hours)>0&&num(o.rate)>0))return 'Add the hours and the pay per hour.';o.amount=cents(o.hours*o.rate);}else{o.hours=o.rate='';if(!(num(o.amount)>0))return 'Add the amount you were paid.';}return '';},
+    live:f=>{const h=f.elements.how.value==='hour',show=(n,on)=>{f.elements[n].closest('.fld').style.display=on?'':'none';};show('amount',!h);show('hours',h);show('rate',h);const t=num(f.elements.hours.value)*num(f.elements.rate.value);f.querySelector('.ferr').textContent=h&&t?'That is '+money(cents(t))+'.':'';}},
   saving:{list:'savings',label:'savings goal',fields:[{k:'t',label:'Goal name',req:1,ph:'e.g. Car savings'},{pair:[{k:'target',label:'Target ($)',type:'number'},{k:'saved',label:'Saved so far ($)',type:'number'}]},{k:'note',label:'Note',ph:'optional'}],make:()=>({id:uid(),t:'',target:'',saved:0,note:''})},
   habit:{list:'habits',label:'habit',fields:[{k:'name',label:'Habit',req:1,ph:'e.g. Read 10 pages'}],make:()=>({id:uid(),name:''})},
   wgoal:{list:'weeklyGoals',label:'weekly goal',fields:[{k:'t',label:'Weekly goal',req:1},{k:'goal',label:'Moves which big goal?',type:'select',opts:'GOALS'},{k:'repeat',label:'Repeats every week',type:'check'}],make:()=>({id:uid(),t:'',done:false,goal:'',repeat:true})},
@@ -973,7 +989,7 @@ function openEntity(name,id,preset){
   const isNew=!item,before=Object.assign(ent.make(),item||preset||{});
   openForm({
     title:(isNew?'Add ':'Edit ')+ent.label,
-    fields:resolveFields(name),values:before,check:ent.check,
+    fields:resolveFields(name),values:before,check:ent.check,live:ent.live,
     onSave(out){
       if(isNew){
         const it=Object.assign(ent.make(),preset||{},out);
@@ -1369,7 +1385,7 @@ function defaults(){
       {id:'h-sleep',name:'Sleep',auto:'sleep'},
       {id:'h-night',name:'Night review',auto:'night'}
     ],
-    tasks:[],classes:[],deadlines:[],schedule:[],bills:[],weekly:[],expenses:[],savings:[],goals:[],weeklyGoals:[],monthGoals:[],projects:[],history:[],reviews:[],journey:{end:'',years:{}},
+    tasks:[],classes:[],deadlines:[],schedule:[],bills:[],weekly:[],expenses:[],savings:[],goals:[],weeklyGoals:[],monthGoals:[],projects:[],history:[],reviews:[],journey:{end:'',years:{}},gigs:[],income:[],cash:{amt:'',at:0,date:''},
     next3:[{id:'n1',t:'',d:false},{id:'n2',t:'',d:false},{id:'n3',t:'',d:false}]
   };
 }
@@ -1474,6 +1490,7 @@ const IC={
   edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
   x:'<path d="M6 6l12 12M18 6 6 18"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3M9 21h6"/>',
   open:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
 };
 const svg=(n,cls='')=>`<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true">${IC[n]}</svg>`;
@@ -1800,6 +1817,30 @@ function nextPayday(key){
   if(d&&w>0)for(let i=0;d<key&&i<600;i++)d=fmt(addDays(parse(d),7*w));
   return d;
 }
+/* Money on hand: the last figure you gave, moved along by what you logged after it. */
+function cashNow(){
+  const c=S.cash;if(!c||c.amt===''||c.amt==null)return null;
+  const after=x=>num(x.at)>num(c.at)&&String(x.date)>=c.date,sum=(l,f)=>cents(l.filter(f).reduce((a,x)=>a+num(x.amount),0));
+  const out=sum(S.expenses,after),bills=sum(S.bills,b=>b.paid&&num(b.paidAt)>num(c.at)),got=sum(S.income,after);
+  return{now:cents(num(c.amt)-out-bills+got),out,bills,got,amt:num(c.amt),date:c.date};
+}
+function cashCard(){
+  const c=cashNow(),ch=c&&[c.out?'−'+money(c.out)+' spent':'',c.bills?'−'+money(c.bills)+' bills':'',c.got?'+'+money(c.got)+' in':''].filter(Boolean).join(', ');
+  return `<section class="card cash" data-k="c-cash"><button type="button" class="cashb" data-act="setCash" aria-label="Set how much money you have"><small>Money left</small><b style="${c&&c.now<0?'color:var(--bad)':''}">${c?money(c.now):'—'}</b><em>${c?`${money(c.amt)} on ${dshort(c.date)}${ch?', then '+ch:''}`:'Tap to set it, or just say it'}</em></button><button type="button" class="micb" data-act="say" aria-label="Say it out loud">${svg('mic')}<span>Say it</span></button></section>`;
+}
+function hustleCard(key){
+  const side=S.income.filter(x=>x.src!=='job').sort((a,b)=>String(b.date).localeCompare(a.date)||num(b.at)-num(a.at)),tot=p=>side.filter(x=>String(x.date).startsWith(p)).reduce((a,x)=>a+num(x.amount),0),m=key.slice(0,7);
+  const gigs=S.gigs.map(g=>{
+    const got=side.filter(x=>x.gig===g.id&&String(x.date).startsWith(m)).reduce((a,x)=>a+num(x.amount),0),hour=g.how==='hour';
+    return `<div class="item in-row" data-k="gg-${g.id}"><div class="lab"><span class="txt">${esc(g.t)}<small>${g.rate!==''?money(g.rate)+(hour?' an hour':' a job'):hour?'By the hour':'One-time fees'}${got?' · '+money(got)+' this month':''}</small></span></div>${addBtn('income','Log pay',Object.assign({gig:g.id,t:g.t,how:hour?'hour':'once'},hour?{rate:g.rate}:{amount:g.rate}))}<div class="acts">${ibEdit('gig',g.id)}${ibDel('gig',g.id)}</div></div>`;}).join('');
+  const L=4,rows=(ui.allInc?side:side.slice(0,L)).map(incRow).join('');
+  return card('Side hustle',(side.length?`<div class="tiles t2"><div class="tile"><small>This month</small><b>${money(cents(tot(m)))}</b></div><div class="tile"><small>This year</small><b>${money(cents(tot(m.slice(0,4))))}</b></div></div>`:'')
+    +(gigs?`<div class="list">${gigs}</div>`:'')+(rows?`<div class="list">${rows}</div>`:'')
+    +(side.length>L?`<div class="morerow"><button type="button" class="btn sm ghost" data-act="tog" data-v="allInc">${ui.allInc?'Show fewer':'Show all '+side.length}</button></div>`:'')
+    +(gigs||rows?'':'<div class="empty">Ready when you are. Log anything you earn outside your job, by the hour or as a one-time fee.</div>')
+    +`<div class="morerow">${addBtn('income','Log one-off pay')}</div>`,{k:'c-side',right:addBtn('gig','Hustle')});
+}
+const incRow=x=>`<div class="item in-row" data-k="in-${x.id}"><div class="lab"><span class="txt">${esc(x.t)}<small>${dshort(x.date)}${x.how==='hour'?' · '+fh(num(x.hours))+' h at '+money(x.rate):''}</small></span></div><div class="meta"><b class="okc">+${money(x.amount)}</b></div><div class="acts">${ibEdit('income',x.id)}${ibDel('income',x.id)}</div></div>`;
 function pageMoney(){
   const now=NOW(),key=fmt(now),ws=weekStart(now),st=weekStats(ws),cfg=S.settings;
   const bills=S.bills.slice().sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
@@ -1836,9 +1877,11 @@ function pageMoney(){
   const f=(p,l,v,o)=>`<label class="fld"><span>${l}</span>${inp('settings.'+p,v,Object.assign({aria:l},o))}</label>`;
   const paycheck=`<div class="tiles t3"><div class="tile"><small>Payday</small><b>${pd==null?'—':pd<0?'Passed':pd===0?'Today':pd+'<span class="un"> d</span>'}</b><em>${pay?dnice(pay):'set the date below'}</em></div><div class="tile"><small>Next paycheck</small><b>${known?money(Math.round(expect)):'—'}</b><em>${num(cfg.paycheckNet)?'your figure':rate?`${fh(st.workPlan)} h a week${tax?', after '+tax+'% tax':''}`:'add your pay below'}</em></div><div class="tile"><small>Left after bills</small><b style="${left<0?'color:var(--bad)':''}">${known?money(Math.round(left)):'—'}</b><em>${pay?'bills to '+dshort(pay)+' + weekly costs':'needs a payday'}</em></div></div>`;
   const setup=`<div class="row2">${f('hourlyRate','Hourly rate ($)',cfg.hourlyRate,{type:'number',ph:'e.g. 15'})}${f('hoursTarget','Weekly hours goal',cfg.hoursTarget,{type:'number'})}${f('payday','A payday',cfg.payday,{type:'date'})}${f('payWeeks','Weeks per paycheck',cfg.payWeeks,{type:'number',ph:'1 or 2'})}${f('taxPct','Tax withheld (%)',cfg.taxPct,{type:'number',ph:'e.g. 12'})}${f('paycheckNet','Usual take-home ($)',cfg.paycheckNet,{type:'number',ph:'optional'})}</div><p class="tiny" style="margin-top:10px">With weeks per paycheck set, the next payday works itself out. A usual take-home figure replaces the estimate.</p>`;
+  const jobIn=S.income.filter(x=>x.src==='job').sort((a,b)=>String(b.date).localeCompare(a.date)).slice(0,3);
   const saved=S.savings.reduce((s,g)=>s+num(g.saved),0),od=unpaid.filter(b=>b.date&&b.date<key);
   return `<div class="page" data-k="page-money">
     ${pageHead('Money',esc(S.settings.text.money||'Bills, weekly spending and savings'),addBtn('bill','Bill'))}
+    ${cashCard()}
     <div class="tiles gap">
       <div class="tile"><small>Still to pay</small><b>${money(unpaidKnown)}</b><em>${unknown?unknown+' amount'+(unknown>1?'s':'')+' still to set':unpaid.length+' bill'+(unpaid.length===1?'':'s')}</em></div>
       <div class="tile"><small>${od.length?'Overdue':'Next due'}</small><b style="${od.length?'color:var(--bad)':''}">${od.length?money(od.reduce((a,b)=>a+num(b.amount),0)):nextBill?relDays(diffDays(key,nextBill.date)).replace('in ',''):'—'}</b><em>${od.length?esc(od.map(b=>b.t).join(', ')):nextBill?esc(nextBill.t)+' · '+money(nextBill.amount):'nothing dated'}</em></div>
@@ -1851,8 +1894,9 @@ function pageMoney(){
         ${card('Spending',spend,{k:'c-spend'})}
       </div>
       <div class="stack">
-        ${card('Paycheck',paycheck,{k:'c-pay'})}
+        ${card('Paycheck',paycheck+(jobIn.length?`<div class="list">${jobIn.map(incRow).join('')}</div>`:''),{k:'c-pay'})}
         ${fold('payset','Pay details',setup,{open:!known,sum:rate?money(rate)+' an hour':'Not set'})}
+        ${hustleCard(key)}
         ${card('Savings goals',sv,{k:'c-sav',right:addBtn('saving','Goal')})}
         ${card('Every week',`<div class="list">${wk}</div>${S.weekly.length?`<p class="tiny" style="margin:8px 6px 0">${money(wkTotal)} a week. Unticks at your weekly review.</p>`:''}`,{k:'c-wk',right:addBtn('weekly','Add')})}
       </div>
@@ -2152,7 +2196,9 @@ function onSet(t){
   if(t.type==='checkbox')v=t.checked;
   else if(t.type==='number'||t.type==='range')v=t.value===''?'':Number(t.value);
   else v=t.value;
-  setPath(p,v);commit();
+  setPath(p,v);
+  const bl=/^bills\.(@.+)\.paid$/.exec(p);if(bl)setPath('bills.'+bl[1]+'.paidAt',v?Date.now():0);
+  commit();
 }
 document.addEventListener('input',e=>{
   const t=e.target;if(!t.dataset)return;
@@ -2199,7 +2245,7 @@ const F={
   addExpense(fd,f){
     const t=String(fd.get('t')||'').trim(),a=fd.get('amount');if(!t)return;
     if(a===''||a==null||isNaN(Number(a))){toast('Add an amount first');f.amount.focus();return;}
-    S.expenses.push({id:uid(),t,amount:Number(a),date:todayKey(),cat:CATS.includes(fd.get('cat'))?fd.get('cat'):'Other'});ui.monOff=0;const c=fd.get('cat');f.reset();if(f.cat&&c)f.cat.value=c;commit();
+    S.expenses.push({id:uid(),t,amount:Number(a),date:todayKey(),cat:CATS.includes(fd.get('cat'))?fd.get('cat'):'Other',at:Date.now()});ui.monOff=0;const c=fd.get('cat');f.reset();if(f.cat&&c)f.cat.value=c;commit();
   },
   addStep(fd,f){const t=String(fd.get('t')||'').trim(),g=S.goals.find(x=>x.id===fd.get('g'));if(!t||!g)return;g.steps.push({id:uid(),t,d:false});f.t.value='';commit();},
   addTarget(fd,f){const t=String(fd.get('t')||'').trim();if(!t)return;const k='y'+fd.get('y'),y=(S.journey.years[k]=S.journey.years[k]||{});(y.targets=y.targets||[]).push({id:uid(),t,d:false});f.t.value='';commit();}
@@ -2253,6 +2299,8 @@ const A={
   openApp:el=>openApp(el.dataset.v),
   closeApp:()=>closeApp(),
   quick:()=>quickAdd(),
+  say:()=>sayIt(),
+  setCash:()=>{const c=cashNow();openForm({title:'Money left',values:{amt:c?c.now:''},intro:'<p class="sub">What you have right now. From here the planner takes off what you log as spent and bills you mark paid, and adds what you log as paid to you.</p>',fields:[{k:'amt',label:'How much do you have? ($)',type:'number'}],check:o=>o.amt===''?'Type an amount.':'',onSave:o=>{S.cash={amt:o.amt,at:Date.now(),date:todayKey()};commit();}});},
   snapBack:async el=>{
     const pre=el.dataset.v==='pre';let raw=null;
     try{raw=pre?localStorage.getItem(PREK):(snaps().find(x=>x.d===el.dataset.v)||{}).j;}catch(e){}
@@ -2384,14 +2432,236 @@ function addToToday(t){
 function quickAdd(){
   const dlg=$('#dlg');if(dlg.open)dlg.close();
   const B=[['task','Task','today'],['expense','Expense','money'],['block','Time block','week'],['deadline','Deadline','college'],['bill','Bill','money'],['win','Today’s win','journal']];
-  dlg.innerHTML=`<div class="dform"><h2>Quick add</h2><div class="qg">${B.map(([e,l,i])=>`<button type="button" class="mt" data-q="${e}">${svg(i)}<b>${l}</b></button>`).join('')}</div><div class="dacts"><span class="sp"></span><button type="button" class="btn ghost" data-q="">Cancel</button></div></div>`;
+  dlg.innerHTML=`<div class="dform"><h2>Quick add</h2><button type="button" class="mt sayb" data-q="say">${svg('mic')}<span><b>Say it</b>“I spent 12 dollars on lunch”</span></button><div class="qg">${B.map(([e,l,i])=>`<button type="button" class="mt" data-q="${e}">${svg(i)}<b>${l}</b></button>`).join('')}</div><div class="dacts"><span class="sp"></span><button type="button" class="btn ghost" data-q="">Cancel</button></div></div>`;
   dlg.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{
     const e=b.dataset.q;dlg.close();if(!e)return;
-    if(e==='win')A.editDay({dataset:{v:todayKey()}});
+    if(e==='say')sayIt();
+    else if(e==='win')A.editDay({dataset:{v:todayKey()}});
     else openEntity(e,null,e==='block'?{date:todayKey()}:null);
   });
   dlg.showModal();
 }
+
+/* ---------- say it: turns a spoken or typed sentence into money entries ----------
+   parseSay is plain rules, no AI and no network. cx = {today,bills,savings,gigs,expenses}.
+   Each result has a kind; `why` means something is missing, `unsure` means show it before saving. */
+/*SAY*/
+const NUMW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+const NUMS=Object.keys(NUMW).join('|'),MONEYW='dollars?|bucks?';
+function wordNumbers(s){
+  const isN=w=>w!==undefined&&Object.prototype.hasOwnProperty.call(NUMW,w),big={hundred:100,thousand:1000,grand:1000};
+  let unsure=false;
+  const parts=s.replace(new RegExp('\\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)-(one|two|three|four|five|six|seven|eight|nine)\\b','gi'),'$1 $2').split(/(\s+)/),W=[];
+  for(let i=0;i<parts.length;i+=2){const m=/^(.*?)([.,;:!?]*)$/.exec(parts[i]);W.push({w:m[1],l:m[1].toLowerCase(),e:m[2],sp:parts[i+1]||''});}
+  let out='';
+  for(let i=0;i<W.length;){
+    const l=W[i].l,nx=W[i].e?undefined:(W[i+1]||{}).l,digit=/^\$?\d+(\.\d+)?$/.test(l);
+    const start=(isN(l)&&(l!=='one'||isN(nx)||nx in big||/^(dollars?|bucks?|hours?)$/.test(nx||'')))||(digit&&nx in big)||(/^an?$/.test(l)&&nx!==undefined&&(nx in big||/^(dollar|buck)$/.test(nx)));
+    if(!start){out+=W[i].w+W[i].e+W[i].sp;i++;continue;}
+    let total=0,cur=null,cts=null,j=i;
+    for(;j<W.length;j++){
+      const x=W[j].l;let used=true;
+      if(isN(x)){
+        const v=NUMW[x];
+        if(cts!==null){if(cts>=20&&cts%10===0&&v>0&&v<10)cts+=v;else used=false;}
+        else if(cur===null)cur=v;
+        else if(cur%100===0&&cur>0)cur+=v;
+        else if(cur%100>=20&&cur%10===0&&v>0&&v<10)cur+=v;
+        else if(cur<100&&v>=10){cts=v;if(cur<10)unsure=true;}
+        else used=false;
+      }else if(x in big&&cts===null){if(big[x]===100)cur=(cur===null?1:cur)*100;else{total+=(cur===null?1:cur)*1000;cur=null;}}
+      else if(j===i)cur=digit?Number(x.replace('$','')):1;
+      else if(x==='and'&&/^(hundred|thousand|grand)$/.test(W[j-1].l)&&isN((W[j+1]||{}).l))continue;
+      else used=false;
+      if(!used){j--;break;}
+      if(W[j].e)break;
+    }
+    if(j>=W.length)j=W.length-1;
+    const n=total+(cur||0);
+    out+=(cts!==null?n+'.'+String(cts).padStart(2,'0'):String(n))+W[j].e+W[j].sp;i=j+1;
+  }
+  return{s:out,unsure};
+}
+const FOODW='food|lunch|dinner|breakfast|brunch|snacks?|groceries|grocery|coffee|starbucks|chipotle|mcdonald\'?s|whataburger|burgers?|pizza|tacos?|burritos?|sushi|wings|chick-?fil-?a|subway|taco bell|wendy\'?s|restaurant|heb|h-e-b|walmart|kroger|aldi|costco|drinks?|soda|water|chips|sandwich|ramen|doordash|uber eats|boba|smoothie|chicken|eggs|milk|meal|eat(ing)?';
+const CATW=[['Gym / health','gym|protein|creatine|supplements?|muay|boxing|doctor|dentist|pharmacy|medicine|vitamins?|haircut|barber'],['Gas / car','gas|fuel|car|oil change|tires?|parking|toll|uber|lyft|shell|exxon|chevron|mechanic|car wash'],['School','books?|textbooks?|tuition|school|college|class|notebooks?|pens?|calculator|supplies'],['Business','domain|hosting|ads?|software|subscription|business|equipment|shipping|inventory'],['Food',FOODW],['Fun','movies?|games?|concert|party|netflix|spotify|shoes|clothes|shirt|date|bowling|guitar|strings|gift|steam|playstation|xbox']];
+function guessCat(t,exps){
+  const n=t.toLowerCase().trim(),old=(exps||[]).slice().reverse().find(e=>String(e.t).toLowerCase().trim()===n);
+  if(old&&old.cat)return old.cat;
+  const hit=CATW.find(([,w])=>new RegExp('\\b('+w+')\\b','i').test(n));
+  return hit?hit[0]:'Other';
+}
+function parseSay(raw,cx){
+  const wn=wordNumbers(String(raw||'').replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim());
+  let s=wn.s.replace(/(\d),(?=\d{3}\b)/g,'$1')
+    .replace(/\b(\d{1,3}):(\d\d)\b(?!\s*[ap]\.?m)/gi,'$1.$2')
+    .replace(new RegExp('\\$?(\\d+)\\s*(?:'+MONEYW+')\\s*(?:and\\s*)?(\\d{1,2})\\s*cents?\\b','gi'),(m,a,b)=>'$'+a+'.'+b.padStart(2,'0'))
+    .replace(/\b(\d{1,2})\s*cents?\b/gi,(m,a)=>'$0.'+a.padStart(2,'0'))
+    .replace(/\$?\b(\d+(?:\.\d+)?)\s*(?:k|grand)\b/gi,(m,a)=>'$'+a*1000)
+    .replace(new RegExp('\\$?(\\d+(?:\\.\\d+)?)\\s*(?:'+MONEYW+'|usd)(?![a-z])','gi'),'$$$1')
+    .replace(/\$\s+(\d)/g,'$$$1')
+    .replace(/\b(\d+) and a half hours?\b/gi,'$1.5 hours').replace(/\bhalf an hour\b/gi,'0.5 hours').replace(/\ban hour and a half\b/gi,'1.5 hours');
+  const RATE=/(?:\b(?:at|for|making|paid|gets?|got)\s+)?\$?(\d+(?:\.\d+)?)\s*(?:an|per|a|\/)\s*(?:hours?|hr)\b/i,HOURS=/(?:\bfor\s+)?\b(\d+(?:\.\d+)?)\s*(?:hours?|hrs?)\b/i;
+  const words=t=>String(t||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>1&&!/^(the|my|for|and|of|bill|payment)$/.test(w));
+  const named=(list,c,key='t')=>{const l=' '+words(c).join(' ')+' ';return list.filter(x=>{const w=words(x[key]);return w.length&&w.every(q=>l.includes(' '+q+' '));}).sort((a,b)=>words(b[key]).length-words(a[key]).length)[0];};
+  const unpaid=(cx.bills||[]).filter(b=>!b.paid).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
+  const billIn=c=>/\bpaid\b/i.test(c)&&!/\bpaid me\b|\b(got|get|was) paid\b/i.test(c)?named(unpaid,c):null;
+  const AMT='\\$?(\\d+(?:\\.\\d+)?)(?!\\s*(?:%|percent|hours?|hrs?|days?|weeks?|months?|people|times|miles|oz|lbs?|pounds|[ap]m\\b|st\\b|nd\\b|rd\\b|th\\b))(?![\\d.]*\\d)';
+  // the number in a clause that is money, or null. bare quantities such as "2 tacos" are not.
+  const amountOf=c=>{
+    const x=c.replace(RATE,' ').replace(HOURS,' ');
+    let m=[...x.matchAll(/\$(\d+(?:\.\d+)?)/g)];if(m.length)return{n:+m[m.length-1][1],raw:m[m.length-1][0],many:m.length>1};
+    m=[...x.matchAll(new RegExp('\\b(?:for|cost|costs|cost me|was|were|spent|paid|pay|made|earned|have|left|is|at|about|around|only|saved|save|put|me|got|had|dropped|received|moved|added)\\s+'+AMT,'gi'))].filter(q=>!(/\b(got|had|have)\s/i.test(q[0])&&!/\b(left|remaining|from|for|in|on|bank|tips?)\b/i.test(x)));
+    if(m.length)return{n:+m[m.length-1][1],raw:m[m.length-1][1],many:false};
+    m=[...x.matchAll(new RegExp('(?:^|\\s)'+AMT,'g'))];
+    if(m.length&&!/\b(bought|got|grabbed|ordered|had|ate)\b/i.test(x))return{n:+m[m.length-1][1],raw:m[m.length-1][1],many:m.length>1};
+    return null;
+  };
+  const VERB=/\b(spent|bought|paid|got|made|earned|sold|have|saved|put|worked|received|grabbed|ordered|cost)\b/i;
+  const whole=c=>!!amountOf(c)||!!billIn(c)||RATE.test(c)&&HOURS.test(c)||(HOURS.test(c)&&/\bworked\b|\bhours?\b/i.test(c)&&!!named(cx.gigs||[],c));
+  // split into clauses, then glue back the ones that carry no amount ("chips and soda for 6")
+  const bits=s.split(/(\s*(?:[;!?\n]|\.(?!\d)|,)\s*(?:and\s+|then\s+|also\s+)?|\s+(?:and then|and also|and|then|also|plus)\s+)/i),cl=[];let pend='',ps='';
+  for(let i=0;i<bits.length;i+=2){
+    const c=bits[i].trim(),sep=bits[i-1]||'';if(!c)continue;
+    if(whole(c)){cl.push(pend?pend+ps+c:c);pend='';}
+    else if(pend){pend+=sep+c;}
+    else if(cl.length&&!VERB.test(c)&&!whole((bits[i+2]||'').trim()?c+' '+bits[i+2]:'')){cl[cl.length-1]+=sep+c;continue;}
+    else pend=c;
+    ps=bits[i+1]||' ';
+  }
+  if(pend){if(cl.length&&!VERB.test(pend))cl[cl.length-1]+=' and '+pend;else cl.push(pend);}
+  const cap=t=>t?t[0].toUpperCase()+t.slice(1):t,out=[];let last='expense';
+  const back=(t,n)=>{const d=new Date(t+'T12:00:00');d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+  const tidy=(t,verbs)=>{
+    t=' '+t.replace(/[.,;!?]+$/,'')+' ';if(verbs)t=t.replace(verbs,' ');
+    t=t.replace(/\s+/g,' ').trim();
+    for(let p='';p!==t;){p=t;t=t.replace(/^(?:i'?ve|i'?m|i|we|just|also|so|and|then|um|uh|like|okay|ok|well|hey|yeah|about|around|roughly|another|only|it|that|had|have|went|on|for|at|in|to|from|with|of|by|doing|a|an|the|some|my|was|were|is|out)\b\s*/i,'').replace(/\s*\b(?:on|for|at|in|to|from|with|of|by|a|an|the|and|was|were|is|me|about|around|only|it|like|that|total|today|now)$/i,'').trim();}
+    return cap(t).slice(0,80);
+  };
+  for(let c of cl){
+    let date=cx.today;
+    const dm=/\b(?:(yesterday|last night)|(?:on|last|this)\s+(sunday|monday|tuesday|wednesday|thursday|friday|saturday))\b/i.exec(c);
+    if(dm){
+      if(dm[1])date=back(cx.today,1);
+      else{const want=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'].indexOf(dm[2].toLowerCase()),now=new Date(cx.today+'T12:00:00').getDay();let n=(now-want+7)%7;if(!n&&/^last/i.test(dm[0]))n=7;date=back(cx.today,n);}
+      c=c.replace(dm[0],' ');
+    }
+    c=c.replace(/\b(today|tonight|this (morning|afternoon|evening)|right now|just now|currently)\b/gi,' ').replace(/\s+/g,' ').trim();
+    const a=amountOf(c),un=wn.unsure||!!(a&&a.many),drop=a?c.replace(a.raw,' '):c,it={date};
+    if(un)it.unsure=true;
+    const bill=billIn(c);
+    const spend=/\b(spent|spend|bought|buy|paid|pay|purchased|cost|costs|ordered|grabbed|dropped)\b/i.test(c)&&!/\bpaid me\b|\b(got|get|was) paid\b/i.test(c);
+    const goal=named(cx.savings||[],c),toSave=/\b(saved|save|put|moved|added|transferred)\b/i.test(c)&&(/\bsavings?\b/i.test(c)||goal||/\bsaved?\s+(?:about |another )?\$?\d+(\.\d+)?\s*$/i.test(c));
+    const owe=/\b(owe|left to pay|have to pay|need to pay|left on (my|the))\b/i.test(c),tipped=/\bleft (a|an|him|her|them)\b/i.test(c);
+    const bal=!owe&&!tipped&&!/\bsavings\b/i.test(c)&&!/\bgot \$?[\d.]+ (from|for|in tips)\b/i.test(c)&&(/\b(left|remaining|left over|balance)\b/i.test(c)||!spend&&(/\bin (my|the) (bank|account|checking|wallet|pocket)\b|\bin (cash|checking)\b/i.test(c)&&/\b(have|got|there'?s|is)\b/i.test(c)||/^(?:so |now |and |but )*(?:i|i'?ve|we)(?: only| still| now| got)*\s*(?:have|got|'ve got)\s+(?:about |around |only |like |got )*\$?\d+(\.\d+)?\s*$/i.test(c)));
+    const rate=RATE.exec(c),hm=HOURS.exec(c.replace(RATE,' '))||(/\bworked\b.*\ban hour\b/i.test(c.replace(RATE,' '))?[0,1]:null),gig=named(cx.gigs||[],c);
+    const inc=!spend&&(/\b(earned|got paid|get paid|was paid|paid me|gave me|received|sold|paycheck|payday|worked)\b/i.test(c)||/\bmade\s+(?:about |around |like |another |only )*\$?\d/i.test(c)||/\bgot\s+(?:about |around |another )?\$?[\d.]+\s+(from|for|in tips|doing)\b/i.test(c)||!!rate||(gig&&hm));
+    const kind=bill?'bill':toSave?'saving':owe?'':bal?'cash':inc?'income':(spend||tipped)?'expense':/\bsavings\b/i.test(c)?'':VERB.test(c)?'expense':last==='income'?'income':'expense';
+    if(kind==='bill'){out.push(Object.assign(it,{kind,id:bill.id,t:bill.t,amount:a?a.n:bill.amount}));last='expense';continue;}
+    if(kind==='saving'){
+      const g=goal||((cx.savings||[]).length===1?cx.savings[0]:null);
+      out.push(Object.assign(it,{kind,id:g&&g.id,t:g?g.t:'Savings',amount:a?a.n:''},!a?{why:'How much?'}:!g?{why:(cx.savings||[]).length?'Say which savings goal.':'Add a savings goal on the Money page first.'}:{}));continue;
+    }
+    if(kind==='income'){
+      const job=/\bpaycheck|payday|\bfrom work\b|\bmy (main )?job\b/i.test(c);
+      const o=Object.assign(it,{kind,src:job?'job':'side',gig:gig?gig.id:'',how:'once',hours:'',rate:'',amount:a?a.n:''});
+      const r=rate?+rate[1]:(!a&&gig&&gig.how==='hour'&&gig.rate!==''?+gig.rate:'');
+      if(!a&&hm&&r!==''){o.how='hour';o.hours=+hm[1];o.rate=r;o.amount=Math.round(o.hours*r*100)/100;}
+      const strip=/\b(got paid|get paid|was paid|paid me|gave me|earned|received|worked|made|got)\b/gi;
+      o.t=job?'Paycheck':gig?gig.t:tidy(drop.replace(RATE,' ').replace(HOURS,' ').replace(/\ban hour\b/i,' '),strip)||'Side money';
+      if(o.amount==='')o.why=hm?'How much per hour?':'How much?';
+      out.push(o);last='income';continue;
+    }
+    if(kind==='cash'){
+      const m=/\$?(\d+(?:\.\d+)?)\s*(?:left|remaining)\b/i.exec(c),n=m?+m[1]:a?a.n:null;
+      out.push(Object.assign(it,{kind,t:'Money left',amount:n==null?'':n},n==null?{why:'How much do you have?'}:{}));continue;
+    }
+    if(!kind){out.push(Object.assign(it,{kind:'none',t:cap(c),amount:'',why:owe?'Not paid yet, so add it under Bills.':'I did not follow that part.'}));continue;}
+    const t=tidy(drop,/\b(spent|spend|bought|buy|paid|pay|purchased|cost me|costs?|ordered|grabbed|got|dropped|left|put)\b/gi);
+    out.push(Object.assign(it,{kind:'expense',t:t||'Not named',amount:a?a.n:'',cat:guessCat(t,cx.expenses)},!a?{why:'How much was it?'}:{}));last='expense';
+  }
+  // An unusually big amount is shown before it is saved: "12 50" can be heard as 1250.
+  out.forEach(o=>{if(num(o.amount)>=1000&&o.kind!=='cash'&&o.kind!=='bill'&&o.src!=='job')o.unsure=true;if(num(o.amount)===0&&!o.why&&o.kind!=='cash'&&o.kind!=='bill')o.why='How much?';});
+  return out;
+}
+/*/SAY*/
+function applySay(items){
+  const un=[],at=Date.now();
+  // "money left" describes what is true after everything else in the same sentence
+  items.slice().sort((a,b)=>(a.kind==='cash')-(b.kind==='cash')).forEach(o=>{
+    if(o.kind==='expense'){const id=uid();S.expenses.push({id,t:o.t,amount:o.amount,date:o.date,cat:o.cat,at});un.push(()=>{S.expenses=S.expenses.filter(x=>x.id!==id);});ui.monOff=0;}
+    else if(o.kind==='income'){const id=uid();S.income.push({id,t:o.t,how:o.how,src:o.src,amount:o.amount,hours:o.hours,rate:o.rate,date:o.date,gig:o.gig,at});un.push(()=>{S.income=S.income.filter(x=>x.id!==id);});}
+    else if(o.kind==='cash'){const was=S.cash;S.cash={amt:o.amount,at:at+1,date:todayKey()};un.push(()=>{S.cash=was;});}
+    else if(o.kind==='saving'){const g=S.savings.find(x=>x.id===o.id);if(!g)return;g.saved=cents(num(g.saved)+o.amount);un.push(()=>{const q=S.savings.find(x=>x.id===o.id);if(q)q.saved=cents(num(q.saved)-o.amount);});}
+    else if(o.kind==='bill'){const b=S.bills.find(x=>x.id===o.id);if(!b)return;const was=b.amount;b.amount=o.amount;b.paid=true;b.paidAt=at;un.push(()=>{const q=S.bills.find(x=>x.id===o.id);if(q){q.paid=false;q.paidAt=0;q.amount=was;}});}
+  });
+  commit();
+  return()=>{un.reverse().forEach(f=>f());commit();};
+}
+function sayIt(){
+  const dlg=$('#dlg');if(dlg.open)dlg.close();
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,cx=()=>({today:todayKey(),bills:S.bills,savings:S.savings,gigs:S.gigs,expenses:S.expenses});
+  let rec=null,text='',undo=null;
+  const stop=()=>{if(rec){const r=rec;rec=null;r.onresult=r.onend=r.onerror=null;try{r.abort();}catch(e){}}};
+  const line=o=>{
+    const tag=o.kind==='expense'?o.cat:o.kind==='income'?(o.src==='job'?'Main job':'Side hustle')+(o.how==='hour'?` · ${fh(o.hours)} h at ${money(o.rate)}`:''):o.kind==='cash'?'What you have now':o.kind==='saving'?'Added to savings':o.kind==='bill'?'Bill marked paid':'';
+    return `<div class="item in-row ${o.why?'bad':''}"><div class="lab"><span class="txt">${esc(o.t)}<small>${o.why?esc(o.why):tag+(o.date!==todayKey()?' · '+dshort(o.date):'')}</small></span></div><div class="meta"><b class="${o.kind==='income'?'okc':'gold'}">${o.amount===''?'':(o.kind==='income'?'+':'')+money(o.amount)}</b></div></div>`;};
+  const acts=h=>`<div class="dacts">${h}</div>`,close='<button type="button" class="btn ghost" data-y="close">Cancel</button>';
+  const show=(html,form)=>{dlg.innerHTML=`<${form?'form':'div'} class="dform say" autocomplete="off">${html}</${form?'form':'div'}>`;};
+  const saved=items=>{
+    undo=applySay(items);delete dlg.dataset.dirty;
+    show(`<h2>Saved</h2><div class="list sayl" role="status">${items.map(line).join('')}</div>${acts('<button type="button" class="btn" data-y="undo">Undo</button><span class="sp"></span><button type="button" class="btn" data-y="again">Say more</button><button type="button" class="btn pri" data-y="close">Done</button>')}`);
+  };
+  const done=t=>{
+    text=t.trim();if(!text)return type('I did not catch anything. Try again, or type it.');
+    const items=parseSay(text,cx());
+    if(items.length&&items.every(o=>!o.why&&!o.unsure))saved(items);
+    else type(items.some(o=>o.why)?'Nearly. Fix the part in red.':'Is this right? Tap Save.');
+  };
+  const type=msg=>{
+    stop();
+    show(`<h2>Say it</h2><p class="sub">${esc(msg||'Tap the box, then the microphone on your keyboard, and talk. Typing works too.')}</p><textarea name="say" rows="3" aria-label="What happened with your money" placeholder="I spent 12 dollars on lunch and 30 on gas">${esc(text)}</textarea><div class="list sayl" aria-live="polite"></div><p class="ferr" role="alert"></p>${acts((SR?'<button type="button" class="btn" data-y="mic">Use mic</button>':'')+'<span class="sp"></span>'+close+'<button class="btn pri" type="submit">Save</button>')}`,true);
+    const f=dlg.querySelector('form'),ta=f.elements.say,pv=()=>{const v=ta.value.trim();f.querySelector('.sayl').innerHTML=v?parseSay(v,cx()).map(line).join(''):'';f.querySelector('.ferr').textContent='';};
+    ta.addEventListener('input',pv);pv();
+    f.addEventListener('submit',e=>{
+      e.preventDefault();const items=parseSay(ta.value,cx()),bad=items.find(o=>o.why);
+      if(!items.length||bad){f.querySelector('.ferr').textContent=!items.length?'Say or type what happened first.':bad.t+': '+bad.why;return;}
+      saved(items);
+    });
+    ta.focus();
+  };
+  const listen=()=>{
+    stop();text='';
+    let r;try{r=new SR();}catch(e){return type();}
+    rec=r;r.lang='en-US';r.interimResults=true;r.continuous=false;
+    show(`<h2>Listening</h2><button type="button" class="micb live" data-y="stop" aria-label="Finish">${svg('mic')}</button><div class="heard wait" aria-live="polite">“I spent 12 dollars on lunch”<br>“I have 240 left”<br>“I made 80 mowing lawns”</div><p class="tiny">It saves when you stop talking. Your browser turns your voice into text, so the sound may go to Apple or Google.</p>${acts('<button type="button" class="btn" data-y="type">Type instead</button><span class="sp"></span>'+close)}`);
+    let err='';
+    r.onresult=e=>{text=Array.from(e.results).map(x=>x[0].transcript).join(' ').replace(/\s+/g,' ');const h=dlg.querySelector('.heard');if(h){h.classList.remove('wait');h.textContent=text;}};
+    r.onerror=e=>{err=e.error||'error';};
+    r.onend=()=>{
+      if(rec!==r)return;rec=null;
+      if(text.trim())return done(text);
+      if(/not-allowed|service|language|audio-capture/.test(err)){uiPref.noMic=true;saveUi();return type(err==='audio-capture'?'No microphone was found. Type it instead.':'The microphone is not available to this app. Tap the box, then the microphone on your keyboard, and talk.');}
+      type(err==='network'?'Voice needs the internet. Type it instead.':'I did not catch anything. Try again, or type it.');
+    };
+    r.onstart=()=>{if(uiPref.noMic){delete uiPref.noMic;saveUi();}};
+    try{r.start();}catch(e){rec=null;type();}
+  };
+  dlg.onclick=e=>{
+    const b=e.target.closest('[data-y]');if(!b)return;const y=b.dataset.y;
+    if(y==='close')dlg.close();
+    else if(y==='stop'){if(rec)try{rec.stop();}catch(x){}}
+    else if(y==='type')type();
+    else if(y==='mic')listen();
+    else if(y==='again'){text='';if(SR&&!uiPref.noMic)listen();else type();}
+    else if(y==='undo'){if(undo)undo();undo=null;dlg.close();toast('Taken back');}
+  };
+  // the browser reports an earlier dialog closing a moment late, so ignore that while this one is open
+  const shut=()=>{if(dlg.open)return;stop();dlg.onclick=null;dlg.removeEventListener('close',shut);};
+  dlg.addEventListener('close',shut);
+  dlg.showModal();
+  if(SR&&!uiPref.noMic)listen();else type();
+}
+
 
 /* ---------- Gym Log and Rosette, opened inside the planner ---------- */
 const APPS={'gym-log':'Gym Log','rosette':'Rosette'};
