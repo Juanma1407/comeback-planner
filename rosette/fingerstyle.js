@@ -151,15 +151,15 @@ const Finger = (() => {
     { id: 'slow', name: 'Slow arpeggio', tip: 'One note on each beat, left to ring. Sparse, good for quiet verses.', p: ['R', '', '3s', '', '2s', '', '1s', ''], w: ['R', '', '3s', '', '2s', ''] }
   ];
   // id is a pattern's id, or the song's own pattern: half-beats of R, A or string numbers, such as ['R 1','3','2','3'].
-  function pick(names, beats, id) {
-    const own = Array.isArray(id) ? id.map(x => x.replace(/\b([1-6])\b/g, '$1s')) : null, P = own ? { p: own } : PATTERNS.find(p => p.id === id) || PATTERNS[1], out = [], chords = [], per = beats < 3 ? beats * 2 : beats, slots = beats * 2, row = slots % 8 && slots >= 6 && slots % 6 === 0 && P.w ? P.w : P.p;
+  function pick(names, beats, id, lens, shapeOf = n => M.shapes(n)[0]) {
+    const own = Array.isArray(id) ? id.map(x => x.replace(/\b([1-6])\b/g, '$1s')) : null, P = own ? { p: own } : PATTERNS.find(p => p.id === id) || PATTERNS[1], out = [], chords = [], per = beats < 3 ? beats * 2 : beats, bar = beats * 2, row = bar % 8 && bar >= 6 && bar % 6 === 0 && P.w ? P.w : P.p; let at = 0;
     names.forEach((name, i) => {
-      const f = M.shapes(name)[0], t0 = i * beats; if (!f) return;
+      const f = shapeOf(name), t0 = at, L = lens?.[i] || beats, slots = Math.round(L * 2); at += L; if (!f) return;
       chords.push({ t: t0, name });
       const on = f.map((x, s) => x < 0 ? -1 : s).filter(s => s >= 0), root = on[0], alt = on.find(s => s > root && s <= 3) ?? root;
       for (let k = 0; k < slots; k++) {
         const used = new Set();
-        for (const tok of row[(own ? i * slots + k : k) % row.length].split(' ').filter(Boolean)) {
+        for (const tok of row[(own ? Math.round(t0 * 2) + k : k) % row.length].split(' ').filter(Boolean)) {
           let s = tok === 'R' ? root : tok === 'A' ? alt : tok.endsWith('s') ? 6 - parseInt(tok) : on[Math.min(+tok, on.length - 1)];
           while (f[s] < 0 && s > root) s--;
           if (used.has(s)) continue; used.add(s);
@@ -167,7 +167,7 @@ const Finger = (() => {
         }
       }
     });
-    const len = names.length * beats, bars = []; for (let t = 0; t < len; t += per) bars.push({ t, len: Math.min(per, len - t) });
+    const len = at, bars = []; for (let t = 0; t < len; t += per) bars.push({ t, len: Math.min(per, len - t) });
     return { notes: out.sort((a, b) => a.t - b.t || a.s - b.s), chords, bars, len };
   }
   const hand = n => n.v === 'b' || n.s < 2 ? 'p' : n.s === 2 ? (n.v === 'm' ? 'i' : 'p') : 'ima'[n.s - 3];

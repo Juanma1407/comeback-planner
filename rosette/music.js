@@ -139,6 +139,30 @@ const Music = (() => {
     return { hz: sr / (p + (den ? .5 * (a - d) / den : 0)), rms, clarity: b };
   }
 
+  // Follows one plucked string: ignores the attack and the dying tail, and does not hop between strings on a stray reading.
+  function tracker() {
+    let hist = [], cur = -1, want = -1, wait = 0, peak = 0, prev = 0, skip = 0, quiet = 0, ema = null;
+    const reset = () => { hist = []; ema = null; };
+    return {
+      reset() { reset(); cur = want = -1; peak = prev = wait = 0; },
+      feed(p, open, a4 = 440, lock = -1) {
+        if (!p.hz || p.clarity < .9) { prev = p.rms * .7 + prev * .3; if (++quiet === 25) { reset(); cur = -1; peak = 0; } return null; }
+        quiet = 0;
+        if (p.rms > prev * 1.7 && p.rms > .006) { peak = p.rms; reset(); skip = 2; } else peak = Math.max(peak * .995, p.rms);
+        prev = p.rms;
+        if (skip > 0) { skip--; return null; } if (p.rms < peak * .07) return null;
+        // A string can speak an octave or a twelfth up; count that as the string itself.
+        const off = open.map(m => { const c = 1200 * Math.log2(p.hz / hz(m, a4)); return [0, 1200, 1902].map(h => [c - h, Math.abs(c - h) + (h ? 60 + h / 20 : 0)]).filter((x, i) => !i || Math.abs(x[0]) < 70).sort((a, b) => a[1] - b[1])[0]; });
+        let i = lock >= 0 ? lock : off.reduce((b, v, k) => v[1] < off[b][1] ? k : b, 0);
+        if (i !== cur) { if (cur >= 0 && lock < 0 && (want !== i || ++wait < 3)) { if (want !== i) { want = i; wait = 1; } return null; } cur = i; want = -1; wait = 0; reset(); } else { want = -1; wait = 0; }
+        const c = off[i][0]; if (hist.length && Math.abs(c - hist[hist.length - 1]) > 45) reset();
+        hist.push(c); if (hist.length > 5) hist.shift(); if (hist.length < 2) return null;
+        const m = [...hist].sort((a, b) => a - b)[hist.length >> 1]; ema = ema === null || Math.abs(m - ema) > 25 ? m : ema + (m - ema) * .45;
+        return { i, cents: ema, hz: hz(open[i], a4) * 2 ** (ema / 1200) };
+      }
+    };
+  }
+
   const TW = {};
   const twiddle = len => TW[len] ||= [Float64Array.from({ length: len / 2 }, (_, k) => Math.cos(2 * Math.PI * k / len)), Float64Array.from({ length: len / 2 }, (_, k) => -Math.sin(2 * Math.PI * k / len))];
   function fft(re, im) {
@@ -297,7 +321,7 @@ const Music = (() => {
 
   // Plucked string (Karplus-Strong), used for sound in the app and for testing the grader.
   function pluck(f, sr, secs, vol = .5, seed = 0) {
-    const n = Math.floor(sr * secs), out = new Float32Array(n), P = sr / f - .5, L = Math.floor(P), fr = P - L, d = new Float32Array(L + 2);
+    const n = Math.floor(sr * secs), out = new Float32Array(n), P = sr / f - 1.5, L = Math.floor(P), fr = P - L, d = new Float32Array(L + 2);
     let r = seed || 12345, lp = 0;
     for (let i = 0; i < d.length; i++) { r = (r * 16807) % 2147483647; lp = lp * .45 + (r / 1073741823 - 1) * .55; d[i] = lp; }
     let p = 0, prev = 0, last = 0;
@@ -310,6 +334,6 @@ const Music = (() => {
     }
     return out;
   }
-  return { SHARP, FLAT, OPEN, Q, KNOWN, decode, parse, transpose, noteNames, shapes, fingers, midis, hz, mod, clamp, pitch, onsets, resample, grade, pluck };
+  return { SHARP, FLAT, OPEN, Q, KNOWN, decode, parse, transpose, noteNames, shapes, fingers, midis, hz, mod, clamp, pitch, tracker, onsets, resample, grade, pluck };
 })();
 if (typeof module !== 'undefined') module.exports = Music;
