@@ -138,7 +138,7 @@ function openChord(n) {
 /* ---------- songs ---------- */
 const chordsOf = (s, sec, level = s.level || 'standard') => (sec[level]?.length ? sec[level] : sec.standard?.length ? sec.standard : sec.easy || []).map(c => M.transpose(c, s.shift || 0));
 const allChords = (s, sec = 'all') => s.sections.filter((_, i) => sec === 'all' || i === +sec).flatMap(x => chordsOf(s, x));
-const clean = list => (Array.isArray(list) ? list : String(list || '').split(/[\s|,]+/)).map(c => M.parse(c)?.name).filter(Boolean).slice(0, 64);
+const clean = list => (Array.isArray(list) ? list : String(list || '').split(/[\s|,]+/)).map(c => M.parse(c)?.name).filter(Boolean).slice(0, 200);
 const best = id => Math.max(0, ...Object.values(data.takes).filter(t => t.song === id).map(t => t.score));
 const STATUS = ['Learning', 'Polishing', 'Got it'];
 
@@ -163,20 +163,33 @@ function tabOf(s) {
   const part = s.sections[ui.part] ? ui.part : 'all', low = (TUNE_BY[tuningOf(s)] || [0, 0])[1];
   if (s.play === 'pick') { const a = F.pick(allChords(s, part), s.beats, s.pat === 'orig' && s.orig?.pattern.length ? s.orig.pattern : s.pat || 'roll', lensOf(s, part), n => { const all = shapesOf(n); return all[(ui.shape[n] || 0) % (all.length || 1)]; }); if (low) a.notes.forEach(n => { if (n.s === 0) n.low = low; }); return a; }
   if (s.play === 'tab') {
-    const o = { notes: [], bars: [], chords: [], len: 0 };
+    // The whole song: the video's own tab where it gave some, and the chords, played its way, everywhere else.
+    const o = { notes: [], bars: [], chords: [], len: 0 }, fill = s.fill || (s.strum ? 'strum' : 'pick');
+    const add = (names, lens, label) => {
+      if (!names.length) return; const t0 = o.len, a = fill === 'pick' ? F.pick(names, s.beats, s.pat || 'roll', lens, n => { const all = shapesOf(n); return all[(ui.shape[n] || 0) % (all.length || 1)]; }) : strumOn(s, names, lens, low);
+      if (low && fill === 'pick') a.notes.forEach(n => { if (n.s === 0) n.low = low; });
+      a.notes.forEach(n => o.notes.push({ ...n, t: n.t + t0 })); a.bars.forEach((x, k) => o.bars.push({ t: x.t + t0, len: x.len, sec: k ? '' : label })); a.chords.forEach(x => o.chords.push({ t: x.t + t0, name: x.name })); o.len += a.len;
+    };
     s.sections.forEach((x, i) => {
-      if (part !== 'all' && i !== +part || !x.tab?.length) return; let t = o.len; const from = t;
+      if (part !== 'all' && i !== +part) return; const names = chordsOf(s, x), lens = x.len || names.map(() => s.beats);
+      if (!x.tab?.length) return add(names, lens, x.name + ' (chords only, no tab in the answer)');
+      let t = o.len; const from = t;
       x.tab.forEach((b, k) => { o.bars.push({ t, len: s.beats, sec: k ? '' : x.name }); b.forEach(([at, st, fr]) => o.notes.push({ t: t + at, s: st, f: fr, v: st < 3 ? 'b' : 'i' })); t += s.beats; });
-      o.len = t; let c = from; chordsOf(s, x).forEach((name, k) => { if (c < t && o.chords[o.chords.length - 1]?.name !== name) o.chords.push({ t: c, name }); c += x.len?.[k] || s.beats; });
+      o.len = t; let c = from, k = 0; for (; k < names.length && c < t; c += lens[k++]) if (o.chords[o.chords.length - 1]?.name !== names[k]) o.chords.push({ t: c, name: names[k] });
+      // Chords that run on past the end of the tab are not thrown away.
+      add(names.slice(k), lens.slice(k), x.name + ', the rest of it');
     });
     return o;
   }
   if (s.play === 'solo' && s.melody) return F.arrange(readTune(s.melody, s), s.mode || 'full');
   if (s.play === 'solo') return null;
+  return strumOn(s, allChords(s, part), lensOf(s, part), low);
+}
+function strumOn(s, names, lens, low) {
   // Strumming: down, down up, up down up, with quicker songs strummed half as often.
   const notes = [], bars = [], chords = [], P = s.bpm > 145 ? { 4: [0, 4, -6] } : { 4: [0, 2, -3, -5, 6, -7], 3: [0, 2, -3, 4, -5] };
-  const lens = lensOf(s, part), own = s.strum && /^[DUX-]+$/.test(s.strum) && (s.strum.length === s.beats * 2 || s.strum.length === s.beats * 4) ? s.strum : '', step = own ? s.beats / own.length : .5; let t = 0;
-  allChords(s, part).forEach((name, k) => {
+  const own = s.strum && /^[DUX-]+$/.test(s.strum) && (s.strum.length === s.beats * 2 || s.strum.length === s.beats * 4) ? s.strum : '', step = own ? s.beats / own.length : .5; let t = 0;
+  names.forEach((name, k) => {
     const L = lens?.[k] || s.beats, all = shapesOf(name), fr = all[(ui.shape[name] || 0) % (all.length || 1)], hits = []; bars.push({ t, len: L }); chords.push({ t, name });
     if (own) for (let h = 0; h < L / step - .01; h++) { const c = own[Math.round((t + h * step) / step) % own.length]; if (c === 'D' || c === 'U' || !h) hits.push([h * step, c === 'U']); }
     else (P[L] || Array.from({ length: Math.ceil(L) }, (_, i) => i * 2)).forEach(h => hits.push([Math.abs(h) / 2, h < 0]));
@@ -189,7 +202,7 @@ function tabView(a) {
   const Y = s => 28 + (5 - s) * 16;
   return `<div class="tab" id="tab">${a.bars.map((b, k) => {
     const X = t => 24 + (t - b.t) / b.len * 268, mine = a.notes.map((n, i) => [n, i]).filter(([n]) => n.t >= b.t - .001 && n.t < b.t + b.len - .001), at = {};
-    mine.forEach(([n]) => (at[n.t] ||= []).push(F.hand(n)));
+    mine.forEach(([n]) => { const h = n.v === 's' ? '↓' : n.v === 'u' ? '↑' : F.hand(n), l = at[n.t] ||= []; if (!/[↓↑]/.test(h) || !l.includes(h)) l.push(h); });
     return `${b.sec ? `<h3 class="tsec">${esc(b.sec)}</h3>` : ''}<div class="bar" data-bar="${k}" title="Play from here"><svg viewBox="0 0 300 140" role="img" aria-label="Bar ${k + 1}: ${mine.map(([n]) => `string ${6 - n.s} fret ${n.f}`).join(', ')}">${[0, 1, 2, 3, 4, 5].map(s => `<path d="M6 ${Y(s)}H294" stroke="${s < 4 ? '#8a5f3a' : '#8f8b86'}" stroke-width="${1.7 - s * .16}"/>`).join('')}<path d="M6 28V108M294 28V108" stroke="#8d837b" stroke-width="1.5"/>${a.chords.filter(c => c.t >= b.t - .001 && c.t < b.t + b.len - .001).map(c => `<text x="${X(c.t) - 7}" y="15" font-size="15" font-family="Marcellus,Georgia,serif" fill="#74d9c3">${esc(c.name)}</text><rect class="ch" data-act="chord" data-n="${esc(c.name)}" x="${X(c.t) - 14}" y="-4" width="${22 + c.name.length * 9}" height="25" fill="transparent"/>`).join('')}${mine.map(([n, i]) => `<g class="nt ${n.v}" data-n="${i}"><circle cx="${X(n.t)}" cy="${Y(n.s)}" r="9"/><text x="${X(n.t)}" y="${Y(n.s) + 5}">${n.f}</text></g>`).join('')}${Object.entries(at).map(([t, h]) => `<text x="${X(+t)}" y="131" font-size="13" text-anchor="middle" fill="#aaa097">${[...new Set(h)].join('')}</text>`).join('')}</svg></div>`;
   }).join('')}</div>`;
 }
@@ -254,14 +267,17 @@ function songView(s, saved) {
   if (!s.video && (style !== 'solo' || s.melody)) more.push(`<div><p style="font-weight:600">Move the whole song up or down</p><p class="soft">Only if it is too high or low to sing${s.key ? '. It is in ' + esc(s.tune ? s.key : M.transpose(s.key, s.shift || 0)) + ' now' : ''}.</p><div class="act" style="margin-top:10px"><button class="alt" data-act="shift" data-by="-1">Lower</button><button class="alt" data-act="shift" data-by="1">Higher</button></div></div>`);
   return `<div class="pg gap" id="song-view"><div><button class="bare backb" data-act="close-song">${ui.q?.trim() ? '← Back to results' : '← Back'}</button><div class="head"><div><h2>${esc(s.title)}</h2><p class="soft">${esc(s.artist)}</p></div><div class="act">${saved ? `<button data-act="rate" data-id="${esc(s.id)}">Record me playing it</button><button class="alt" data-act="edit">Edit</button>` : `<button data-act="learn">Save to my songs</button>`}</div></div></div>
   ${ui.edit && saved ? editForm(s) : ''}
-  <div class="drops">${drop('d-play', 'Style', s.sections.some(x => x.tab?.length) ? [...VID, ...PLAY] : PLAY, 'style', style)}
+  <div class="drops">${drop('d-play', 'Style', [...(s.sections.some(x => x.tab?.length) ? VID : []), ...PLAY.filter(([k]) => !s.video || k !== 'solo' || style === 'solo')], 'style', style)}
   ${style === 'solo' ? (s.melody ? drop('d-mode', 'Arrangement', MODES, 'mode', s.mode || 'full') : '') : s.tune || s.video || style === 'tab' ? '' : drop('d-level', 'Chords', CHORDS, 'level', lvl)}
   ${style === 'pick' ? `<div class="drop">Picking pattern<button class="pickb" data-act="pats">${esc(P ? P.name : 'Like the record')}</button></div>` : ''}</div>
+  ${s.video && Video.missing(s).length ? `<div class="ready" role="alert"><p><b>This isn’t the whole song.</b> The answer left out: ${esc(Video.missing(s).join(', '))}.</p><div><button data-act="video-again">Get the missing parts</button></div></div>` : ''}
   <div class="ready"><div><b>${s.capo ? 'Capo ' + s.capo : 'No capo'}</b>${s.hint && !s.capo ? `<p class="soft">Capo ${s.hint} may match the record. That’s an estimate, so check by ear. <button class="bare" data-act="use-capo">Use it</button></p>` : ''}</div><div class="tunerow"><span>Tuning: <b>${esc(tuning)}</b></span><button class="${tuning === prefs().tuning && tuning === 'Standard' ? 'alt' : ''}" data-act="tune-to" data-t="${esc(tuning)}">Tune to ${esc(tuning.replace(/ \(.*/, ''))}</button></div>${other && !s.video ? '<p class="soft">The record uses this tuning. The chord shapes below are for standard tuning, so use one or the other.</p>' : ''}${s.orig?.how ? `<p class="soft">${esc(s.orig.how)}</p>` : ''}</div>
   ${style === 'solo' ? '' : `<div><h3>Chords</h3><p class="soft">Tap one to see it on the fretboard.</p><div class="shapes">${names.map(shapeCard).join('')}</div></div>`}
   ${style === 'strum' ? strumBody(s) : styleBody(s)}
   ${s.tip ? `<p><b>Tip:</b> ${esc(s.tip)}</p>` : ''}
   ${more.length ? fold('more', 'More options', `<div class="gap">${more.join('')}</div>`) : ''}
+  ${s.video && s.order && style !== 'strum' ? `<p class="soft">Order in the song: ${esc(s.order)}</p>` : ''}
+  ${s.video ? `<div class="vbox"><p><b>Something missing or wrong?</b></p><button class="alt" data-act="video-again">Get it from the video again</button></div>` : ''}
   ${s.unsure ? `<p><b>The AI wasn’t sure about:</b> ${esc(s.unsure)}</p>` : ''}
   ${s.video ? `<p class="soft">Worked out from ${s.video === 'yes' ? 'your video' : `<a href="https://www.youtube.com/watch?v=${esc(s.video)}" target="_blank" rel="noopener">this video</a>`} by another AI, so check it by ear against the video.</p>` : s.tune ? '' : `<div class="vbox"><p><b>Doesn’t sound like the version you want?</b></p><button class="alt" data-act="video" data-t="${esc(s.title + (s.artist ? ' by ' + s.artist : ''))}">Learn it from a YouTube video</button></div>`}
   ${s.lib ? `<p class="soft">${s.lib === 'mine' ? 'This chart was written by hand' : s.lib === 'chart2' ? 'This chart comes from the <a href="https://www.kaggle.com/datasets/eitanbentora/chords-and-lyrics-dataset" target="_blank" rel="noopener">Chords and Lyrics Dataset</a>, a collection of players’ charts' : 'This chart comes from <a href="https://doi.org/10.48550/arXiv.2410.22046" target="_blank" rel="noopener">Chordonomicon</a>, a collection of players’ charts'}. It has the chord order but not how long each one lasts, so listen to the record for the changes.${s.noBpm ? ' I don’t know this song’s speed either, so set it by ear with the slider.' : ''}</p>` : ''}</div>`;
@@ -315,7 +331,7 @@ function patInfo(b) {
 function openTune(t, play = 'solo') { job++; ui.found = { ...tuneSong(t), play, pat: 'slow', mode: 'tune' }; ui.song = '*'; ui.edit = false; ui.part = 'all'; keep(); render(); scrollTo(0, 0); }
 /* ---------- a song from a video, with another AI doing the watching ---------- */
 function openVideo(b) {
-  if (b?.dataset) { if (b.dataset.t) (ui.fields ||= {})['v-title'] = b.dataset.t; keep(); } stopTab(); const d = $('#sheet');
+  if (b?.dataset) { ui.again = null; if (b.dataset.t) (ui.fields ||= {})['v-title'] = b.dataset.t; keep(); } stopTab(); const d = $('#sheet');
   d.innerHTML = `<div class="head"><h2 id="sheet-t">Learn it from a video</h2><button class="alt" data-act="chord-close">Close</button></div>
   <ol class="vsteps"><li><div class="gap"><p><b>Paste the YouTube link here.</b> It must be a public video. A lesson, or one with tab on screen, works best.</p><label>YouTube link<input id="v-link" data-keep type="url" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…" value="${esc(f('v-link'))}"></label><label>Song<input id="v-title" data-keep autocomplete="off" maxlength="160" value="${esc(f('v-title'))}"></label></div></li>
   <li><div class="gap"><p><b>Copy the prompt.</b> Your link is already in it.</p><div><button data-act="v-copy">Copy the prompt</button></div></div></li>
@@ -328,15 +344,17 @@ async function copyOut(b, text, label) {
   try { await navigator.clipboard.writeText(text); ok = true; } catch { const t = document.createElement('textarea'); t.value = text; $('#sheet').append(t); t.select(); try { ok = document.execCommand('copy'); } catch {} t.remove(); }
   if (ok) { b.textContent = 'Copied'; setTimeout(() => b.isConnected && (b.textContent = label), 2500); } else { $('#v-text').value = text; vErr('Your phone blocked copying, so I put it in the box below. Select it all and copy it.'); }
 }
-function copyPrompt(b) { const id = Video.idOf($('#v-link').value.trim()); if (!id) { $('#v-link').focus(); return vErr('Paste the YouTube link first, at step 1.'); } copyOut(b, Video.prompt('https://www.youtube.com/watch?v=' + id, $('#v-title').value.trim()), 'Copy the prompt'); }
+function copyPrompt(b) { const id = Video.idOf($('#v-link').value.trim()); if (!id) { $('#v-link').focus(); return vErr('Paste the YouTube link first, at step 1.'); } copyOut(b, ui.again?.names.length ? Video.more('https://www.youtube.com/watch?v=' + id, $('#v-title').value.trim(), ui.again.names) : Video.prompt('https://www.youtube.com/watch?v=' + id, $('#v-title').value.trim()), 'Copy the prompt'); }
 const vErr = t => { const e = $('#v-err'); if (e) { e.textContent = t; if (t) e.scrollIntoView({ block: 'center' }); } };
 async function pasteVideo() { let t = ''; try { t = await navigator.clipboard.readText(); } catch {} if (!t.trim()) { $('#v-text').focus(); return vErr('Your phone didn’t let me read it. Hold your finger on the box, choose Paste, then press Make the song.'); } $('#v-text').value = t; makeVideo(); }
 function makeVideo() {
   const text = $('#v-text').value; if (/^Watch and listen to this guitar video/.test(text.trim())) return vErr('That is the prompt, not the answer. Send it to Gemini first, then copy what it replies.');
   const r = Video.read(text, $('#v-link').value, TUNINGS); if (r.error) return vErr(r.error);
-  const s = { ...r.song, midi: TUNINGS[r.song.orig.tuning], id: uid(), created: Date.now(), status: 'Learning', notes: '' };
+  const old = songs().find(x => x.id === ui.again?.id) || songs().find(x => r.song.video !== 'yes' && x.video === r.song.video);
+  const s = { ...r.song, midi: TUNINGS[r.song.orig.tuning], id: old?.id || uid(), created: old?.created || Date.now(), status: old?.status || 'Learning', notes: old?.notes || '' }; ui.again = null;
   ACT['chord-close'](); ['v-link', 'v-title'].forEach(k => delete ui.fields?.[k]); put('songs', s.id, s); Object.assign(ui, { song: s.id, found: null, part: 'all', edit: false, shape: {} }); go('songbook');
-  say(r.bad.length ? 'Saved, but I left out chords I could not read: ' + r.bad.slice(0, 5).join(', ') + '.' : 'Saved to your songs. Press Listen and compare it with the video.');
+  const gone = Video.missing(s);
+  say(gone.length ? 'Saved, but the answer left out: ' + gone.join(', ') + '. Tap “Get the missing parts”.' : r.bad.length ? 'Saved, but I left out chords I could not read: ' + r.bad.slice(0, 5).join(', ') + '.' : 'Saved to your songs. Press Listen and compare it with the video.');
 }
 /* ---------- practice view ---------- */
 const byDay = () => { const o = {}; Object.values(data.sessions).forEach(s => o[s.day] = (o[s.day] || 0) + s.secs); return o; };
@@ -375,6 +393,7 @@ function headstock() {
 const arc = (r, a, b) => { const p = d => `${200 + r * Math.sin(d * Math.PI / 180)} ${214 - r * Math.cos(d * Math.PI / 180)}`; return `M${p(a)}A${r} ${r} 0 0 1 ${p(b)}`; };
 const gauge = () => `<svg viewBox="0 14 400 236" aria-hidden="true"><path d="${arc(186, -66, 66)}" fill="none" stroke="#ffffff1c" stroke-width="3"/><path d="${arc(186, -10, 10)}" class="zone" fill="none" stroke-width="13"/>${Array.from({ length: 21 }, (_, i) => { const a = (i - 10) * 6.6, L = i % 5 ? 9 : 18; return `<path d="M200 ${40}v${L}" stroke="${i % 5 ? '#6f6761' : '#e2d8c8'}" stroke-width="2" transform="rotate(${a} 200 214)"/>`; }).join('')}<g class="needle" id="needle"><path d="M197 128L200 26 203 128Z"/></g></svg>`;
 function vTuner() {
+  songs().forEach(tuningOf);
   const p = prefs();
   return `<div class="pg tuner">${headstock()}<div class="read"><h2>${p.tuning === 'Standard' ? 'Tuner' : 'Tune to ' + esc(p.tuning.replace(/ \(.*/, ''))}</h2><p class="soft" style="margin-top:6px"><b style="color:var(--ink)">${esc(p.tuning.replace(/ \(.*/, ''))}</b> &nbsp;${(TUNINGS[p.tuning] || TUNINGS.Standard).map(nn).join(' ')}</p>${ui.back && (ui.back === '*' ? ui.found : data.songs[ui.back]) ? `<button class="bare" data-act="back-song">← Back to ${esc((ui.back === '*' ? ui.found : data.songs[ui.back]).title)}</button>` : ''}<div class="meterbox" id="dial"><span class="glow" aria-hidden="true"></span>${gauge()}<div class="note" id="tn">–</div><span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span></div><div class="act" style="justify-content:space-between"><span class="soft">Too low</span><span id="tc" class="soft"></span><span class="soft">Too high</span></div><p class="tell" id="tell">Press start, then pluck any string.</p>
   <div class="act" style="justify-content:center"><button data-act="tune">Start tuner</button><button class="alt" data-act="auto" id="auto">Finds the string for you</button></div>
@@ -442,6 +461,7 @@ function vRecord() {
   if (!s) return `<div class="pg gap"><h2>Record yourself</h2><p>${store === 'loading' ? 'Loading your songs…' : 'Add a song first, so I know which chords to listen for.'}</p><div><button data-go="songbook">Find a song</button></div></div>`;
   if (r.song !== s.id) { r.song = s.id; r.sec = 'all'; r.bpm = 0; }
   if (r.sec !== 'all' && !s.sections[r.sec]) r.sec = 'all';
+  if (!allChords(s, r.sec).length) { const any = list.find(x => allChords(x).length); if (r.sec !== 'all' && allChords(s).length) r.sec = 'all'; else return `<div class="pg gap"><h2>Record yourself</h2><p>“${esc(s.title)}” has only tab, with no chords for me to listen for.</p>${any ? `<label class="drop">Which song?<select id="r-song">${list.map(x => `<option value="${esc(x.id)}" ${x.id === s.id ? 'selected' : ''}>${esc(x.title)}</option>`).join('')}</select></label>` : ''}<div><button data-go="songbook">Find a song</button></div></div>`; }
   const p = planFor(s), secs = Math.round(p.chords.length * p.beats * 60 / p.bpm), past = Object.values(data.takes).filter(t => t.song === s.id).sort((a, b) => a.at - b.at).slice(-12);
   const opts = `<div class="gap"><div class="fields two2"><label class="drop">Which part?<select id="r-sec"><option value="all">The whole song</option>${s.sections.map((x, i) => `<option value="${i}" ${r.sec !== 'all' && +r.sec === i ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label><label class="drop">How many times?<select id="r-loops">${[[1, 'Once'], [2, 'Twice'], [4, 'Four times']].map(([n, t]) => `<option value="${n}" ${n === r.loops ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
   <label><span id="bpm-v">${tempoText(p.bpm, s.bpm)}</span><input id="r-bpm" type="range" min="40" max="${Math.max(200, s.bpm)}" value="${p.bpm}"></label>
@@ -567,9 +587,9 @@ const addSession = (secs, song, at = Date.now()) => put('sessions', uid(), { day
 const ACT = {
   start() { ui.timer = { at: Date.now(), song: $('#t-song').value }; keep(); render(); },
   stop() { let s = running(); const t = ui.timer; ui.timer = null; keep(); if (s > 10800) { s = 10800; say('That ran past three hours, so I saved three. Remove it from the log if you forgot to stop it.'); } else if (s < 20) say('Under twenty seconds, so I did not log it.'); else say('Logged. Well played.'); if (s >= 20) addSession(s, t.song, t.at); render(); },
-  open(b) { ui.song = b.dataset.id; ui.edit = false; go('songbook', false); $('#song-view')?.scrollIntoView({ block: 'start' }); },
+  open(b) { ui.song = b.dataset.id; ui.edit = false; ui.part = 'all'; go('songbook', false); $('#song-view')?.scrollIntoView({ block: 'start' }); },
   rate(b) { ui.rec = { ...ui.rec, song: b.dataset.id, sec: 'all', bpm: 0 }; go('record'); },
-  hear(b) { const all = shapesOf(b.dataset.n), s = here(); if (all.length) strum(all[(ui.shape[b.dataset.n] || 0) % all.length], lowOf(), s?.video ? TUNINGS[tuningOf(s)] : null); },
+  hear(b) { const all = shapesOf(b.dataset.n), s = here(); if (!all.length) return; const open = s?.video ? TUNINGS[tuningOf(s)] : null, up = s ? (s.capo || 0) + (open ? 0 : (TUNE_BY[tuningOf(s)] || [0])[0]) : 0; strum(all[(ui.shape[b.dataset.n] || 0) % all.length], lowOf(), (open || M.OPEN.map((m, i) => m + (i ? 0 : lowOf()))).map(m => m + up)); },
   level(b) { patchSong({ level: b.dataset.k }); render(); },
   shift(b) {
     const S = current(), by = +b.dataset.by;
@@ -579,7 +599,9 @@ const ACT = {
   chord(b) { if (!take) openChord(b.dataset.n); }, 'chord-close'() { $('#sheet').close?.(); $('#sheet').removeAttribute('open'); },
   'chord-next'(b) { const n = b.dataset.n; ui.shape[n] = (ui.shape[n] || 0) + 1; keep(); openChord(n); ACT.hear(b); if (!tp) render(); },
   choose: chooseSong, 'reload-lib'() { libFail = false; showFound(); openLibrary(); },
-  video: openVideo, 'v-copy': copyPrompt, 'v-paste': pasteVideo, 'v-make': makeVideo,
+  video: openVideo, 'video-again'() {
+    const s = current(); (ui.fields ||= {})['v-title'] = s.title + (s.artist ? ' by ' + s.artist : ''); ui.fields['v-link'] = s.video && s.video !== 'yes' ? 'https://youtu.be/' + s.video : ''; ui.again = { id: s.id, names: Video.missing(s) }; keep(); openVideo();
+  }, 'v-copy': copyPrompt, 'v-paste': pasteVideo, 'v-make': makeVideo,
   pats: openPats, 'pat-info': patInfo, 'pat-hear'(b) { const a = F.pick(['G'], 4, b.dataset.k); audio(); a.notes.forEach(n => play(M.OPEN[n.s] + n.f, .1 + n.t * .6, n.v === 'b' ? .42 : .3)); },
   'use-capo'() { patchSong({ capo: current().hint }); render(); },
   'tune-to'(b) { setPref({ tuning: b.dataset.t }); tun.lock = -1; tun.done.clear(); ui.back = ui.song; go('tuner'); startTuner(); },
@@ -591,7 +613,7 @@ const ACT = {
     render();
   },
   'tab-play'() { tp ? stopTab() : playTab(); }, 'tune-open'(b) { openTune(F.TUNES.find(t => t.id === b.dataset.id)); },
-  learn() { const s = { ...ui.found, id: uid(), created: Date.now(), status: 'Learning', notes: '' }; put('songs', s.id, s); ui.song = s.id; ui.found = null; keep(); say('Saved. It is on your Practice page now.'); render(); },
+  learn() { const s = { ...ui.found, id: uid(), created: Date.now(), status: 'Learning', notes: '' }; put('songs', s.id, s); ui.song = s.id; ui.found = null; ui.part = 'all'; keep(); say('Saved. It is on your Practice page now.'); render(); },
   edit() { ui.edit = !ui.edit; render(); },
   'close-song'() { ui.song = ''; ui.found = null; ui.edit = false; keep(); render(); scrollTo(0, 0); },
   'drop-song'(b) { if (b.dataset.sure) { ACT['close-song'](); put('songs', b.dataset.id, null); say('Removed. Your practice minutes are kept.'); render(); } else { b.dataset.sure = 1; b.textContent = 'Press again to remove it for good'; } },

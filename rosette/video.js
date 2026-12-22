@@ -35,7 +35,7 @@ Rules:
 - style: strumming, fingerpicking or fingerstyle.
 - strum: one bar, one character for each half beat (8 characters in 4/4). D is down, U is up, - is no strum. Use 16 characters if it is played in quarter beats. Leave it empty if nothing is strummed.
 - shapes: for every chord, the fret on each string from thickest to thinnest, x for a string not played, counted from the capo. Put dashes between them if any fret is 10 or higher, like x-10-12-12-12-10.
-- sections: every different section once, in full. In chords, the number after the colon is how many beats that chord lasts.
+- sections: every different section of the WHOLE song, from the first second of the video to the last, each once and in full. Every section named in "order" must be here with its chords, even if it has no tab. Never stop after the intro. In chords, the number after the colon is how many beats that chord lasts.
 - tab: only for parts that are picked or have a riff. One text per bar. Each moment is the beat number (1 is the first beat, 1.5 is halfway to the second), then the notes as string-fret, where string 1 is the thinnest and 6 the thickest. Separate moments with ;
 - Leave tab as [] when the part is only strummed. Do not make up notes. If you cannot hear or see something, leave it out and say so in "unsure".`;
 
@@ -45,21 +45,25 @@ Rules:
   const str = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
   function strumOf(t, beats) {
     const s = String(t || '').toUpperCase().replace(/[↓]/g, 'D').replace(/[↑]/g, 'U').replace(/[.\s_–—]/g, '-').replace(/[^DUX-]/g, '');
-    return /[DU]/.test(s) && (s.length === beats * 2 || s.length === beats * 4) ? s : '';
+    const fits = x => x.length === beats * 2 || x.length === beats * 4, tight = String(t || '').toUpperCase().replace(/[↓]/g, 'D').replace(/[↑]/g, 'U').replace(/\s/g, '').replace(/[._–—]/g, '-').replace(/[^DUX-]/g, '');
+    return !/[DU]/.test(s) ? '' : fits(s) ? s : fits(tight) ? tight : '';
   }
   // One bar, "1 6-3 1-3; 1.5 3-0", to notes counted in beats from the start of the bar.
   function barOf(t, beats) {
     const out = []; let bad = 0;
     String(t || '').split(/[;|\n]/).forEach(ev => {
       const w = ev.trim().split(/[\s,+:]+/).filter(Boolean); if (!w.length) return;
+      w[0] = w[0].replace(/^(\d+)&$/, '$1.5');
       const at = parseFloat(w[0]) - 1; if (!/^\d+(\.\d+)?$/.test(w[0]) || !(at >= 0 && at < beats)) { bad++; return; }
       w.slice(1).forEach(x => { const m = x.match(/^([1-6])-(\d{1,2})$/); if (m && +m[2] < 25) out.push({ t: at, s: 6 - m[1], f: +m[2] }); else bad++; });
     });
     return { notes: out.sort((a, b) => a.t - b.t || a.s - b.s), bad };
   }
   function pull(text) {
-    let t = String(text || '').replace(/[\u201c\u201d\u201e]/g, '"').replace(/[\u2018\u2019]/g, "'").replace(/\u00a0/g, ' ');
+    const raw = String(text || ''); let t = raw.replace(/[\u201c\u201d\u201e]/g, '"').replace(/[\u2018\u2019]/g, "'").replace(/\u00a0/g, ' ');
     const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b <= a) return null; t = t.slice(a, b + 1);
+    // Untouched first: curly quotes inside a sentence are fine as they are, and straightening them would break it.
+    try { const o = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)); if (o && typeof o === 'object') return o; } catch {}
     for (const f of [x => x, x => x.replace(/,\s*([}\]])/g, '$1'), x => x.replace(/^\s*\/\/.*$/gm, '').replace(/,\s*([}\]])/g, '$1').replace(/[\n\r\t]+/g, ' ')]) try { const o = JSON.parse(f(t)); if (o && typeof o === 'object') return o; } catch {}
     return null;
   }
@@ -71,11 +75,11 @@ Rules:
     let odd = 0;
     const sections = (Array.isArray(o.sections) ? o.sections : []).slice(0, 24).map((x, i) => {
       const std = [], len = [];
-      (Array.isArray(x.chords) ? x.chords.map(c => typeof c === 'object' && c ? c.name + ':' + c.beats : c) : String(x.chords || '').split(/[\s|,]+/)).filter(Boolean).slice(0, 200).forEach(tok => {
+      (Array.isArray(x.chords) ? x.chords.map(c => typeof c === 'object' && c ? c.name + ':' + c.beats : c) : String(x.chords || '').replace(/\s*:\s*/g, ':').split(/[\s|,]+/)).filter(Boolean).slice(0, 200).forEach(tok => {
         const m = String(tok).match(/^(.*?)(?::([\d.]+))?$/), n = name(m[1]); if (!n) { if (!/^(n\.?c\.?|-|%|x\d+)$/i.test(m[1])) bad.add(m[1]); return; }
         const q = Math.round(parseFloat(m[2]) * 2) / 2; std.push(n); len.push(q > 0 && q <= 64 ? q : beats);
       });
-      const tab = (Array.isArray(x.tab) ? x.tab : x.tab ? [x.tab] : []).slice(0, 120).map(b => { const r = barOf(b, beats); odd += r.bad; return r.notes.map(n => [n.t, n.s, n.f]); });
+      const tab = (Array.isArray(x.tab) ? x.tab : x.tab ? String(x.tab).split(/[|\n]/).filter(b => b.trim()) : []).slice(0, 120).map(b => { const r = barOf(b, beats); odd += r.bad; return r.notes.map(n => [n.t, n.s, n.f]); });
       return { name: str(x.name, 30) || 'Part ' + (i + 1), standard: std, easy: [], rich: [], len, tab: tab.some(b => b.length) ? tab : [] };
     }).filter(x => x.standard.length || x.tab.length);
     if (!sections.length) return { error: 'There were no chords or tab in that answer. Try a lesson video, where the chords are named or shown.' };
@@ -92,8 +96,18 @@ Rules:
     return { bad: [...bad], odd, song: {
       title: str(o.title, 120) || 'Untitled song', artist: str(o.artist, 120), key: '', capo: int(o.capo, 0, 0, 12), bpm: int(o.bpm, 90, 30, 260), beats, strum: strumOf(o.strum, beats), tip: '',
       sections, fr, video: id || 'yes', order: str(o.order, 300), unsure: str(o.unsure, 600), orig: { tuning, pattern: [], how: str(o.notes, 900) },
-      level: 'standard', shift: 0, play: tabs && (/finger|pick/.test(st) || !has) ? 'tab' : /finger|pick/.test(st) ? 'pick' : 'strum', pat: 'roll' } };
+      level: 'standard', shift: 0, fill: /finger|pick/.test(st) ? 'pick' : 'strum', play: tabs ? 'tab' : /finger|pick/.test(st) ? 'pick' : 'strum', pat: 'roll' } };
   }
-  return { prompt, read, idOf, barOf, strumOf, fretsOf };
+  // Sections the answer itself names, but never wrote out.
+  function missing(song) {
+    const key = n => String(n).toLowerCase().replace(/\(.*?\)|x\s*\d+|\d+|\b(final|last|first|second|third|repeat)\b/g, '').replace(/[^a-z]/g, '');
+    const have = new Set((song.sections || []).map(x => key(x.name)));
+    const want = String(song.order || '').split(/[,;>→|/]|\s[-–]\s|\bthen\b/i).map(x => x.trim()).filter(x => /^(intro|verse|pre.?chorus|chorus|bridge|outro|solo|interlude|hook|refrain|instrumental|riff|breakdown)$/.test(key(x).replace('prechorus', 'pre chorus')) || key(x) === 'prechorus');
+    const out = []; want.forEach(x => { const k = key(x); if (!have.has(k) && !out.some(y => key(y) === k)) out.push(x.replace(/\s*(\d+|x\s*\d+)$/i, '')); });
+    if (!out.length && have.size === 1 && have.has('intro')) out.push('Verse', 'Chorus');
+    return out;
+  }
+  const more = (link, title, names) => prompt(link, title) + `\n\nYour last answer left out: ${names.join(', ')}. Watch the whole video to the end and send the complete JSON again, with every section and its chords.`;
+  return { prompt, more, missing, read, idOf, barOf, strumOf, fretsOf };
 })();
 if (typeof module !== 'undefined') module.exports = Video;
