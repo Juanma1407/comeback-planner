@@ -3,11 +3,14 @@
 const A=window.APP,esc=A.esc,$=A.$;
 const S=()=>A.S,U=()=>A.S.settings.unit;
 const repLow=t=>parseInt(t,10)||'';
-const newSets=(exId,n,target)=>{const last=A.lastTime(exId),t=A.ex(exId).type;
-  return Array.from({length:n},(_,i)=>{const p=last&&(last.sets[i]||last.sets[last.sets.length-1]);return{w:p?p.w:'',r:p?p.r:repLow(target),done:false,warm:false,rpe:0}})};
-const entryFor=it=>({exId:it.exId,notes:it.notes||'',rest:it.rest,target:it.sets+' × '+it.reps,sets:newSets(it.exId,Math.max(1,it.sets),it.reps)});
+/* working sets start at the coach's target; reps on later sets follow last time's drop-off */
+const newSets=(exId,n,target,date,reps)=>{const last=A.lastTime(exId),c=A.coach(exId,target,date);
+  return Array.from({length:n},(_,i)=>{const p=last&&(last.sets[i]||last.sets[last.sets.length-1]);
+    if(!c||c.first)return{w:p?p.w:'',r:p?p.r:repLow(reps),done:false,warm:false,rpe:0};
+    const same=p&&(+p.w||0)===(+c.w||0);return{w:c.w,r:i&&same?p.r:c.r,done:false,warm:false,rpe:0}})};
+const entryFor=(it,date)=>{const target=it.sets+' × '+it.reps;return{exId:it.exId,notes:it.notes||'',rest:it.rest,target,sets:newSets(it.exId,Math.max(1,it.sets),target,date,it.reps)}};
 A.plannedId=(date=A.ymd())=>S().week[A.dow(date)];
-A.blank=(tid,date=A.ymd())=>{const t=S().templates[tid];return{id:A.uid(),date,start:Date.now(),end:0,name:t?t.name:'Quick workout',type:t&&t.type==='muay'?'muay':'lift',templateId:t?tid:null,note:'',intensity:0,entries:t?t.items.map(entryFor):[]}};
+A.blank=(tid,date=A.ymd())=>{const t=S().templates[tid];return{id:A.uid(),date,start:Date.now(),end:0,name:t?t.name:'Quick workout',type:t&&t.type==='muay'?'muay':'lift',templateId:t?tid:null,note:'',intensity:0,entries:t?t.items.map(i=>entryFor(i,date)):[]}};
 A.start=tid=>{if(S().active){A.tab='today';A.closeSheet();A.render();return A.toast('Finish your current workout first.')}
   A.wakeSound();S().active=A.blank(tid);A.tab='today';A.save();A.closeSheet();A.render();A.awake();window.scrollTo(0,0)};
 A.actions.start=d=>A.start(d.t);
@@ -19,14 +22,18 @@ A.actions.copyLast=d=>{const prev=[...A.real()].reverse().find(s=>d.t?s.template
 const lastLine=exId=>{const l=A.lastTime(exId,S().active&&S().active.id),t=A.ex(exId).type;if(!l)return'First time. Pick a comfortable weight.';
   return'Last time '+A.short(l.date)+': '+l.sets.slice(0,5).map(x=>A.setText(x,t)).join(', ')};
 A.setText=(x,t)=>A.timed(t)?`${x.r}${t==='time'?' s':t==='rounds'?' × '+(x.w||3)+' min':' min'}${t==='cardio'&&x.w?' · '+x.w+' mi':''}`:t==='bw'?(x.w?'+'+x.w+' × ':'')+(x.r)+(x.w?'':' reps'):`${x.w||0} × ${x.r}`;
-const heads=t=>t==='time'?['','Seconds']:t==='cardio'?['Miles','Minutes']:t==='rounds'?['Min / round','Rounds']:t==='bw'?['Added '+U(),'Reps']:t==='assist'?['Assist '+U(),'Reps']:[U(),'Reps'];
+const heads=A.heads=t=>t==='time'?['','Seconds']:t==='cardio'?['Miles','Minutes']:t==='rounds'?['Min / round','Rounds']:t==='bw'?['Added '+U(),'Reps']:t==='assist'?['Assist '+U(),'Reps']:[U(),'Reps'];
 
+function coachBox(e){const a=S().active;if(a.editing)return'';const x=A.ex(e.exId),tip=A.coachNext(e),c=A.coach(e.exId,e.target,a.date,a.id),safe=A.safety(x),warn=safe?`<p class="safe">⚠ ${safe}</p>`:'';
+  if(tip)return`<div class="coach"><small>Coach · next set</small><p>${esc(tip)}</p></div>`;
+  if(!c||A.work(e).length)return'';
+  return`<div class="coach"><small>Coach · today</small><b>${esc(c.head)}</b><p>${esc(c.why)}</p>${c.expect?`<p class="muted">${c.expect}</p>`:''}${warn}</div>`;}
 function card(e,i){const x=A.ex(e.exId),h=heads(x.type);let n=0;
   const allDone=e.sets.length&&e.sets.every(s=>s.done);
   return`<article class="card ex${allDone?' complete':''}">
   <header><button class="exname" data-a="info" data-id="${x.id}"><b>${esc(x.name)}</b><small>${LIB.muscles[x.primary]}${e.target?' · '+esc(e.target):''} · rest ${A.clock(e.rest)}</small></button>
   <button class="icon" data-a="exMenu" data-i="${i}" aria-label="Exercise options">${A.icon('more')}</button></header>
-  <p class="last">${esc(lastLine(e.exId))}</p>
+  <p class="last">${esc(lastLine(e.exId))}</p>${coachBox(e)}
   <div class="sethead"><span>Set</span><span>${h[0]}</span><span>${h[1]}</span><span>Done</span></div>
   ${e.sets.map((s,j)=>`<div class="set${s.done?' done':''}${s.warm?' warm':''}">
     <button class="no" data-a="setMenu" data-i="${i}" data-j="${j}" aria-label="Set options">${s.warm?'W':++n}${s.rpe?`<small>@${s.rpe}</small>`:''}</button>
@@ -37,6 +44,7 @@ function card(e,i){const x=A.ex(e.exId),h=heads(x.type);let n=0;
   <textarea data-in="exNote" data-i="${i}" rows="1" placeholder="Notes: seat height, grip, how it felt">${esc(e.notes)}</textarea>
  </article>`;}
 
+const planLine=i=>{const c=A.coach(i.exId,i.sets+' × '+i.reps);return!c||c.first?lastLine(i.exId):'Coach: '+c.head};
 A.views.today=()=>{const st=A.stats(),a=S().active,rd=A.readiness(),today=A.ymd();
   const hi=new Date().getHours();
   let h=`<header class="top"><div><small>${A.fmtDate(today,{weekday:'long',month:'long',day:'numeric'})}</small><h1>${a?esc(a.name):(hi<12?'Morning':hi<18?'Afternoon':'Evening')+', '+esc(S().settings.name)}</h1></div>
@@ -44,6 +52,7 @@ A.views.today=()=>{const st=A.stats(),a=S().active,rd=A.readiness(),today=A.ymd(
   if(a){const vol=A.sessionVolume(a);
     h+=`<section class="hud"><div><small>${a.editing?'Editing':'Time'}</small><b class="${a.editing?'':'elapsed'}">${a.editing?A.short(a.date):''}</b></div><div><small>Sets done</small><b>${A.sessionSets(a)}</b></div><div><small>Volume ${U()}</small><b>${A.num(vol)}</b></div></section>`;
     if(a.date<today&&!a.editing)h+=`<p class="warn">⚠ This workout was started ${A.ago(a.date).toLowerCase()}. Finish or discard it when ready.</p>`;
+    if(!a.editing&&a.entries.length)h+=`<button class="btn big focusbtn" data-a="focus">◎ Focus mode</button>`;
     h+=a.entries.map(card).join('');
     h+=`<button class="btn big" data-a="pick" data-to="workout">${A.icon('plus')} Add exercise</button>
     <div class="row"><button class="btn" data-a="rest" data-v="${S().settings.restDefault}">Start rest timer</button><button class="btn" data-a="plates">Plate calculator</button></div>
@@ -57,7 +66,7 @@ A.views.today=()=>{const st=A.stats(),a=S().active,rd=A.readiness(),today=A.ymd(
       <button class="btn primary big" data-a="start" data-t="${tid}">Start workout</button>
       ${t.type==='muay'?'<button class="btn big" data-a="muay">Quick log Muay Thai class</button>':''}
       <div class="row"><button class="btn" data-a="copyLast" data-t="${tid}">Copy last ${esc(t.name)}</button><button class="btn" data-a="trainAnyway">Other workout</button></div></section>
-    <ul class="list">${t.items.map(i=>`<li><button data-a="info" data-id="${esc(i.exId)}"><span><b>${esc(A.ex(i.exId).name)}</b><small>${esc(lastLine(i.exId))}</small></span><em>${i.sets} × ${esc(i.reps)}</em></button></li>`).join('')}</ul>`;}
+    <ul class="list">${t.items.map(i=>`<li><button data-a="info" data-id="${esc(i.exId)}"><span><b>${esc(A.ex(i.exId).name)}</b><small>${esc(planLine(i))}</small></span><em>${i.sets} × ${esc(i.reps)}</em></button></li>`).join('')}</ul>`;}
   const b=S().body[today]||{},g=S().settings;
   h+=`<section class="card"><h3>Fuel today</h3>${[['protein','Protein',g.protein,'g',[25,40]],['water','Water',g.water,'oz',[8,16]]].map(([k,l,goal,u,adds])=>`<div class="fuel"><div><span>${l}</span><b>${A.num(b[k])}<i> / ${goal} ${u}</i></b></div><div class="meter"><i style="width:${Math.min(100,100*(b[k]||0)/goal)}%"></i></div><div class="row">${adds.map(n=>`<button class="btn" data-a="quick" data-k="${k}" data-n="${n}">+${n} ${u}</button>`).join('')}<button class="btn slim" data-a="quick" data-k="${k}" data-n="${-adds[0]}" aria-label="Remove">−${adds[0]}</button></div></div>`).join('')}</section>
   <div class="row"><button class="btn" data-a="muay">Log Muay Thai</button><button class="btn" data-a="cardio">Log cardio</button></div>`;
@@ -82,7 +91,7 @@ A.actions.done=d=>{const a=S().active,e=entry(d),s=e.sets[+d.j],t=A.ex(e.exId).t
   A.render();
   /* keep the next set clear of the timer and finish button */
   const next=document.querySelector(`.tick[data-i="${+d.i}"][data-j="${+d.j+1}"]`);
-  if(next){const over=next.getBoundingClientRect().bottom-($('#dock').getBoundingClientRect().top-10);if(over>0)window.scrollBy({top:over,behavior:'smooth'})}
+  if(next&&!A.focusOn()){const over=next.getBoundingClientRect().bottom-($('#dock').getBoundingClientRect().top-10);if(over>0)window.scrollBy({top:over,behavior:'smooth'})}
   if(pr)A.toast('New record! '+pr,'pr');
 };
 A.actions.addSet=d=>{const e=entry(d),p=e.sets[e.sets.length-1];e.sets.push(p?{...p,done:false,warm:false,rpe:0}:{w:'',r:'',done:false,warm:false,rpe:0});A.save();A.render()};
@@ -125,9 +134,10 @@ function drawPad(){const e=S().active.entries[P.i],s=e.sets[P.j],x=A.ex(e.exId),
   <div class="keys">${['1','2','3','4','5','6','7','8','9','.','0','⌫'].map(k=>`<button data-a="key" data-k="${k}">${k}</button>`).join('')}</div>
   <div class="row">${P.f==='w'?'<button class="btn big" data-a="padF" data-f="r">Next</button>':''}<button class="btn primary big" data-a="padLog">✓ Log set</button></div>`;}
 const padSet=()=>S().active.entries[P.i].sets[P.j];
-function put(v){const s=padSet(),old=s[P.f];s[P.f]=v;
-  /* carry the new number down to later sets that matched the old one */
-  S().active.entries[P.i].sets.slice(P.j+1).forEach(n=>{if(!n.done&&n.warm===s.warm&&(n[P.f]===old||n[P.f]===''))n[P.f]=v});A.save();A.redraw()}
+/* carry a new number down to later sets that matched the old one */
+A.setVal=(i,j,f,v)=>{const e=S().active.entries[i],s=e.sets[j],old=s[f];s[f]=v;
+  e.sets.slice(j+1).forEach(n=>{if(!n.done&&n.warm===s.warm&&(n[f]===old||n[f]===''))n[f]=v});A.save()};
+function put(v){A.setVal(P.i,P.j,P.f,v);A.redraw()}
 let buf='';
 A.actions.padF=d=>{P.f=d.f;P.fresh=true;A.redraw()};
 A.actions.step=d=>{P.fresh=true;put(Math.max(0,Math.round(((+padSet()[P.f]||0)+ +d.n)*100)/100))};
