@@ -7,7 +7,9 @@
 edit.json: {"cuts":[{"file":"clip1.mov","in":1.20,"out":4.85,"zoom":1.0,"x":0.5,"y":0.5}, ...],
             "over":[{"file":"clip2.mov","in":0.5,"at":6.2,"for":1.6}],      cutaways: picture only, the voice carries on
             "say":[["Two months in, I stopped going.",0.1,2.3]],            optional: replaces the automatic captions
-            "fix":{"calc two":"Calc 2"}, "captions":true, "music":null, "music_db":-30}
+            "fix":{"calc two":"Calc 2"}, "captions":true, "music":null, "music_db":-30,
+            "text":[["spring 2025",1.2,2.0,0.2]],       words on the picture: text, start, seconds, height (0 top, 1 bottom; 0.2 if left out)
+            "caption_y":0.71}                           where the captions sit; move them if they would cover the face
 """
 import json,os,subprocess as sp,sys,tempfile
 HERE=os.path.dirname(os.path.abspath(__file__));W,H,F=1080,1920,30
@@ -43,7 +45,7 @@ def heard(cuts,prep):
             if c['in']-.05<=(a+b)/2<c['out']+.05:out.append([w,max(t,t+a-c['in']),min(t+c['out']-c['in'],t+b-c['in'])])
         t+=round((c['out']-c['in'])*F)/F
     return out
-def ass(L,path):
+def ass(L,path,texts=(),y=.71):
     t=lambda s:'%d:%02d:%05.2f'%(s//3600,s%3600//60,s%60)
     open(path,'w',encoding='utf8').write(f"""[Script Info]
 ScriptType: v4.00+
@@ -52,10 +54,12 @@ PlayResY: {H}
 WrapStyle: 0
 [V4+ Styles]
 Format: Name,Fontname,Fontsize,PrimaryColour,OutlineColour,BackColour,Bold,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,BorderStyle,Encoding
-Style: s,Inter SemiBold,54,&H00FFFFFF,&H64000000,&H78000000,0,2.2,1.2,2,150,150,560,1,1
+Style: s,Inter SemiBold,54,&H00FFFFFF,&H64000000,&H78000000,0,2.2,1.2,2,150,150,{round(H*(1-y))},1,1
+Style: w,Inter SemiBold,84,&H00FFFFFF,&H50000000,&H78000000,0,2.6,1.6,5,110,110,0,1,1
 [Events]
 Format: Layer,Start,End,Style,Text
-"""+''.join(f"Dialogue: 0,{t(a)},{t(b)},s,{x.replace('{','(').replace(chr(10),' ')}\n" for x,a,b in L))
+"""+''.join(f"Dialogue: 0,{t(a)},{t(b)},s,{x.replace('{','(').replace(chr(10),' ')}\n" for x,a,b in L)
+        +''.join(f"Dialogue: 1,{t(q[1])},{t(q[1]+q[2])},w,{{\\pos({W//2},{round(H*(q[3] if len(q)>3 else .2))})\\fad(120,120)}}{q[0].replace('{','(').replace(chr(10),chr(92)+'N')}\n" for q in texts))
 VOICE='highpass=f=75,afftdn=nr=8:nf=-32,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=140:makeup=2,equalizer=f=3200:t=q:w=1:g=1.5'
 def render(spec,out):
     e=json.load(open(spec));base=os.path.dirname(os.path.abspath(spec));P=lambda f:os.path.join(base,f)
@@ -72,10 +76,13 @@ def render(spec,out):
         fc=[];inp=['-i',d+'/a.mkv'];last='0:v'
         for k,o in enumerate(e.get('over',[]),1):
             inp+=['-ss',o['in'],'-t',o['for'],'-i',P(o['file'])];fc.append(f"[{k}:v]{look(probe(P(o['file'])),o)},setpts=PTS-STARTPTS+{o['at']}/TB[o{k}];[{last}][o{k}]overlay=eof_action=pass:enable='between(t,{o['at']},{o['at']+o['for']})'[v{k}]");last=f'v{k}'
+        L=[]
         if e.get('captions',True):
             L=e.get('say') or lines(heard(e['cuts'],os.path.join(base,'prep.json')) or words(d+'/a.mkv'))
             for a,b in e.get('fix',{}).items():L=[[x.replace(a,b),s,q] for x,s,q in L]
-            ass(L,d+'/c.ass');fc.append(f"[{last}]ass={d}/c.ass:fontsdir={HERE}/fonts[vc]");last='vc';json.dump(L,open(os.path.splitext(out)[0]+'.captions.json','w'),ensure_ascii=False,indent=0)
+            json.dump(L,open(os.path.splitext(out)[0]+'.captions.json','w'),ensure_ascii=False,indent=0)
+        if L or e.get('text'):
+            ass(L,d+'/c.ass',e.get('text',[]),e.get('caption_y',.71));fc.append(f"[{last}]ass={d}/c.ass:fontsdir={HERE}/fonts[vc]");last='vc'
         fc.append(f'[0:a]{VOICE}[vo]');a='vo'
         if e.get('music'):
             k=len(e.get('over',[]))+1;inp+=['-stream_loop',-1,'-i',P(e['music'])];fc.append(f"[{k}:a]volume={e.get('music_db',-30)}dB[mu];[vo][mu]amix=duration=first:normalize=0[mx]");a='mx'
