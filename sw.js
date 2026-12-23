@@ -1,6 +1,6 @@
 // Comeback Planner: works offline and opens instantly from the saved copy.
 // IMPORTANT: change VERSION every time any file below changes, or devices keep the old copy.
-const VERSION='cp-v17';
+const VERSION='cp-v18';
 const FILES=['./','index.html','manifest.webmanifest','config.js','fx3d.js','appsync.js','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 // Only ever touches its own copies, never another app's.

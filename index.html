@@ -525,7 +525,7 @@ button.chip.gold{background:rgba(212,175,55,.12)}
 .fh h3{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:700;flex:none}
 .fh .fs{flex:1;min-width:0;text-align:right;color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chev{width:18px;height:18px;flex:none;fill:none;stroke:var(--mu);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s var(--ease)}
-.fold.open .chev{transform:rotate(180deg)}
+.fold.open>.fh .chev{transform:rotate(180deg)}
 .fh:focus-visible,.btn:focus-visible,.ib:focus-visible,.nb:focus-visible,.mt:focus-visible,.seg button:focus-visible,.wb:focus-visible,.wf:focus-visible,button.chip:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .fb{padding:6px 0 10px}
 /* countdown strip */
@@ -554,7 +554,7 @@ button.chip.gold{background:rgba(212,175,55,.12)}
 .yrs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px}
 .yrs i{display:block;height:8px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}.yrs u{display:block;height:100%;background:linear-gradient(90deg,var(--goldd),var(--gold2))}
 .yrs small{display:block;margin-top:4px;font-size:11.5px;color:var(--mu)}.yrs .on small{color:var(--gold2);font-weight:700}
-.vgrid{align-items:start;margin-bottom:20px}.vgs{margin:-6px 0 12px}.sech{display:flex;gap:8px;align-items:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:4px 0 12px}.sech span{color:var(--mu);letter-spacing:0}
+.vgrid{align-items:start;margin-bottom:20px}.vgs{margin:0 0 12px}.vtop{gap:8px;margin:2px 0 14px}.vtop button.chip{min-height:38px;padding:0 14px;cursor:pointer;font:inherit;font-size:13px}.vtabs{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.how ol{margin:12px 0;padding-left:20px;display:grid;gap:10px;line-height:1.5}.sech{display:flex;gap:8px;align-items:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:4px 0 12px}.sech span{color:var(--mu);letter-spacing:0}
 .vid{padding:16px}.vid.open{grid-column:1/-1}.vh{display:flex;gap:10px;align-items:flex-start;width:100%;background:none;border:0;padding:0 0 10px;color:inherit;font:inherit;text-align:left;cursor:pointer}.vh .vt{flex:1;min-width:0;min-height:26px}.vh b{display:block;font-size:15.5px;line-height:1.35}.vh q{display:block;margin-top:5px;color:var(--mu);font-size:13.5px;line-height:1.45}.vh .chev{width:18px;height:18px;flex:none;margin-top:3px;fill:none;stroke:var(--mu);stroke-width:2;transition:transform .2s}.vid.open .chev{transform:rotate(180deg)}
 .vb{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:16px;max-width:760px}.vb .morerow{margin:0}.vb textarea{line-height:1.55}.vb .vs h4{margin:4px 0 6px;font-size:14px}.vb .vs .morerow{margin-top:8px}.vf{display:flex;align-items:center;gap:4px;margin-top:12px}.vf .sp{flex:1}
 .stat small{display:block;color:var(--mu);font-size:11px;letter-spacing:.12em;text-transform:uppercase}.stat b{font-size:24px;color:var(--gold2);margin-right:6px}.stat span{color:var(--mu);font-size:12.5px}.cst{margin-bottom:16px}@media (max-width:940px){.cst{grid-template-columns:repeat(3,1fr)!important;gap:10px}.cst .card{padding:12px}}
@@ -990,7 +990,7 @@ const ENT={
   mgoal:{list:'monthGoals',label:'monthly goal',fields:[{k:'t',label:'What will be done by the end of the month?',req:1},{k:'goal',label:'Moves which big goal?',type:'select',opts:'GOALS'}],make:()=>({id:uid(),t:'',done:false,goal:'',month:todayKey().slice(0,7)})},
   goal:{list:'goals',label:'goal',fields:[{k:'t',label:'Goal',req:1,ph:'What does future-you have?'},{pair:[{k:'cat',label:'Category',type:'select',opts:['College','Business','Money','Body','Creative','Systems','Life']},{k:'year',label:'Target year',ph:'e.g. 2027'}]}],make:()=>({id:uid(),t:'',cat:'Life',year:'',progress:0,steps:[]})},
   project:{list:'projects',label:'project',fields:[{k:'name',label:'Project name',req:1},{k:'status',label:'Status',type:'select',opts:['Active','Planning','Paused','Later','Done']},{pair:[{k:'ctrLabel',label:'Weekly counter label',ph:'e.g. Work sessions'},{k:'ctrTarget',label:'Weekly target',type:'number'}]},{k:'link',label:'Link (optional)',type:'url',ph:'https://'}],make:()=>({id:uid(),name:'',status:'Planning',progress:0,next:'',notes:'',link:'',ctrLabel:'Work sessions',count:0,ctrTarget:2})},
-  video:{list:'videos',label:'video',fields:[{k:'t',label:'What is the video about?',req:1},{k:'hook',label:'First line (the hook)',ph:'What makes someone stop scrolling'},{pair:[{k:'topic',label:'Topic',type:'select',opts:TOPICS},{k:'stage',label:'Stage',type:'select',opts:STAGES}]}],make:()=>({id:uid(),t:'',hook:'',topic:'Comeback',stage:'idea',script:'',look:'',caption:'',shots:[],date:'',time:'',link:'',on:''})},
+  video:{list:'videos',label:'video',fields:[{k:'t',label:'What is the video about?',req:1},{k:'hook',label:'First line (the hook)',ph:'What makes someone stop scrolling'},{pair:[{k:'topic',label:'Topic',type:'select',opts:TOPICS},{k:'stage',label:'Stage',type:'select',opts:STAGES}]}],make:()=>({id:uid(),t:'',hook:'',topic:'Comeback',stage:'idea',script:'',look:'',caption:'',shots:[],date:'',time:'',link:'',on:''}),saved(it,out,isNew){if(isNew&&!it.date){uiPref.folds.vlater=true;saveUi();ui.cTab='plan';ui.vTopic=it.topic;}}},
   shot:{list:'shots',label:'clip',fields:[{k:'t',label:'Which clip?',req:1,ph:'e.g. Walking into the gym'},{k:'how',label:'How to film it',type:'textarea',ph:'Angle, light, how long'}],make:()=>({id:uid(),t:'',how:'',done:false}),saved(it,out,isNew){const v=isNew&&S.videos.find(x=>x.id===it.vid);delete it.vid;if(v)v.shots=(v.shots||[]).concat(it.id);}},
   hook:{list:'hooks',label:'hook',fields:[{k:'t',label:'The first line',req:1},{k:'why',label:'Why it works (optional)'}],make:()=>({id:uid(),t:'',why:''})},
   countdown:{list:'countdowns',label:'countdown',fields:[{k:'t',label:'What are you counting down to?',req:1},{k:'date',label:'Date',type:'date',req:1}],make:()=>({id:uid(),t:'',date:''})},
@@ -2255,13 +2255,19 @@ const ui={page:'today',weekOff:0,bodyOff:0,monOff:0,dlFilter:'all',goalTab:'now'
 /* =====================================================================
    CONTENT: ideas, scripts, clips to film, posting dates
    ===================================================================== */
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 const stageOf=v=>(STAGES.find(x=>x[0]===v.stage)||STAGES[0]);
 const clipsOf=v=>(v.shots||[]).map(id=>S.shots.find(x=>x.id===id)).filter(Boolean);
 const NEXTSTAGE={idea:['film','Film this one'],film:['edit','I’ve sent the clips'],edit:['ready','Mark as ready'],ready:['posted','Mark as posted']};
 const postWhen=v=>v.date?(v.date===todayKey()?'Today':v.date===fmt(addDays(NOW(),1))?'Tomorrow':dnice(v.date))+(v.time?', '+t12(v.time):''):'';
 /* Film one week, post the next. A video dated next week (or sooner) is filmed this week. No date yet: later. */
 const filmWeek=v=>{if(!v.date)return 9;const n=Math.floor(Math.round((parse(v.date)-weekStart(parse(todayKey())))/864e5)/7);return n<=1?0:n===2?1:9;};
-const weekSpan=n=>{const a=addDays(weekStart(NOW()),7*n);return dshort(fmt(a))+' to '+dshort(fmt(addDays(a,6)));};
+const wkOf=date=>fmt(weekStart(parse(date))),span=mon=>dshort(mon)+' to '+dshort(fmt(addDays(parse(mon),6)));
+/* Week 1 is the first week anything is posted. */
+const wkNo=mon=>{const d=S.videos.map(v=>v.date).filter(Boolean).sort()[0];return d?Math.round(diffDays(wkOf(d),mon)/7)+1:1;};
+const POSTDAYS=[0,2,4,6];
+/* The next free posting day: four videos a week, starting with the week you film now. */
+function freeSlot(){const mon=addDays(weekStart(parse(todayKey())),7);for(let w=0;w<52;w++){const a=addDays(mon,7*w),ds=POSTDAYS.map(i=>fmt(addDays(a,i))),inWk=S.videos.filter(v=>v.date&&wkOf(v.date)===fmt(a)).map(v=>v.date);if(inWk.length>=4)continue;const d=ds.find(x=>!inWk.includes(x));if(d)return d;}return fmt(mon);}
 function shotRow(x,o={}){
   const used=S.videos.filter(v=>(v.shots||[]).includes(x.id)).length;
   return `<div class="item ${x.done?'done':''}" data-k="${o.k||'sh'}-${x.id}"><label class="lab">${cbx(`shots.@${x.id}.done`,x.done,'Filmed: '+x.t)}<span class="txt">${esc(x.t)}${x.how?`<small>${esc(x.how)}</small>`:''}${!o.vid&&used>1?`<small class="gold">Used in ${used} videos</small>`:''}</span></label><div class="meta">${ibEdit('shot',x.id)}${o.vid?`<button class="ib" type="button" data-act="dropShot" data-id="${x.id}" data-v="${o.vid}" aria-label="Take this clip out of the video">${svg('x')}</button>`:ibDel('shot',x.id)}</div></div>`;
@@ -2271,7 +2277,7 @@ function videoCard(v){
   const area=(k,l,ph,rows)=>`<label class="fld"><span>${l}</span><textarea data-set="${P}${k}" rows="${rows}" placeholder="${ph}" aria-label="${l}">${esc(v[k])}</textarea></label>`;
   const cp=(k,l)=>v[k]?`<button type="button" class="btn sm ghost" data-act="copyVid" data-id="${v.id}" data-f="${k}">${l}</button>`:'';
   return `<section class="card vid ${open?'open':''}" data-k="vd-${v.id}"><button type="button" class="vh" data-act="openVid" data-id="${v.id}" aria-expanded="${open}"><span class="vt"><b>${esc(v.t)}</b>${v.hook?`<q>${esc(v.hook)}</q>`:''}</span><svg viewBox="0 0 24 24" class="chev" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-    <div class="chips"><span class="chip gold">${esc(v.topic||'Life')}</span>${cl.length&&v.stage!=='posted'&&v.stage!=='ready'?`<span class="chip ${got===cl.length?'ok':''}">${got} of ${cl.length} clips</span>`:''}${v.stage==='posted'?(v.on?`<span class="chip ok">${dshort(v.on)}</span>`:''):v.date?`<span class="chip ${late?'bad':'warn'}">${late?'Was due '+dshort(v.date):postWhen(v)}</span>`:''}</div>
+    <div class="chips"><span class="chip gold">${esc(v.topic||'Life')}</span>${cl.length&&v.stage!=='posted'&&v.stage!=='ready'?`<span class="chip ${got===cl.length?'ok':''}">${got} of ${cl.length} clips</span>`:''}${(v.stage==='edit'||v.stage==='ready')?`<span class="chip ${v.stage==='ready'?'ok':''}">${stageOf(v)[1]}</span>`:''}${v.stage==='posted'?(v.on?`<span class="chip ok">${dshort(v.on)}</span>`:''):v.date?`<span class="chip ${late?'bad':'warn'}">${late?'Was due '+dshort(v.date):postWhen(v)}</span>`:''}</div>
     ${open?`<div class="vb">
       ${area('hook','First line','What makes someone stop scrolling',2)}
       ${area('script','Script','What you say, in your own words',9)}
@@ -2284,7 +2290,7 @@ function videoCard(v){
       <label class="fld"><span>Finished video link</span>${inp(P+'link',v.link,{type:'url',ph:'Drive or iCloud link',aria:'Finished video link'})}</label>
       <div class="morerow">${link?`<a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Open video ${svg('open')}</a>`:''}${v.stage==='ready'?`<a class="btn sm" href="https://www.tiktok.com/tiktokstudio/upload" target="_blank" rel="noopener noreferrer">TikTok Studio ${svg('open')}</a><a class="btn sm" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram ${svg('open')}</a>`:''}</div>
       <label class="fld"><span>Stage</span><select data-set="${P}stage" aria-label="Stage">${STAGES.map(([k,l])=>`<option value="${k}" ${v.stage===k?'selected':''}>${l}</option>`).join('')}</select></label></div>`:''}
-    <div class="vf">${nx?`<button type="button" class="btn sm ${open?'pri':''}" data-act="stageVid" data-id="${v.id}" data-v="${nx[0]}">${nx[1]}</button>`:''}<span class="sp"></span>${ibEdit('video',v.id)}${ibDel('video',v.id)}</div></section>`;
+    <div class="vf">${!v.date&&(v.stage==='idea'||v.stage==='film')?`<button type="button" class="btn sm ${open?'pri':''}" data-act="planVid" data-id="${v.id}">Add to a week</button>`:nx?`<button type="button" class="btn sm ${open?'pri':''}" data-act="stageVid" data-id="${v.id}" data-v="${nx[0]}">${nx[1]}</button>`:''}<span class="sp"></span>${ibEdit('video',v.id)}${ibDel('video',v.id)}</div></section>`;
 }
 function pageContent(){
   const tab=ui.cTab,V=S.videos,by=k=>V.filter(v=>stageOf(v)[0]===k),need=S.shots.filter(x=>!x.done),wk=fmt(weekStart(NOW()));
@@ -2293,20 +2299,24 @@ function pageContent(){
   let body='';
   if(tab==='plan'){
     const sort=(k,l)=>k==='posted'?l.sort((a,b)=>String(b.on).localeCompare(String(a.on))):l.sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
-    const grp=(k,l)=>{const a=sort(k,by(k).slice());return a.length?`<div class="vg" data-k="vg-${k}"><h3 class="sech">${l}<span>${a.length}</span></h3><div class="grid g3 vgrid">${a.map(videoCard).join('')}</div></div>`:'';};
-    const film=w=>sort('film',by('film').filter(v=>filmWeek(v)===w)),wkg=(w,l)=>{const a=film(w);return a.length?`<div class="vg" data-k="vg-film${w}"><h3 class="sech">${l}<span>${a.length}</span></h3><p class="sub vgs">For posting ${w?weekSpan(2):'by '+dshort(fmt(addDays(weekStart(NOW()),13)))}</p><div class="grid g3 vgrid">${a.map(videoCard).join('')}</div></div>`:'';};
-    const later=film(9),dated=film(0).length+film(1).length,films=dated?wkg(0,'Film this week')+wkg(1,'Film next week')+(later.length?fold('vlater','Saved for later',`<p class="sub">Give one a posting date and it moves up to the week you film it.</p><div class="grid g3 vgrid">${later.map(videoCard).join('')}</div>`,{sum:String(later.length)}):''):grp('film','To film');
-    const done=sort('posted',by('posted').slice());
-    body=V.length?grp('ready','Ready to post')+grp('edit','Being edited')+films+grp('idea','Ideas')+(done.length?fold('posted','Posted',`<div class="grid g3 vgrid">${done.map(videoCard).join('')}</div>`,{sum:String(done.length)}):''):emptyBox('No videos yet','Load the plan Claude made for you, or add your own idea.',`<button type="button" class="btn pri" data-act="loadPack">Load a plan</button>`);
+    const live=V.filter(v=>v.stage!=='posted'),mons=[...new Set(live.filter(v=>v.date).map(v=>wkOf(v.date)))].sort(),nowW=fmt(weekStart(parse(todayKey()))),filmW=fmt(addDays(parse(nowW),7)),openW=mons.includes(filmW)?filmW:mons[0];
+    const weeks=mons.map(m=>{const a=V.filter(v=>v.date&&wkOf(v.date)===m).sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time)),left=a.filter(v=>v.stage==='film'||v.stage==='idea').length;
+      const say=m===filmW?(left?'Film now':'All filmed'):m===nowW?'Posting now':m<nowW?'Late':plural(a.length,'video');
+      return fold('wk-'+m,'Week '+wkNo(m),`<p class="sub vgs">${m>filmW?'Film '+span(fmt(addDays(parse(m),-7)))+'. ':m===filmW?'Film these this week. ':''}Posts ${span(m)}.</p><div class="grid g3 vgrid">${a.map(videoCard).join('')}</div>`,{sum:say,open:m===openW});}).join('');
+    const done=sort('posted',by('posted').filter(v=>!v.date||!mons.includes(wkOf(v.date))));
+    const free=live.filter(v=>!v.date),tops=[...TOPICS,...new Set(free.map(v=>v.topic).filter(t=>!TOPICS.includes(t)))].filter(t=>free.some(v=>v.topic===t)),cur=tops.includes(ui.vTopic)?ui.vTopic:tops[0];
+    const later=free.length?fold('vlater','Ideas for later',`<div class="chips vtop">${tops.map(t=>`<button type="button" class="chip ${t===cur?'gold':''}" data-act="vTopic" data-v="${esc(t)}" aria-pressed="${t===cur}">${esc(t)} ${free.filter(v=>v.topic===t).length}</button>`).join('')}</div><div class="grid g3 vgrid">${free.filter(v=>v.topic===cur).map(videoCard).join('')}</div>`,{sum:plural(free.length,'idea')}):'';
+    body=V.length?weeks+later+(done.length?fold('posted','Posted',`<div class="grid g3 vgrid">${done.map(videoCard).join('')}</div>`,{sum:String(done.length)}):''):emptyBox('No videos yet','Load the plan Claude made for you, or add your own idea.',`<button type="button" class="btn pri" data-act="loadPack">Load a plan</button>`);
   }else if(tab==='film'){
     const use=x=>S.videos.filter(v=>v.stage!=='posted'&&(v.shots||[]).includes(x.id)).length,got=S.shots.filter(x=>x.done);
     const list=a=>`<div class="list">${a.slice().sort((a,b)=>use(b)-use(a)).map(x=>shotRow(x)).join('')}</div>`,main=wkShots.length?now:need,rest=wkShots.length?need.filter(x=>!now.includes(x)):[];
     body=S.shots.length?card(main.length?(wkShots.length?`${main.length} to film this week`:`${main.length} to film`):wkShots.length?'This week is filmed':'Everything is filmed',main.length?list(main):'<div class="empty">Send the clips to Claude and the editing can start.</div>',{k:'c-need',right:addBtn('shot','Clip')})+(rest.length?fold('clater','For later videos',list(rest),{sum:String(rest.length)}):'')+(got.length?fold('filmed','Filmed',`<div class="list">${got.map(x=>shotRow(x)).join('')}</div>`,{sum:String(got.length)}):''):emptyBox('No clips to film','Clips from every video collect here, so you can film them in one go.',addBtn('shot','Add a clip'));
-  }else body=S.hooks.length?card(`${S.hooks.length} hooks`,`<div class="list">${S.hooks.map(h=>`<div class="item" data-k="hk-${h.id}"><div class="lab"><span class="txt">${esc(h.t)}${h.why?`<small>${esc(h.why)}</small>`:''}</span></div><div class="meta"><button type="button" class="btn sm" data-act="useHook" data-id="${h.id}">Use</button>${ibEdit('hook',h.id)}</div></div>`).join('')}</div>`,{k:'c-hooks',right:addBtn('hook','Hook')}):emptyBox('No hooks saved','Keep first lines that made you stop scrolling.',addBtn('hook','Add a hook'));
+  }else{const hl=a=>`<div class="list">${a.map(h=>`<div class="item" data-k="hk-${h.id}"><div class="lab"><span class="txt">${esc(h.t)}${h.why?`<small>${esc(h.why)}</small>`:''}</span></div><div class="meta"><button type="button" class="btn sm" data-act="useHook" data-id="${h.id}">Use</button>${ibEdit('hook',h.id)}</div></div>`).join('')}</div>`,best=S.hooks.filter(h=>h.top),more=S.hooks.filter(h=>!h.top);
+    body=S.hooks.length?best.length?card('Best right now',hl(best),{k:'c-hooks',right:addBtn('hook','Hook')})+(more.length?fold('hmore','More hooks',hl(more),{sum:String(more.length)}):''):card(plural(more.length,'hook'),hl(more),{k:'c-hooks',right:addBtn('hook','Hook')}):emptyBox('No hooks saved','Keep first lines that made you stop scrolling.',addBtn('hook','Add a hook'));}
   return `<div class="page" data-k="page-content">
     ${pageHead('Content',next.length?`Next: ${esc(next[0].t)}, ${postWhen(next[0])}`:'From idea to posted',addBtn('video','Idea')+`<button type="button" class="btn sm ghost" data-act="loadPack">Load a plan</button>`)}
     <div class="grid g3 cst"><section class="card stat"><small>To film</small><b>${wkShots.length?now.length:need.length}</b><span>${wkShots.length?'this week':'clips'}</span></section><section class="card stat"><small>Ready</small><b>${by('ready').length}</b><span>videos</span></section><section class="card stat"><small>Posted</small><b>${posted}</b><span>this week</span></section></div>
-    <div class="tabrow">${segc('cTab',tab,[['plan','Videos'],['film','Clips'],['hooks','Hooks']])}</div>
+    <div class="tabrow vtabs">${segc('cTab',tab,[['plan','Videos'],['film','Clips'],['hooks','Hooks']])}<button type="button" class="btn sm ghost" data-act="howContent">How it works</button></div>
     ${body}
   </div>`;
 }
@@ -2315,24 +2325,27 @@ function postBanner(){
   const v=S.videos.filter(x=>x.stage!=='posted'&&x.date&&x.date<=todayKey()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));if(!v.length)return'';
   return `<div class="banner" data-k="bn-post"><div class="ico">${svg('content')}</div><div class="bt"><span>${v[0].date<todayKey()?'Was due to be posted '+dshort(v[0].date):'To post today'+(v[0].time?', '+t12(v[0].time):'')}${v.length>1?` · and ${v.length-1} more`:''}</span><b>${esc(v[0].t)}</b></div><button class="btn sm pri" type="button" data-act="goVid" data-id="${v[0].id}">Open</button></div>`;
 }
-/* A plan is text Claude writes: {"videos":[…],"shots":[…],"hooks":[…]}. Only adds; anything already here is left alone. */
+/* A plan is text Claude writes: {"videos":[…],"shots":[…],"hooks":[…]}. Adds what is new, and never touches what the person edited. */
 function readPack(text){
   const a=text.indexOf('{'),b=text.lastIndexOf('}');let o;try{o=JSON.parse(text.slice(a,b+1));}catch(e){return null;}
   const str=(x,n)=>typeof x==='string'?x.slice(0,n):'',list=x=>Array.isArray(x)?x.filter(q=>q&&typeof q==='object').slice(0,200):[],id=x=>/^[\w-]{1,40}$/.test(x||'')?x:uid();
   const out={videos:list(o.videos).filter(x=>str(x.t,1)).map(x=>Object.assign(ENT.video.make(),{id:id(x.id),t:str(x.t,160),hook:str(x.hook,300),topic:TOPICS.includes(x.topic)?x.topic:'Comeback',stage:STAGES.some(q=>q[0]===x.stage)?x.stage:'idea',script:str(x.script,6000),look:str(x.look,2000),caption:str(x.caption,2500),date:/^\d{4}-\d\d-\d\d$/.test(x.date)?x.date:'',time:/^\d\d:\d\d$/.test(x.time)?x.time:'',shots:Array.isArray(x.shots)?x.shots.filter(q=>/^[\w-]{1,40}$/.test(q)):[]})),
-    shots:list(o.shots).filter(x=>str(x.t,1)).map(x=>({id:id(x.id),t:str(x.t,160),how:str(x.how,600),done:false})),hooks:list(o.hooks).filter(x=>str(x.t,1)).map(x=>({id:id(x.id),t:str(x.t,300),why:str(x.why,300)}))};
+    shots:list(o.shots).filter(x=>str(x.t,1)).map(x=>({id:id(x.id),t:str(x.t,160),how:str(x.how,600),done:false})),hooks:list(o.hooks).filter(x=>str(x.t,1)).map(x=>({id:id(x.id),t:str(x.t,300),why:str(x.why,300),...(x.top===true?{top:true}:{})}))};
+  /* "was" holds what an earlier plan said. A field is refreshed only if it still says exactly that. */
+  out.was={};list(o.videos).forEach(x=>{if(x.was&&typeof x.was==='object'&&typeof x.id==='string')out.was[x.id]=x.was;});
   return out.videos.length+out.shots.length+out.hooks.length?out:null;
 }
 function loadPack(){
   const dlg=$('#dlg');if(dlg.open)dlg.close();
-  dlg.innerHTML=`<form class="dform" method="dialog"><h2>Load a plan</h2><p class="sub">Choose the file Claude sent you, or paste its text. It only adds. Nothing you have is changed.</p><label class="btn fileb">Choose the file<input type="file" accept=".txt,.json,text/plain,application/json" aria-label="Choose the plan file"></label><textarea name="p" rows="5" placeholder="…or paste the text here" aria-label="Plan text"></textarea><div class="ferr" role="alert"></div><div class="dacts"><span class="sp"></span><button type="button" class="btn ghost" data-q="no">Cancel</button><button type="submit" class="btn pri">Add it</button></div></form>`;
+  dlg.innerHTML=`<form class="dform" method="dialog"><h2>Load a plan</h2><p class="sub">Choose the file Claude sent you, or paste its text. It never changes anything you wrote yourself.</p><label class="btn fileb">Choose the file<input type="file" accept=".txt,.json,text/plain,application/json" aria-label="Choose the plan file"></label><textarea name="p" rows="5" placeholder="…or paste the text here" aria-label="Plan text"></textarea><div class="ferr" role="alert"></div><div class="dacts"><span class="sp"></span><button type="button" class="btn ghost" data-q="no">Cancel</button><button type="submit" class="btn pri">Add it</button></div></form>`;
   const f=dlg.querySelector('form'),err=f.querySelector('.ferr');
   const add=text=>{
     const k=readPack(text);if(!k){err.textContent='That does not look like a plan. Use the whole file, from the first { to the last }.';return;}
     let n=0;const was={};['videos','shots','hooks'].forEach(q=>{const have=new Set(S[q].map(x=>x.id)),fresh=k[q].filter(x=>!have.has(x.id)&&have.add(x.id));was[q]=fresh.map(x=>x.id);S[q].push(...fresh);n+=fresh.length;});
-    dlg.close();if(!n){toast('You already have everything in that plan');return;}
-    ui.cTab='plan';commit();undoFn=()=>{['videos','shots','hooks'].forEach(q=>{S[q]=S[q].filter(x=>!was[q].includes(x.id));});};
-    toast(`Added ${was.videos.length} videos, ${was.shots.length} clips, ${was.hooks.length} hooks`,true);};
+    const upd=[];k.videos.forEach(x=>{const w=k.was[x.id],q=w&&!was.videos.includes(x.id)&&S.videos.find(y=>y.id===x.id);if(!q||q.stage==='posted')return;const old={};['t','hook','topic','script','look','caption','date','shots'].forEach(f=>{if(Object.prototype.hasOwnProperty.call(w,f)&&JSON.stringify(q[f]||(f==='shots'?[]:''))===JSON.stringify(w[f])&&JSON.stringify(q[f])!==JSON.stringify(x[f])){old[f]=q[f];q[f]=x[f];}});if(Object.keys(old).length)upd.push([x.id,old]);});
+    dlg.close();if(!n&&!upd.length){toast('You already have everything in that plan');return;}
+    ui.cTab='plan';commit();undoFn=()=>{['videos','shots','hooks'].forEach(q=>{S[q]=S[q].filter(x=>!was[q].includes(x.id));});upd.forEach(([i,old])=>{const v=S.videos.find(x=>x.id===i);if(v)Object.assign(v,old);});};
+    toast(`Added ${plural(was.videos.length,'video')}, ${plural(was.shots.length,'clip')}, ${plural(was.hooks.length,'hook')}${upd.length?`. Updated ${upd.length}`:''}`,true);};
   f.querySelector('input[type=file]').onchange=async e=>{const x=e.target.files[0];if(!x)return;if(x.size>2e6){err.textContent='That file is too big to be a plan.';return;}add(await x.text());};
   f.onsubmit=e=>{e.preventDefault();add(f.p.value);};f.querySelector('[data-q=no]').onclick=()=>dlg.close();
   dlg.showModal();
@@ -2467,8 +2480,18 @@ const A={
   goalTab:el=>{ui.goalTab=el.dataset.v;render();},
   jTab:el=>{ui.jTab=el.dataset.v;render();},
   cTab:el=>{ui.cTab=el.dataset.v;render();},
+  vTopic:el=>{ui.vTopic=el.dataset.v;ui.vid='';render();},
+  planVid:el=>{const v=S.videos.find(x=>x.id===el.dataset.id);if(!v)return;const id=v.id,was=v.stage,d=freeSlot();v.date=d;v.stage='film';commit();undoFn=()=>{const q=S.videos.find(x=>x.id===id);if(q){q.date='';q.stage=was;}};toast(`Added to Week ${wkNo(wkOf(d))}, posts ${dnice(d)}`,true);},
+  howContent:()=>{const dlg=$('#dlg');if(dlg.open)dlg.close();dlg.innerHTML=`<form class="dform how" method="dialog"><h2>How Content works</h2><p class="sub">You film one week and post the next.</p><ol>
+    <li><b>Sunday: load the plan.</b> Claude sends a file. Press Load a plan and choose it.</li>
+    <li><b>Film.</b> Open Clips. It lists only this week’s clips and where to put the phone. Tick each one.</li>
+    <li><b>Send the clips to Claude.</b> Then press I’ve sent the clips on that video.</li>
+    <li><b>Get the finished video back.</b> Press Mark as ready, copy the caption, and schedule it on TikTok and Instagram.</li>
+    <li><b>After it is up,</b> press Mark as posted. Today reminds you on posting days.</li></ol>
+    <p class="sub"><b>Ideas for later</b> is a shelf. Press Add to a week when you want one. <b>Hooks</b> are first lines. Press Use to start a video from one.</p>
+    <div class="dacts"><span class="sp"></span><button type="submit" class="btn pri">Got it</button></div></form>`;dlg.showModal();},
   openVid:el=>{ui.vid=ui.vid===el.dataset.id?'':el.dataset.id;render();},
-  goVid:el=>{ui.cTab='plan';ui.vid=el.dataset.id;go('content');setTimeout(()=>{const c=document.querySelector(`[data-k="vd-${el.dataset.id}"]`);if(c)c.scrollIntoView({block:'center'});},60);},
+  goVid:el=>{ui.cTab='plan';{const v=S.videos.find(x=>x.id===el.dataset.id);if(v&&v.date){uiPref.folds['wk-'+wkOf(v.date)]=true;saveUi();}}ui.vid=el.dataset.id;go('content');setTimeout(()=>{const c=document.querySelector(`[data-k="vd-${el.dataset.id}"]`);if(c)c.scrollIntoView({block:'center'});},60);},
   stageVid:el=>{const v=S.videos.find(x=>x.id===el.dataset.id);if(!v)return;const id=v.id,was=v.stage,on=v.on;v.stage=el.dataset.v;if(v.stage==='posted')v.on=todayKey();commit();undoFn=()=>{const q=S.videos.find(x=>x.id===id);if(q){q.stage=was;q.on=on;}};toast(v.stage==='posted'?'Posted. Well done.':'Moved to '+stageOf(v)[1],true);},
   dropShot:el=>{const v=S.videos.find(x=>x.id===el.dataset.v);if(!v)return;const id=v.id,was=v.shots.slice();v.shots=v.shots.filter(x=>x!==el.dataset.id);commit();undoFn=()=>{const q=S.videos.find(x=>x.id===id);if(q)q.shots=was;};toast('Taken out of this video',true);},
   reuseShot:el=>{const id=el.dataset.id,v=S.videos.find(x=>x.id===id);if(!v)return;const o=S.shots.filter(x=>!(v.shots||[]).includes(x.id)).map(x=>[x.id,x.t+(x.done?' (filmed)':'')]);if(!o.length)return;
