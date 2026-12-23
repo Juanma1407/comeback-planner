@@ -595,7 +595,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 
 @media (max-width:940px){
   .topbar{position:sticky;z-index:30;padding:calc(10px + env(safe-area-inset-top)) 14px 8px}
-  .topbar .ib{width:44px;height:44px}.topbar .ib svg{width:20px;height:20px}
+  .topbar .brand b,.topbar .saved{white-space:nowrap}.topbar .brand{gap:9px}.topbar .brand b{font-size:12.5px;letter-spacing:.13em}.topbar .ib{width:44px;height:44px}.topbar .ib svg{width:20px;height:20px}
   .topbar .plus{background:rgba(212,175,55,.14);color:var(--gold2);border-radius:14px}
   .nb.d{display:none}.nb.m{display:flex}
   .nb{padding:7px 2px 6px;min-height:50px}.nb span{font-size:11px;letter-spacing:0}.nb svg{width:22px;height:22px}
@@ -657,7 +657,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .g3i{position:relative;display:block;width:24px;height:24px;margin-bottom:8px}.g3i svg{margin:0}.g3on .g3i{width:58px;height:58px;margin:-14px 0 -4px -10px}.g3on .g3i svg{display:none}
 #appwrap.wait{visibility:hidden}
 .fly{position:fixed;inset:0;z-index:95;overflow:hidden;touch-action:none}.fly canvas{position:absolute;inset:0;width:100%;height:100%}.flybg{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 45%,#0e2558,#050b1a 70%)}.flybg.g{background:radial-gradient(circle at 50% 45%,#3a1a0c,#0a0504 70%)}
-.side-add{margin-top:12px}@media (max-width:940px){.side-add{display:none}}
+.side-add{margin-top:12px;display:flex;gap:8px}.side-add .btn{flex:1;justify-content:center}.side-add .ib{width:44px;height:auto;min-height:40px;border:1px solid var(--line);border-radius:12px;color:var(--gold2)}.topbar .plus+.plus{margin-left:8px}@media (max-width:940px){.side-add{display:none}}
 </style>
 </head>
 <body>
@@ -1811,7 +1811,7 @@ function pageCollege(){
       ${c.current===''||c.current==null?'':bar(pct,Number(c.current)>=Number(c.target)?'ok':'')}
       ${gradeNeed(c)}
       ${dls.length?`<div class="mini">${dls.map(d=>`<div class="row"><span>${esc(d.t)}</span>${dueChip(d.date,false)}</div>`).join('')}</div>`:''}
-      <div class="morerow">${lk(nb,'NotebookLM')}${lk(cl,'Claude')}${addBtn('deadline','Deadline',{course:c.id})}</div></section>`;
+      <div class="morerow">${nb?lk(nb,'NotebookLM'):`<button type="button" class="btn sm ghost" data-act="classLinks" data-id="${c.id}">+ NotebookLM link</button>`}${lk(cl,'Claude')}${addBtn('deadline','Deadline',{course:c.id})}</div></section>`;
   }).join('');
   if(ui.dlFilter!=='all'&&!S.classes.some(c=>c.id===ui.dlFilter))ui.dlFilter='all';
   const flt=ui.dlFilter,dls=S.deadlines.filter(d=>flt==='all'||d.course===flt).sort((a,b)=>(a.done-b.done)||(a.date||'9999').localeCompare(b.date||'9999'));
@@ -1821,7 +1821,7 @@ function pageCollege(){
   }).join(''):'<div class="empty">No deadlines here yet. Add each one the day the syllabus arrives.</div>';
   const chips=S.classes.length>1?`<div class="chips">${[['all','All']].concat(S.classes.map(c=>[c.id,c.code])).map(([v,l])=>`<button type="button" class="chip ${flt===v?'gold':''}" data-act="dlf" data-f="${v}">${esc(l)}</button>`).join('')}</div>`:'';
   const L=S.settings.links,tool=(k,h,p,ph)=>`<div class="wf3"><h4>${h}</h4><p>${p}</p><div class="lk">${inp('settings.links.'+k,L[k],{ph,aria:h+' link'})}${safeUrl(L[k])?`<a class="ib" target="_blank" rel="noopener noreferrer" href="${esc(safeUrl(L[k]))}" aria-label="Open ${h}">${svg('open')}</a>`:''}</div></div>`;
-  const flow=`<div class="tiles3">${tool('jarvis',esc(S.settings.text.jarvis||'Assistant'),'Chief of staff: reminders, schedule changes, bills, calls and admin.','Assistant link')}${tool('notebook','NotebookLM','Class library: one notebook per class with the syllabus, slides and notes.','Library link')}${tool('claude','Claude','Coaching and deep work: hints before answers, feedback on your writing.','Coaching link')}</div>`;
+  const flow=`<div class="tiles3">${tool('jarvis',esc(S.settings.text.jarvis||'Assistant'),'The chat you use for reminders, bills, calls and admin. Paste its web address once and the arrow opens it.','Paste the chat’s web address')}${tool('notebook','NotebookLM','Your NotebookLM home page. Each class has its own notebook link on its card above.','Paste the home page address')}${tool('claude','Claude','The chat you use for studying: hints before answers, feedback on your writing.','Paste the chat’s web address')}</div>`;
   const sw=weekStats(weekStart(NOW()));
   return `<div class="page" data-k="page-college">
     ${pageHead('College',esc(S.settings.text.college||'Classes, grades and deadlines'),addBtn('class','Class'))}
@@ -1832,7 +1832,7 @@ function pageCollege(){
     </div>`:''}
     <div class="gap">${card('Deadlines',chips+`<div class="list">${dlRows}</div>`,{k:'c-dl',right:addBtn('deadline','Add')})}</div>
     ${S.classes.length?`<div class="grid g2e gap">${cards}</div>`:`<div class="gap">${emptyBox('No classes yet','Add each class once and it fills in your week, deadlines and grade targets.',addBtn('class','Add your first class'))}</div>`}
-    ${fold('flow','Study tools',flow,{sum:'Assistant, NotebookLM, Claude'})}
+    ${fold('flow','Study tools',flow,{sum:'Shortcuts to the apps you study with'})}
   </div>`;
 }
 
@@ -2252,9 +2252,9 @@ function buildShell(){
     <nav class="nav" aria-label="Sections">${NAV.map(([p,l,c])=>`<button type="button" class="nb ${c||''}" data-act="nav" data-p="${p}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[p]}</svg><span>${l}</span></button>`).join('')}
     <button type="button" class="nb set" data-act="nav" data-p="settings"><svg viewBox="0 0 24 24" aria-hidden="true">${IC.settings}</svg><span>Settings</span></button>
     <button type="button" class="nb d" data-act="openApp" data-v="gym-log"><svg viewBox="0 0 24 24" aria-hidden="true">${IC.dumb}</svg><span>Gym Log</span></button><button type="button" class="nb d" data-act="openApp" data-v="rosette"><svg viewBox="0 0 24 24" aria-hidden="true">${IC.note}</svg><span>Rosette</span></button><button type="button" class="nb d" data-act="openApp" data-v="documents"><svg viewBox="0 0 24 24" aria-hidden="true">${IC.vault}</svg><span>Documents</span></button></nav>
-    <button type="button" class="btn pri side-add" data-act="quick">+ Quick add</button><div class="grow"></div>
+    <div class="side-add"><button type="button" class="btn pri" data-act="quick">+ Quick add</button><button type="button" class="ib" data-act="say" aria-label="Say it out loud" title="Say it">${svg('mic')}</button></div><div class="grow"></div>
     <div class="foot"><b>20 → 25 PROJECT</b><span class="saved" data-s="local"><i></i><span>Saved on this device</span></span></div>`;
-  $('#topbar').innerHTML=`<div class="brand">${MARK('b')}<div><b>COMEBACK HQ</b><small>Planner</small></div></div><span class="saved" data-s="local" style="margin-left:auto;margin-right:8px"><i></i><span></span></span><button class="ib plus" type="button" data-act="quick" aria-label="Quick add">${svg('plus')}</button>`;
+  $('#topbar').innerHTML=`<div class="brand">${MARK('b')}<div><b>COMEBACK HQ</b><small>Planner</small></div></div><span class="saved" data-s="local" style="margin-left:auto;margin-right:8px"><i></i><span></span></span><button class="ib plus" type="button" data-act="say" aria-label="Say it out loud">${svg('mic')}</button><button class="ib plus" type="button" data-act="quick" aria-label="Quick add">${svg('plus')}</button>`;
 }
 
 function render(fresh){
@@ -2413,6 +2413,8 @@ const A={
   quick:()=>quickAdd(),
   flipRing:()=>{if(!journeyInfo()){A.setJourney();return;}ui.ringFace=ui.ringFace==='25'?'':'25';render();},
   say:()=>sayIt(),
+  classLinks:el=>{const c=S.classes.find(x=>x.id===el.dataset.id);if(!c)return;
+    openForm({title:c.code+' links',values:{notebook:c.notebook||'',claude:c.claude||''},fields:[{k:'notebook',label:'NotebookLM link for this class',type:'url',ph:'https://notebooklm.google.com/notebook/…'},{k:'claude',label:'Claude chat link (optional)',type:'url',ph:'https://claude.ai/…'}],onSave(o){const x=S.classes.find(q=>q.id===c.id);if(x)Object.assign(x,o);commit();}});},
   setCash:()=>{const c=cashNow();openForm({title:'Money left',values:{amt:c?c.now:''},intro:'<p class="sub">What you have right now. From here the planner takes off what you log as spent and bills you mark paid, and adds what you log as paid to you.</p>',fields:[{k:'amt',label:'How much do you have? ($)',type:'number'}],check:o=>o.amt===''?'Type an amount.':'',onSave:o=>{S.cash={amt:o.amt,at:Date.now(),date:todayKey()};commit();}});},
   snapBack:async el=>{
     const pre=el.dataset.v==='pre';let raw=null;
@@ -2545,7 +2547,7 @@ function addToToday(t){
 function quickAdd(){
   const dlg=$('#dlg');if(dlg.open)dlg.close();
   const B=[['task','Task','today'],['expense','Expense','money'],['block','Time block','week'],['deadline','Deadline','college'],['bill','Bill','money'],['win','Today’s win','journal']];
-  dlg.innerHTML=`<div class="dform"><h2>Quick add</h2><button type="button" class="mt sayb" data-q="say">${svg('mic')}<span><b>Say it</b>“I spent 12 dollars on lunch”</span></button><div class="qg">${B.map(([e,l,i])=>`<button type="button" class="mt" data-q="${e}">${svg(i)}<b>${l}</b></button>`).join('')}</div><div class="dacts"><span class="sp"></span><button type="button" class="btn ghost" data-q="">Cancel</button></div></div>`;
+  dlg.innerHTML=`<div class="dform"><h2>Quick add</h2><button type="button" class="mt sayb" data-q="say">${svg('mic')}<span><b>Say it</b>“${esc((SAYEG[ui.page]||SAYEG.today)[0])}”</span></button><div class="qg">${B.map(([e,l,i])=>`<button type="button" class="mt" data-q="${e}">${svg(i)}<b>${l}</b></button>`).join('')}</div><div class="dacts"><span class="sp"></span><button type="button" class="btn ghost" data-q="">Cancel</button></div></div>`;
   dlg.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{
     const e=b.dataset.q;dlg.close();if(!e)return;
     if(e==='say')sayIt();
@@ -2663,7 +2665,7 @@ function parseSay(raw,cx){
     if(un)it.unsure=true;
     const bill=billIn(c);
     const spend=/\b(spent|spend|bought|buy|paid|pay|purchased|cost|costs|ordered|grabbed|dropped)\b/i.test(c)&&!/\bpaid me\b|\b(got|get|was) paid\b/i.test(c);
-    const goal=named(cx.savings||[],c),toSave=/\b(saved|save|put|moved|added|transferred)\b/i.test(c)&&(/\bsavings?\b/i.test(c)||goal||/\bsaved?\s+(?:about |another )?\$?\d+(\.\d+)?\s*$/i.test(c));
+    const goal=named(cx.savings||[],c),toSave=/\b(saved|save|put|moved|add|added|transferred)\b/i.test(c)&&(/\bsavings?\b/i.test(c)||goal||/\bsaved?\s+(?:about |another )?\$?\d+(\.\d+)?\s*$/i.test(c));
     const owe=/\b(owe|left to pay|have to pay|need to pay|left on (my|the))\b/i.test(c),tipped=/\bleft (a|an|him|her|them)\b/i.test(c);
     const bal=!owe&&!tipped&&!/\bsavings\b/i.test(c)&&!/\bgot \$?[\d.]+ (from|for|in tips)\b/i.test(c)&&(/\b(left|remaining|left over|balance)\b/i.test(c)||!spend&&(/\bin (my|the) (bank|account|checking|wallet|pocket)\b|\bin (cash|checking)\b/i.test(c)&&/\b(have|got|there'?s|is)\b/i.test(c)||/^(?:so |now |and |but )*(?:i|i'?ve|we)(?: only| still| now| got)*\s*(?:have|got|'ve got)\s+(?:about |around |only |like |got )*\$?\d+(\.\d+)?\s*$/i.test(c)));
     const rate=RATE.exec(c),hm=HOURS.exec(c.replace(RATE,' '))||(/\bworked\b.*\ban hour\b/i.test(c.replace(RATE,' '))?[0,1]:null),gig=named(cx.gigs||[],c);
@@ -2697,6 +2699,185 @@ function parseSay(raw,cx){
   return out;
 }
 /*/SAY*/
+/*TALK*/
+/* Understands a sentence about any part of the planner. Pure: it reads cx and returns a list of things to save.
+   Anything it is not certain of is marked unsure, and is then shown before it is saved. */
+function parseTalk(raw,cx){
+  const DN=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'],MN=['january','february','march','april','may','june','july','august','september','october','november','december'];
+  const NUMW={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
+  const p2=n=>String(n).padStart(2,'0'),day=k=>new Date(k+'T12:00:00'),key=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),plus=n=>{const d=day(cx.today);d.setDate(d.getDate()+n);return key(d);};
+  const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
+  const tidy=t=>cap(String(t||'').replace(/\s+/g,' ').replace(/^[\s,.:;-]+|[\s,.:;-]+$/g,'').replace(/^(?:that|to|about|for|on|a|an|the|my|is|and)\s+(?=\S)/i,'').replace(/\s+(?:on|by|at|for|due|is|and|in|the|to|from|with)$/i,'').trim()).slice(0,160);
+  const FILL=/^(?:(?:um+|uh+|okay|ok|so|well|hey|yeah|like|also|and|then|please|now|jarvis|can you|could you|i want you to|just|oh)\b[\s,]*)+/i;
+  const stem=w=>w.replace(/(?:ing|ed|es|s)$/,''),words=t=>String(t||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!/^(the|my|for|and|of|a|an|to|i|in|on|with|done|did|it|today)$/.test(w)).map(stem);
+  // the item whose name is best covered by what was said
+  const best=(list,said)=>{const s=new Set(words(said));let top=null,sc=0;list.forEach(x=>{const w=words(x.t);if(!w.length)return;const h=w.filter(q=>s.has(q)).length,v=h/w.length*.6+h/Math.max(1,s.size)*.4;if(v>sc){sc=v;top=x;}});return sc>=.5?{x:top,sc}:null;};
+  const classOf=c=>{
+    const l=' '+c.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ')+' ',hit=[];
+    (cx.classes||[]).forEach(k=>{const code=String(k.code||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').trim(),dept=code.replace(/\s*\d.*$/,''),name=String(k.name||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').trim();
+      let s=0,w='';if(code&&l.includes(' '+code+' ')){s=3;w=code;}else if(name&&l.includes(' '+name+' ')){s=3;w=name;}
+      else{const q=name.split(' ').find(x=>x.length>4&&!/^(college|intro|introduction|principles|general|introductory)$/.test(x)&&l.includes(' '+x+' '));if(q){s=2;w=q;}else if(dept.length>2&&l.includes(' '+dept+' ')){s=1;w=dept;}
+        else{const al={engl:'english',govt:'government',hist:'history',biol:'biology',chem:'chemistry',psyc:'psychology',econ:'economics',acct:'accounting',phys:'physics',busi:'business',span:'spanish',soci:'sociology',phil:'philosophy',comm:'communications',cosc:'computer science',musi:'music',spch:'speech'}[dept];if(al&&l.includes(' '+al+' ')){s=1;w=al;}}}
+      if(s)hit.push({k,s,w});});
+    hit.sort((a,b)=>b.s-a.s);return hit.length?{id:hit[0].k.id,code:hit[0].k.code,w:hit[0].w,many:hit.length>1&&hit[1].s===hit[0].s}:null;
+  };
+  const cut=(c,w)=>w?c.replace(new RegExp('\\b(?:(?:in|for|of)\\s+)?(?:my\\s+)?'+w.replace(/ /g,'[ -]*')+'(?:\\s+class)?\\b','i'),' '):c;
+  // a day in the text, taken out of it. past: "monday" means the last one
+  const when=(c,past)=>{
+    let m,d='',unsure=false;const out=()=>({date:d,rest:c.replace(m[0],' '),unsure});
+    if(m=/\b(?:(?:by|on|for|due)\s+)*(?:the )?day after tomorrow\b/i.exec(c)){d=plus(2);return out();}
+    if(m=/\b(?:(?:by|on|for|due)\s+)*(today|tonight|tomorrow|yesterday|last night)(?:\s+(?:morning|afternoon|evening|night))?\b/i.exec(c)){d=plus({tomorrow:1,yesterday:-1,'last night':-1}[m[1].toLowerCase()]||0);return out();}
+    if(m=/\bin\s+(a|an|one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\s+(days?|weeks?|months?)\b/i.exec(c)){const n=NUMW[m[1].toLowerCase()]||+m[1];if(/^m/i.test(m[2])){const x=day(cx.today);x.setMonth(x.getMonth()+n);d=key(x);}else d=plus(n*(/^w/i.test(m[2])?7:1));return out();}
+    if(m=new RegExp('\\b(?:(?:by|on|for|due)\\s+)*(?:('+DN.join('|')+')\\s+)?(?:the\\s+)?('+MN.map(x=>x.slice(0,3)+(x.length>3?'(?:'+x.slice(3)+')?':'')).join('|')+')\\.?\\s+(?:the\\s+)?(\\d{1,2})(?:st|nd|rd|th)?\\b(?:,?\\s+(20\\d\\d))?','i').exec(c)){
+      const mo=MN.findIndex(x=>x.startsWith(m[2].toLowerCase().slice(0,3))),y0=day(cx.today).getFullYear();let y=+m[4]||y0;d=y+'-'+p2(mo+1)+'-'+p2(+m[3]);if(!m[4]&&!past&&d<cx.today)d=(y+1)+d.slice(4);if(!m[4]&&past&&d>cx.today)d=(y-1)+d.slice(4);if(key(day(d))!==d)unsure=true;return out();}
+    if(m=/\b(?:(?:by|on|for|due)\s+)*(\d{1,2})\/(\d{1,2})(?:\/(?:20)?(\d\d))?\b/i.exec(c)){if(+m[1]>=1&&+m[1]<=12&&+m[2]>=1&&+m[2]<=31){let y=m[3]?2000+ +m[3]:day(cx.today).getFullYear();d=y+'-'+p2(+m[1])+'-'+p2(+m[2]);if(!m[3]&&!past&&d<cx.today)d=(y+1)+d.slice(4);return out();}}
+    if(m=/\b(?:(?:by|on|for|due)\s+)*(?:the\s+)(\d{1,2})(?:st|nd|rd|th)\b/i.exec(c)){const x=day(cx.today);x.setDate(1);x.setMonth(x.getMonth()+(+m[1]<day(cx.today).getDate()?1:0));x.setDate(+m[1]);d=key(x);return out();}
+    if(m=new RegExp('\\b(?:(?:by|on|for|due)\\s+)*(?:(this|next|last|coming)\\s+)?('+DN.join('|')+')(?:\\s+(?:morning|afternoon|evening|night))?\\b','i').exec(c)){
+      const want=DN.indexOf(m[2].toLowerCase()),now=day(cx.today).getDay(),q=(m[1]||'').toLowerCase();
+      if(past||q==='last'){let n=(now-want+7)%7;if(!n)n=7;d=plus(-n);}
+      else{let n=(want-now+7)%7;if(!n)n=7;if(q==='next'){const wd=x=>(x+6)%7;if(wd(want)>wd(now))n+=7;unsure=true;}d=plus(n);}
+      return out();}
+    if(m=/\b(?:by\s+|for\s+|due\s+)*(?:some ?time\s+)?next week\b/i.exec(c)){d=plus(7);unsure=true;return out();}
+    if(m=/\bby the end of (?:the|this) week\b|\bthis weekend\b/i.exec(c)){const n=(7-day(cx.today).getDay())%7;d=plus(n);return out();}
+    return{date:'',rest:c,unsure:false};
+  };
+  const TM='(\\d{1,2})(?::(\\d\\d))?\\s*([ap])?\\.?m?\\.?';
+  const clock=(h,mi,ap)=>{h=+h;if(h>23||+(mi||0)>59)return'';if(ap&&/p/i.test(ap)&&h<12)h+=12;if(ap&&/a/i.test(ap)&&h===12)h=0;return p2(h)+':'+p2(+(mi||0));};
+  const range=c=>{
+    const m=new RegExp('\\b(?:from\\s+|at\\s+)?'+TM+'\\s*(?:to|until|till|-|–)\\s*'+TM+'(?=$|[\\s,.])','i').exec(c.replace(/\bnoon\b/gi,'12 pm').replace(/\bmidnight\b/gi,'12 am'));if(!m)return null;
+    let a=m[3],b=m[6];if(+m[1]>23||+m[4]>23)return null;const said=!!(a||b);
+    if(!a&&b)a=(+m[1]%12)<(+m[4]%12)?b:(/p/i.test(b)?'a':'p');if(a&&!b)b=(+m[4]%12)>(+m[1]%12)?a:(/a/i.test(a)?'p':'a');
+    if(!a&&!b&&+m[1]<13&&+m[4]<13){a=+m[1]>=7&&+m[1]<12?'a':'p';b=(+m[4]%12)>(+m[1]%12)?a:'p';}
+    return{start:clock(m[1],m[2],a),end:clock(m[4],m[5],b),said,rest:c.replace(/\bnoon\b/gi,'12 pm').replace(/\bmidnight\b/gi,'12 am').replace(m[0],' ')};
+  };
+  const n=x=>+String(x).replace(/,/g,'');
+  const TASK=/^(?:remind me(?: about| to| that)?|remember(?: to)?|(?:do ?n[o']?t|do not) (?:let me )?forget(?: to| about)?|i (?:need|gotta|must)(?: to)?(?= )|i (?:have|got) to(?= )|i(?:'ve| have) got to|i(?:'ll| will| should| want to) |add (?:a |another )?(?:task|reminder|to[- ]?do)(?: to| for|:| called)?|(?:new )?(?:task|reminder|to[- ]?do):?)\s*/i;
+  const HARD=/\b(?:essay|exam|midterm|quiz|homework|assignment|discussion post|discussion board|worksheet|lab report)\b/i,SOFT=/\b(?:test|final|paper|lab|project|presentation|reading|chapter|unit|module)\b/i;
+  const MONEY=/\$\s?\d|\b\d[\d.,]*\s*(?:dollars?|bucks|cents?)\b|\b(?:spent|earned|paycheck|got paid|paid me|in tips)\b|\bsavings?\b.*\d|\d.*\bsavings?\b|\b(?:i )?(?:have|got)\b.*\d.*\bleft\b|\bpaid\b(?! attention)|\b(?:made|bought|sold|cost)\b.*\d/i;
+  const it=(kind,o)=>Object.assign({kind},o);
+  function cls(c0,deep){
+    let c=c0.replace(FILL,'').replace(/[.!?]+$/,'').trim();if(!c)return[];
+    const l=c.toLowerCase();let m;
+    if(m=/^(?:open|go to|show me|show|take me to)\s+(?:my |the )?(today|week|college|money|goals|body|projects?|journal|troph(?:y|ies)(?: shelf)?|settings|gym log|rosette|guitar|documents?)(?: page| tab| app)?$/i.exec(l)){const w=m[1];return[it('go',{t:'Open '+w,to:/^troph/.test(w)?'trophies':/^project/.test(w)?'projects':/gym log/.test(w)?'@gym-log':/rosette|guitar/.test(w)?'@rosette':/^doc/.test(w)?'@documents':w})];}
+    if(m=/^(?:(?:today'?s |my |the )*(?:win|journal|diary)(?: (?:of|for) (?:the day|today)| today)?(?: is| was|:|,)?|i(?:'m| am) proud (?:of|that)|dear diary,?)\s+(.+)/i.exec(c))return[it('win',{t:cap(m[1].replace(/^(?:that|is|was)\s+/i,'').trim()),date:cx.today})];
+    if(m=/^(?:first thing tomorrow|tomorrow'?s first move)(?: is|:|,)?\s+(.+)/i.exec(c))return[it('first',{t:cap(m[1].replace(/^(?:to|i(?:'ll| will| need to))\s+/i,'')),date:cx.today})];
+    const range0=range(c),every=/\bevery\b/i.test(c)&&new RegExp('\\b(?:'+DN.join('|')+')s?\\b','i').test(c)||/\bevery ?day\b/i.test(c);
+    // goals, projects, habits, countdowns, bills: said by name
+    if(m=/^(?:add |set |make |new |create )*(?:a |an |my |another )*(?:new )?(?:(big|long[- ]term|weekly|monthly) )?goal(?: for (?:the |this )?(week|month))?(?: called| is| to|:)*\s+(.+)/i.exec(c)){const w=((m[1]||'')+(m[2]||'')).toLowerCase();return[it('goal',{t:tidy(m[3]),span:/week/.test(w)?'week':/month/.test(w)?'month':'big'})];}
+    if(m=/^(?:my )?next (?:step|move)(?: (?:for|on|in))? (.+?)(?: is|:)(?: to)?\s+(.+)/i.exec(c)){const p=best((cx.projects||[]).map(x=>({id:x.id,t:x.name})),m[1]);return[p?it('next',{id:p.x.id,p:p.x.t,t:cap(m[2])}):it('none',{t:cap(c),why:'I could not find that project.'})];}
+    if(m=/^(?:add |new |start |create )+(?:a |an |my |another )*(?:new )?project(?: called| named|:)?\s+(.+)/i.exec(c))return[it('project',{t:tidy(m[1])})];
+    if(m=/^(?:add |new |start |create )+(?:a |an |my |another )*(?:new |daily )*habit(?: called| of| to|:)?\s+(.+)/i.exec(c))return[it('habit',{t:tidy(m[1])})];
+    if(m=/^(?:add |start |set )*(?:a )*count ?down (?:to|for|until)\s+(.+)/i.exec(c)){const w=when(m[1]);return[it('count',Object.assign({t:tidy(w.rest),date:w.date,unsure:w.unsure},w.date?{}:{why:'Which day is it?'}))];}
+    if(/\bbill\b/i.test(c)&&!/\bpaid\b/i.test(c)&&(m=/\$?\s?(\d[\d,]*(?:\.\d\d?)?)(?!\s*(?:st|nd|rd|th|\/|days?|weeks?)\b)(?:\s*(?:dollars?|bucks))?/i.exec(when(c).rest))){const w=when(c),t=tidy(w.rest.replace(m[0],' ').replace(/^(?:add|new|i have|i got|there'?s|set)\s+/i,'').replace(/^(?:a|an|my|the|new)\s+/i,'').replace(/^bill (?:for|called)\s+/i,'').replace(/\b(?:is|of|for|due|that'?s)\b/gi,' '));return[it('newbill',{t:t||'Bill',amount:n(m[1]),date:w.date,unsure:w.unsure||!w.date})];}
+    // priorities
+    if(m=/^(?:make |set |add )?(?:my |today'?s |the )*(?:(top|first|second|third|main|number (?:one|two|three|[123])) )?priority(?: (?:number )?(one|two|three|[123]))?(?: for)?(?: (today|tomorrow))?(?: is| to|:|,)*\s+(.+)/i.exec(c)){
+      const k=((m[1]||'')+' '+(m[2]||'')).toLowerCase(),slot=/second|two|2/.test(k)?1:/third|three|3/.test(k)?2:/first|top|main|one|1/.test(k)?0:-1;return[it('prio',{t:tidy(m[4]),slot,date:/tomorrow/i.test(m[3]||'')?plus(1):cx.today})];}
+    if(m=/^(?:make |set |put )(.+?)\s+(?:as )?(?:my |a |the )*(?:top |first |main )?priority(?: (?:for )?(today|tomorrow))?$/i.exec(c))return[it('prio',{t:tidy(m[1]),slot:-1,date:/tomorrow/i.test(m[2]||'')?plus(1):cx.today})];
+    const cl=classOf(c),isTask=TASK.exec(c),school=HARD.test(c),dueSaid=/\b(?:due|deadline|turn in|submit)\b/i.test(c);
+    const deadline=()=>{
+      const w=when(c),t=tidy(cut(w.rest,cl&&cl.w).replace(TASK,'').replace(/^(?:add|new|set|put|there(?:'s| is)|i have|i got|i've got|we have)\s+/i,'').replace(/^(?:a|an|my|the|another)\s+/i,'').replace(/^(?:new )?deadline(?: for|:| called)?\s*/i,'').replace(/\b(?:is |are |that'?s |that is |it'?s )?due\b/gi,' ').replace(/\bat \d{1,2}(?::\d\d)?\s*(?:[ap]\.?m\.?)?/i,' ').replace(/\s+is\s*$/i,''));
+      return[it('deadline',{t:t||'Deadline',date:w.date,course:cl?cl.id:'',code:cl?cl.code:'',unsure:w.unsure||!w.date||!!(cl&&cl.many)||!t})];};
+    if((school||SOFT.test(c)&&(cl||cx.page==='college'))&&(dueSaid||!isTask&&(cl||when(c).date))&&!/\b(?:finished|done|completed|got a|grade|studied|did)\b/i.test(c))return deadline();
+    if(/\bdeadline\b/i.test(c)&&!/\b(?:finished|done)\b/i.test(c)||dueSaid&&cl&&!/\b(?:finished|done)\b/i.test(c))return deadline();
+    // a block of time
+    if(range0&&range0.start&&range0.end&&!/\$/.test(c)&&(range0.said||every||when(c).date||/\b(?:work|shift|study|gym|class|block|schedule|muay|practice|train)/i.test(c))){
+      const days=[];if(every&&/\bevery ?day\b/i.test(c))days.push(0,1,2,3,4,5,6);else if(every)DN.forEach((q,i)=>{if(new RegExp('\\b'+q+'s?\\b','i').test(c))days.push((i+6)%7);});
+      const w=every?{date:'',rest:range0.rest.replace(/\bevery ?day\b/i,' ').replace(/\bevery\b/i,' ').replace(new RegExp('\\b(?:and |on )*(?:'+DN.join('|')+')s?\\b,?','gi'),' '),unsure:false}:when(range0.rest);
+      const type=/\b(?:work|shift|working)\b/i.test(c)?'work':/\b(?:study|studying|homework)\b/i.test(c)?'study':/\bmuay|boxing\b/i.test(c)?'muay':/\b(?:gym|lift|lifting|workout)\b/i.test(c)?'gym':'other';
+      const t=tidy(w.rest.replace(TASK,'').replace(/^(?:add|schedule|put|block|set|i(?:'m| am)?|i have|there(?:'s| is))\s+/i,'').replace(/^(?:a|an|my|the)\s+/i,'').replace(/\b(?:on|in) (?:my |the )?(?:calendar|schedule|week)\b/i,' '));
+      return[it('block',{t:/^(?:work|working|)$/i.test(t)?'Work':/^(?:study|studying)$/i.test(t)?'Study':t,type,start:range0.start,end:range0.end,date:every?'':w.date||cx.today,days,unsure:w.unsure||!range0.said})];
+    }
+    if(isTask&&!MONEY.test(c)||/^(?:remind me|remember to|add (?:a )?(?:task|reminder|to[- ]?do))\b/i.test(c)){
+      const w=when(c.slice(isTask?isTask[0].length:0)),t=tidy(w.rest);
+      if(!t)return[it('none',{t:cap(c),why:'What should I remind you about?'})];
+      return[it('task',{t,date:w.date,area:cl||school?'College':'Life',unsure:w.unsure})];
+    }
+    // body, for today or a day just gone
+    const pw=when(c,true),bd=pw.date||cx.today,B=[],b=pw.rest.toLowerCase();
+    const no=/\b(?:didn'?t|did not|don'?t|never|skipped|no)\b/.test(b);
+    if(m=/(\d[\d,]*(?:\.\d+)?)\s*(k\b|thousand)?\s*steps\b|\bsteps\b\D{0,12}(\d[\d,]*)/.exec(b))B.push(it('body',{f:'steps',v:Math.round(n(m[1]||m[3])*(m[2]?1000:1)),t:'Steps'}));
+    if(m=/(\d{1,3})\s*(?:g\b|grams?)?\s*(?:of )?protein\b|\bprotein\b\D{0,12}(\d{1,3})\b/.exec(b))B.push(it('body',{f:'protein',v:n(m[1]||m[2]),t:'Protein'}));
+    if(m=/\bslept\b\D{0,16}(\d{1,2}(?:\.\d+)?)(\s+and a half)?|(\d{1,2}(?:\.\d+)?)(\s+and a half)?\s*hours?(\s+and a half)?\s*(?:of |last )?sleep\b/.exec(b)){const v=n(m[1]||m[3])+(m[2]||m[4]||m[5]||/hours and a half/.test(b)?.5:0);B.push(it('body',{f:'sleep',v,t:'Sleep',unsure:v>16}));}
+    if(/\b(?:(?:went to|go to|hit|been to|did|do|finished) (?:the |my )?(?:gym|workout|lift)|worked out|lifted)\b/.test(b))B.push(no?it('none',{t:cap(c),why:'Nothing to save for that.'}):it('body',{f:'gym',v:true,t:'Gym'}));
+    if(/\b(?:did|do|go to|trained|went to|had|finished)\b.*\b(?:mu?o?a?y thai|muay|boxing)\b/.test(b))B.push(no?it('none',{t:cap(c),why:'Nothing to save for that.'}):it('body',{f:'muay',v:true,t:'Muay Thai'}));
+    if(B.length)return B.map(x=>Object.assign(x,{date:x.f==='sleep'&&/\blast night\b/i.test(c)?cx.today:bd})); // last night's sleep is logged on the day you wake up
+    if(/\bi weigh|\bmy weight\b/.test(b))return[it('none',{t:cap(c),why:'Your weight is kept in Gym Log.'})];
+    // overall class grade
+    if(cl||/\bgrade\b/i.test(c)){
+      const g=/(?:^|\s)(\d{1,3}(?:\.\d+)?)\s*(?:%|percent)?(?=$|\s)/.exec(cut(c,cl&&cl.w).replace(/\b\d{4}\b/,' '));
+      if(g&&n(g[1])<=110&&/\b(?:grade|average|percent|have an?|got an?|sitting at|i'?m at|is an?)\b|%/i.test(c)){
+        if(HARD.test(c)||/\b(?:test|paper|final|lab|project)\b/i.test(c))return[it('none',{t:cap(c),why:'I keep your overall grade for each class. Say “my grade in English is 92”.'})];
+        return[cl?it('grade',{id:cl.id,t:cl.code,v:n(g[1]),unsure:cl.many}):it('none',{t:cap(c),why:'Which class?'})];}
+    }
+    // something finished
+    if(m=/^(?:i(?:'m| am|'ve| have)?\s+)?(?:just |already )*(?:finished|completed|done with|did|checked off|ticked off|tick off|check off|tick|check|mark(?:ed)?|turned in|submitted)\s+(?:with )?(.+?)(?:\s+(?:as )?(?:done|completed?|finished|off))?$/i.exec(c)||/^(.+?)\s+(?:is |are )(?:done|finished|completed?|turned in|submitted)$/i.exec(c)){
+      const f=best(cx.open||[],m[1]);if(f)return[it('done',Object.assign({unsure:f.sc<.7},f.x))];
+      if(!MONEY.test(c))return[it('none',{t:cap(c),why:'I could not find that on your lists.'})];
+    }
+    if(/^i\s/i.test(c)){const f=best((cx.open||[]).filter(x=>x.list==='habit'),c);if(f&&f.sc>=.85)return[it('done',Object.assign({},f.x))];}
+    if(MONEY.test(c)||cx.page==='money'&&/\d/.test(c))return deep?[it('money',{raw:c0})]:[it('money',{})];
+    if(m=/^(?:add|put|write down|note)\s+(.+?)(?:\s+(?:to|on) (?:my |the )?(?:list|tasks?|to[- ]?do(?: list)?))?$/i.exec(c)){if(cx.page==='goals')return[it('goal',{t:tidy(m[1]),span:'big',unsure:true})];const w=when(m[1]);return[it('task',{t:tidy(w.rest),date:w.date,area:'Life',unsure:w.unsure})];}
+    if(/\d/.test(c)&&c.split(' ').length<=4&&!/^(?:college|body)$/.test(cx.page)){const q=cx.money(c0);if(q.length===1&&q[0].kind==='expense'&&!q[0].why&&!q[0].unsure&&q[0].cat!=='Other')return deep?[it('money',{raw:c0})]:[it('money',{})];} // "gas 40"
+    if(!deep)return null;
+    // nothing matched: use what the page is for, and check first
+    const w=when(c);
+    if(cx.page==='college')return deadline().map(x=>Object.assign(x,{unsure:true}));
+    if(cx.page==='goals')return[it('goal',{t:tidy(c),span:'big',unsure:true})];
+    if(cx.page==='journal')return[it('win',{t:cap(c),date:cx.today,unsure:true})];
+    if(cx.page==='money')return[it('money',{raw:c0})];
+    if(cx.page==='body')return[it('none',{t:cap(c),why:'Try “9,000 steps”, “160 grams of protein” or “slept 8 hours”.'})];
+    return[it('task',{t:tidy(w.rest),date:w.date,area:cl?'College':'Life',unsure:true})];
+  }
+  // cut into pieces, then glue back anything that does not stand alone ("milk and eggs")
+  const s=String(raw||'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g,' ').replace(/\b([ap])\.\s?m\.?(?=\s|$|,)/gi,'$1m').trim(),bits=s.split(/(\s*(?:[;!?\n]|\.(?!\d)|,(?!\d{3}\b))\s*(?:(?:and|then|also)\s+)*|\s+(?:and then|and also|and|then|also|plus)\s+)/i),seg=[];
+  const free=x=>/^(?:.*\b)?(?:win|journal|proud|diary)\b/i.test(x)&&cls(x)&&cls(x)[0]&&cls(x)[0].kind==='win';
+  for(let i=0;i<bits.length;i+=2){
+    const c=(bits[i]||'').trim(),sep=bits[i-1]||'';if(!c||!c.replace(FILL,'').trim())continue;
+    const last=seg[seg.length-1],k=cls(c),mk=x=>x&&x.length&&x.every(q=>q.kind==='money');
+    if(last&&(!k||mk(k)&&mk(cls(last))||/^i (?:will|should|have|got)\b/i.test(c)&&free(last)||free(last)&&!/[.!?;]/.test(sep)))seg[seg.length-1]=last+sep.replace(/\s+/g,' ')+c;
+    else if(last&&/\bevery\b/i.test(last)&&new RegExp('^(?:'+DN.join('|')+')','i').test(c))seg[seg.length-1]=last+' and '+c;
+    else if(last&&!cls(last)&&mk(k)&&!/^i\b/i.test(c)&&/^\s+and\s+$/i.test(sep))seg[seg.length-1]=last+sep+c;
+    else if(last&&!cls(last)&&k&&/^\s+and\s+$/i.test(sep)&&!mk(k)&&k[0].kind==='deadline'&&!when(last).date)seg[seg.length-1]=last+sep+c;
+    else seg.push(c);
+  }
+  const out=[];
+  seg.forEach(x=>cls(x,true).forEach(o=>{if(o.kind==='money')cx.money(o.raw).forEach(q=>out.push(q));else{if(!o.t&&!o.why)o.why='I did not catch the name.';out.push(o);}}));
+  return out;
+}
+/*/TALK*/
+/* What each thing said becomes. Every one leaves a way to take it back. */
+const addTo=(list,item,un)=>{S[list].push(item);un.push(()=>{S[list]=S[list].filter(x=>x.id!==item.id);});};
+const setAt=(path,v,un)=>{const was=getPath(path);setPath(path,v);un.push(()=>setPath(path,was===undefined?'':was));};
+const TALKS={
+  task:(o,un)=>addTo('tasks',Object.assign(ENT.task.make(),{t:o.t,due:o.date||'',area:o.area||'Life'}),un),
+  deadline:(o,un)=>addTo('deadlines',Object.assign(ENT.deadline.make(),{t:o.t,date:o.date||'',course:o.course||''}),un),
+  block:(o,un)=>addTo('schedule',Object.assign(ENT.block.make(),{title:o.t,type:o.type,start:o.start,end:o.end,date:o.date||'',days:o.days||[]}),un),
+  newbill:(o,un)=>addTo('bills',Object.assign(ENT.bill.make(),{t:o.t,amount:o.amount,date:o.date||''},o.date?{day:domOf(o.date)}:{}),un),
+  count:(o,un)=>addTo('countdowns',Object.assign(ENT.countdown.make(),{t:o.t,date:o.date}),un),
+  project:(o,un)=>addTo('projects',Object.assign(ENT.project.make(),{name:o.t}),un),
+  habit:(o,un)=>addTo('habits',Object.assign(ENT.habit.make(),{name:o.t}),un),
+  goal:(o,un)=>o.span==='week'?addTo('weeklyGoals',Object.assign(ENT.wgoal.make(),{t:o.t,repeat:false}),un):o.span==='month'?addTo('monthGoals',Object.assign(ENT.mgoal.make(),{t:o.t}),un):addTo('goals',Object.assign(ENT.goal.make(),{t:o.t}),un),
+  body:(o,un)=>setAt(`body.${o.date}.${o.f}`,o.v,un),
+  grade:(o,un)=>setAt(`classes.@${o.id}.current`,o.v,un),
+  next:(o,un)=>setAt(`projects.@${o.id}.next`,o.t,un),
+  win:(o,un)=>{const w=(S.notes[o.date]||{}).win;setAt(`notes.${o.date}.win`,w&&w.trim()?w.trim()+'. '+o.t:o.t,un);},
+  first:(o,un)=>setAt(`notes.${o.date}.first`,o.t,un),
+  prio:(o,un)=>{
+    const P=S.priorities[o.date]||{},empty=i=>!((P['p'+i]||{}).t||'').trim(),i=o.slot>=0&&empty(o.slot)?o.slot:[0,1,2].find(empty);
+    if(i===undefined)return addTo('tasks',Object.assign(ENT.task.make(),{t:o.t,due:o.date}),un); // all three are taken: never written over
+    setAt(`priorities.${o.date}.p${i}`,{t:o.t,d:false},un);},
+  done:(o,un)=>{
+    if(o.list==='habit')return setAt(`habitLog.${todayKey()}.${o.id}`,true,un);
+    if(o.list==='prio'){const p=`priorities.${todayKey()}.${o.id}`,was=getPath(p);setPath(p,Object.assign({},was,{d:true}));un.push(()=>setPath(p,was));return;}
+    const x=S[o.list].find(q=>q.id===o.id);if(x){x.done=true;un.push(()=>{const q=S[o.list].find(y=>y.id===o.id);if(q)q.done=false;});}}
+};
+const TALKTAG={task:'Task',deadline:'Deadline',newbill:'Bill',count:'Countdown',project:'New project',habit:'New habit',win:'Today’s win',first:'First move tomorrow',done:'Ticked off'};
+function talkCx(){
+  const key=todayKey(),P=S.priorities[key]||{},m={today:key,bills:S.bills,savings:S.savings,gigs:S.gigs,expenses:S.expenses};
+  const open=[...['p0','p1','p2'].filter(k=>P[k]&&P[k].t&&!P[k].d).map(k=>({id:k,t:P[k].t,list:'prio'})),...S.tasks.filter(x=>!x.done).map(x=>({id:x.id,t:x.t,list:'tasks'})),...S.deadlines.filter(x=>!x.done).map(x=>({id:x.id,t:x.t,list:'deadlines'})),...S.weeklyGoals.filter(x=>!x.done).map(x=>({id:x.id,t:x.t,list:'weeklyGoals'})),...S.habits.filter(h=>!h.auto&&!habitDone(h,key)).map(h=>({id:h.id,t:h.name,list:'habit'}))];
+  return{today:key,page:ui.page,classes:S.classes,projects:S.projects,open,money:r=>parseSay(r,m)};
+}
+const SAYEG={today:['Remind me to call mom tomorrow','My top priority is finish my essay','I slept 8 hours'],week:['Study tomorrow from 6 to 8 pm','I work Saturday 2 to 9 pm','Dentist on Friday from 10 to 11 am'],college:['Math essay due Friday','English quiz on January 20th','My grade in math is 92'],money:['I spent 12 dollars on lunch','I have 240 left','I made 80 mowing lawns'],body:['9,500 steps and 160 grams of protein','I slept 7 and a half hours','I went to the gym'],goals:['New goal: run a 5K','Weekly goal: read two chapters','My goal for this month is save 200'],projects:['Next step for Clothing brand is order samples','Add a project YouTube channel','Remind me to film on Friday'],journal:['My win today was I showed up tired','First thing tomorrow is the gym','I’m proud of my grade']};
 function applySay(items){
   const un=[],at=Date.now();
   // "money left" describes what is true after everything else in the same sentence
@@ -2705,6 +2886,7 @@ function applySay(items){
     else if(o.kind==='income'){const id=uid();S.income.push({id,t:o.t,how:o.how,src:o.src,amount:o.amount,hours:o.hours,rate:o.rate,date:o.date,gig:o.gig,at});un.push(()=>{S.income=S.income.filter(x=>x.id!==id);});}
     else if(o.kind==='cash'){const was=S.cash;S.cash={amt:o.amount,at:at+1,date:todayKey()};un.push(()=>{S.cash=was;});}
     else if(o.kind==='saving'){const g=S.savings.find(x=>x.id===o.id);if(!g)return;g.saved=cents(num(g.saved)+o.amount);un.push(()=>{const q=S.savings.find(x=>x.id===o.id);if(q)q.saved=cents(num(q.saved)-o.amount);});}
+    else if(TALKS[o.kind])TALKS[o.kind](o,un);
     else if(o.kind==='bill'){const b=S.bills.find(x=>x.id===o.id);if(!b)return;const was=b.amount;b.amount=o.amount;b.paid=true;b.paidAt=at;un.push(()=>{const q=S.bills.find(x=>x.id===o.id);if(q){q.paid=false;q.paidAt=0;q.amount=was;}});}
   });
   commit();
@@ -2712,31 +2894,37 @@ function applySay(items){
 }
 function sayIt(){
   const dlg=$('#dlg');if(dlg.open)dlg.close();
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,cx=()=>({today:todayKey(),bills:S.bills,savings:S.savings,gigs:S.gigs,expenses:S.expenses});
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,EG=SAYEG[ui.page]||SAYEG.today,parseNow=v=>parseTalk(v,talkCx());
   let rec=null,text='',undo=null;
   const stop=()=>{if(rec){const r=rec;rec=null;r.onresult=r.onend=r.onerror=null;try{r.abort();}catch(e){}}};
   const line=o=>{
+    const dl=o.date?dnice(o.date):'';
+    if(!o.why&&(TALKS[o.kind]||o.kind==='go')){
+      const T=o.kind==='body'?[o.f==='gym'||o.f==='muay'?'Done':num(o.v).toLocaleString('en-US')+({protein:' g',sleep:' hours'}[o.f]||''),o.date===todayKey()?'Today':dl]:o.kind==='grade'?[o.v+'%','Current grade']:o.kind==='block'?[`${t12(o.start)}–${t12(o.end)}`,o.days.length?'Every '+o.days.map(i=>DAYS[i]).join(', '):dl]:o.kind==='goal'?['',{week:'Goal for this week',month:'Goal for this month',big:'Big goal'}[o.span]]:o.kind==='prio'?['',(o.date===todayKey()?'Today’s':'Tomorrow’s')+' priority']:o.kind==='next'?['','Next step for '+o.p]:o.kind==='newbill'?[money(o.amount),'Bill'+(dl?' · due '+dl:' · no date')]:['',o.kind==='go'?'':TALKTAG[o.kind]+(o.code?' · '+o.code:'')+(o.kind==='task'||o.kind==='deadline'||o.kind==='count'?' · '+(dl||'no date'):'')];
+      return `<div class="item in-row"><div class="lab"><span class="txt">${esc(o.t)}<small>${esc(T[1])}</small></span></div><div class="meta"><b class="gold">${esc(T[0])}</b></div></div>`;}
     const tag=o.kind==='expense'?o.cat:o.kind==='income'?(o.src==='job'?'Main job':'Side hustle')+(o.how==='hour'?` · ${fh(o.hours)} h at ${money(o.rate)}`:''):o.kind==='cash'?'What you have now':o.kind==='saving'?'Added to savings':o.kind==='bill'?'Bill marked paid':'';
     return `<div class="item in-row ${o.why?'bad':''}"><div class="lab"><span class="txt">${esc(o.t)}<small>${o.why?esc(o.why):tag+(o.date!==todayKey()?' · '+dshort(o.date):'')}</small></span></div><div class="meta"><b class="${o.kind==='income'?'okc':'gold'}">${o.amount===''?'':(o.kind==='income'?'+':'')+money(o.amount)}</b></div></div>`;};
   const acts=h=>`<div class="dacts">${h}</div>`,close='<button type="button" class="btn ghost" data-y="close">Cancel</button>';
   const show=(html,form)=>{dlg.innerHTML=`<${form?'form':'div'} class="dform say" autocomplete="off">${html}</${form?'form':'div'}>`;};
   const saved=items=>{
+    const g=items.find(o=>o.kind==='go');items=items.filter(o=>o.kind!=='go');
+    if(g&&!items.length){dlg.close();return g.to[0]==='@'?openApp(g.to.slice(1)):go(g.to);}
     undo=applySay(items);delete dlg.dataset.dirty;
     show(`<h2>Saved</h2><div class="list sayl" role="status">${items.map(line).join('')}</div>${acts('<button type="button" class="btn" data-y="undo">Undo</button><span class="sp"></span><button type="button" class="btn" data-y="again">Say more</button><button type="button" class="btn pri" data-y="close">Done</button>')}`);
   };
   const done=t=>{
     text=t.trim();if(!text)return type('I did not catch anything. Try again, or type it.');
-    const items=parseSay(text,cx());
+    const items=parseNow(text);
     if(items.length&&items.every(o=>!o.why&&!o.unsure))saved(items);
     else type(items.some(o=>o.why)?'Nearly. Fix the part in red.':'Is this right? Tap Save.');
   };
   const type=msg=>{
     stop();
-    show(`<h2>Say it</h2><p class="sub">${esc(msg||'Tap the box, then the microphone on your keyboard, and talk. Typing works too.')}</p><textarea name="say" rows="3" aria-label="What happened with your money" placeholder="I spent 12 dollars on lunch and 30 on gas">${esc(text)}</textarea><div class="list sayl" aria-live="polite"></div><p class="ferr" role="alert"></p>${acts((SR?'<button type="button" class="btn" data-y="mic">Use mic</button>':'')+'<span class="sp"></span>'+close+'<button class="btn pri" type="submit">Save</button>')}`,true);
-    const f=dlg.querySelector('form'),ta=f.elements.say,pv=()=>{const v=ta.value.trim();f.querySelector('.sayl').innerHTML=v?parseSay(v,cx()).map(line).join(''):'';f.querySelector('.ferr').textContent='';};
+    show(`<h2>Say it</h2><p class="sub">${esc(msg||'Tap the box, then the microphone on your keyboard, and talk. Typing works too.')}</p><textarea name="say" rows="3" aria-label="What would you like to add" placeholder="${esc(EG[0])}">${esc(text)}</textarea><div class="list sayl" aria-live="polite"></div><p class="ferr" role="alert"></p>${acts((SR?'<button type="button" class="btn" data-y="mic">Use mic</button>':'')+'<span class="sp"></span>'+close+'<button class="btn pri" type="submit">Save</button>')}`,true);
+    const f=dlg.querySelector('form'),ta=f.elements.say,pv=()=>{const v=ta.value.trim();f.querySelector('.sayl').innerHTML=v?parseNow(v).map(line).join(''):'';f.querySelector('.ferr').textContent='';};
     ta.addEventListener('input',pv);pv();
     f.addEventListener('submit',e=>{
-      e.preventDefault();const items=parseSay(ta.value,cx()),bad=items.find(o=>o.why);
+      e.preventDefault();const items=parseNow(ta.value),bad=items.find(o=>o.why);
       if(!items.length||bad){f.querySelector('.ferr').textContent=!items.length?'Say or type what happened first.':bad.t+': '+bad.why;return;}
       saved(items);
     });
@@ -2746,7 +2934,7 @@ function sayIt(){
     stop();text='';
     let r;try{r=new SR();}catch(e){return type();}
     rec=r;r.lang='en-US';r.interimResults=true;r.continuous=false;
-    show(`<h2>Listening</h2><button type="button" class="micb live" data-y="stop" aria-label="Finish">${svg('mic')}</button><div class="heard wait" aria-live="polite">“I spent 12 dollars on lunch”<br>“I have 240 left”<br>“I made 80 mowing lawns”</div><p class="tiny">It saves when you stop talking. Your browser turns your voice into text, so the sound may go to Apple or Google.</p>${acts('<button type="button" class="btn" data-y="type">Type instead</button><span class="sp"></span>'+close)}`);
+    show(`<h2>Listening</h2><button type="button" class="micb live" data-y="stop" aria-label="Finish">${svg('mic')}</button><div class="heard wait" aria-live="polite">${EG.map(x=>'“'+esc(x)+'”').join('<br>')}</div><p class="tiny">It saves when you stop talking, and asks first if it is unsure. Your browser turns your voice into text, so the sound may go to Apple or Google.</p>${acts('<button type="button" class="btn" data-y="type">Type instead</button><span class="sp"></span>'+close)}`);
     let err='';
     r.onresult=e=>{text=Array.from(e.results).map(x=>x[0].transcript).join(' ').replace(/\s+/g,' ');const h=dlg.querySelector('.heard');if(h){h.classList.remove('wait');h.textContent=text;}};
     r.onerror=e=>{err=e.error||'error';};
