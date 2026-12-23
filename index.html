@@ -508,6 +508,7 @@ button.chip.gold{background:rgba(212,175,55,.12)}
 .empty.big b{color:var(--tx);font-size:16px}.empty.big .btn{margin-top:10px}
 .ferr{color:var(--warn);font-size:13.5px}.ferr:empty{display:none}
 .item .lab{display:flex;align-items:center;gap:12px;flex:1;min-width:0;padding:3px 0}
+[data-k=page-content] .item .meta{margin-left:0;flex-wrap:nowrap;gap:2px}[data-k=page-content] .item{flex-wrap:nowrap}
 .item .txt small{display:block;color:var(--mu);font-size:12px}
 .item .acts.on{opacity:1}
 .in-line{background:transparent;border-color:transparent;padding:7px 8px}
@@ -553,6 +554,11 @@ button.chip.gold{background:rgba(212,175,55,.12)}
 .yrs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px}
 .yrs i{display:block;height:8px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}.yrs u{display:block;height:100%;background:linear-gradient(90deg,var(--goldd),var(--gold2))}
 .yrs small{display:block;margin-top:4px;font-size:11.5px;color:var(--mu)}.yrs .on small{color:var(--gold2);font-weight:700}
+.vgrid{align-items:start;margin-bottom:20px}.sech{display:flex;gap:8px;align-items:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:4px 0 12px}.sech span{color:var(--mu);letter-spacing:0}
+.vid{padding:16px}.vid.open{grid-column:1/-1}.vh{display:flex;gap:10px;align-items:flex-start;width:100%;background:none;border:0;padding:0 0 10px;color:inherit;font:inherit;text-align:left;cursor:pointer}.vh .vt{flex:1;min-width:0;min-height:26px}.vh b{display:block;font-size:15.5px;line-height:1.35}.vh q{display:block;margin-top:5px;color:var(--mu);font-size:13.5px;line-height:1.45}.vh .chev{width:18px;height:18px;flex:none;margin-top:3px;fill:none;stroke:var(--mu);stroke-width:2;transition:transform .2s}.vid.open .chev{transform:rotate(180deg)}
+.vb{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:16px;max-width:760px}.vb .morerow{margin:0}.vb textarea{line-height:1.55}.vb .vs h4{margin:4px 0 6px;font-size:14px}.vb .vs .morerow{margin-top:8px}.vf{display:flex;align-items:center;gap:4px;margin-top:12px}.vf .sp{flex:1}
+.stat small{display:block;color:var(--mu);font-size:11px;letter-spacing:.12em;text-transform:uppercase}.stat b{font-size:24px;color:var(--gold2);margin-right:6px}.stat span{color:var(--mu);font-size:12.5px}.cst{margin-bottom:16px}@media (max-width:940px){.cst{grid-template-columns:repeat(3,1fr)!important;gap:10px}.cst .card{padding:12px}}
+.fileb{position:relative;justify-content:center;margin-bottom:10px;overflow:hidden}.fileb input{position:absolute;inset:0;opacity:0;cursor:pointer}.banner .ico svg{width:18px;height:18px}
 .tabrow{margin-bottom:18px}.seg.wide{display:flex;max-width:460px}.seg.wide button{flex:1}
 .stsel{width:auto;padding:6px 30px 6px 12px}
 /* journal */
@@ -966,6 +972,7 @@ function openForm(spec){
 const CATS=['Food','Gas / car','Fun','School','Gym / health','Business','Other'];
 const PAYHOW=[['once','One-time fee'],['hour','By the hour']],cents=n=>Math.round(n*100)/100;
 const CLSCOL=['#7fb8d6','#a99cff','#62d6a0','#f2a65a','#d77bd0','#f07474'];
+const TOPICS=['Comeback','Engineering','Fitness','Life','Fun'],STAGES=[['idea','Idea'],['film','To film'],['edit','Editing'],['ready','Ready'],['posted','Posted']];
 const ENT={
   task:{list:'tasks',label:'task',fields:[{k:'t',label:'What needs doing?',req:1},{pair:[{k:'due',label:'Due date',type:'date'},{k:'area',label:'Area',type:'select',opts:['Life','College','Money','Work','Body','Project','Content','Guitar']}]},{k:'weekly',label:'Repeats every week (unchecks on weekly reset)',type:'check'}],make:()=>({id:uid(),t:'',done:false,due:'',area:'Life',weekly:false})},
   deadline:{list:'deadlines',label:'deadline',fields:[{k:'t',label:'Deadline',req:1,ph:'e.g. ENGL essay 1 due'},{pair:[{k:'date',label:'Date',type:'date'},{k:'course',label:'Class',type:'select',opts:'COURSES'}]}],make:()=>({id:uid(),t:'',date:'',course:'',done:false})},
@@ -983,6 +990,9 @@ const ENT={
   mgoal:{list:'monthGoals',label:'monthly goal',fields:[{k:'t',label:'What will be done by the end of the month?',req:1},{k:'goal',label:'Moves which big goal?',type:'select',opts:'GOALS'}],make:()=>({id:uid(),t:'',done:false,goal:'',month:todayKey().slice(0,7)})},
   goal:{list:'goals',label:'goal',fields:[{k:'t',label:'Goal',req:1,ph:'What does future-you have?'},{pair:[{k:'cat',label:'Category',type:'select',opts:['College','Business','Money','Body','Creative','Systems','Life']},{k:'year',label:'Target year',ph:'e.g. 2027'}]}],make:()=>({id:uid(),t:'',cat:'Life',year:'',progress:0,steps:[]})},
   project:{list:'projects',label:'project',fields:[{k:'name',label:'Project name',req:1},{k:'status',label:'Status',type:'select',opts:['Active','Planning','Paused','Later','Done']},{pair:[{k:'ctrLabel',label:'Weekly counter label',ph:'e.g. Work sessions'},{k:'ctrTarget',label:'Weekly target',type:'number'}]},{k:'link',label:'Link (optional)',type:'url',ph:'https://'}],make:()=>({id:uid(),name:'',status:'Planning',progress:0,next:'',notes:'',link:'',ctrLabel:'Work sessions',count:0,ctrTarget:2})},
+  video:{list:'videos',label:'video',fields:[{k:'t',label:'What is the video about?',req:1},{k:'hook',label:'First line (the hook)',ph:'What makes someone stop scrolling'},{pair:[{k:'topic',label:'Topic',type:'select',opts:TOPICS},{k:'stage',label:'Stage',type:'select',opts:STAGES}]}],make:()=>({id:uid(),t:'',hook:'',topic:'Comeback',stage:'idea',script:'',look:'',caption:'',shots:[],date:'',time:'',link:'',on:''})},
+  shot:{list:'shots',label:'clip',fields:[{k:'t',label:'Which clip?',req:1,ph:'e.g. Walking into the gym'},{k:'how',label:'How to film it',type:'textarea',ph:'Angle, light, how long'}],make:()=>({id:uid(),t:'',how:'',done:false}),saved(it,out,isNew){const v=isNew&&S.videos.find(x=>x.id===it.vid);delete it.vid;if(v)v.shots=(v.shots||[]).concat(it.id);}},
+  hook:{list:'hooks',label:'hook',fields:[{k:'t',label:'The first line',req:1},{k:'why',label:'Why it works (optional)'}],make:()=>({id:uid(),t:'',why:''})},
   countdown:{list:'countdowns',label:'countdown',fields:[{k:'t',label:'What are you counting down to?',req:1},{k:'date',label:'Date',type:'date',req:1}],make:()=>({id:uid(),t:'',date:''})},
   block:{list:'schedule',label:'time block',fields:[{k:'title',label:'Title',req:1,ph:'e.g. Study block'},{k:'type',label:'Type',type:'select',opts:[['study','Study'],['work','Work'],['gym','Gym'],['muay','Muay Thai'],['plan','Plan'],['other','Other']]},{pair:[{k:'start',label:'Starts',type:'time'},{k:'end',label:'Ends',type:'time'}]},{k:'days',label:'Repeats every week on',type:'days'},{k:'date',label:'…or a single date only (overrides the days above)',type:'date'}],make:()=>({id:uid(),title:'',type:'study',days:[],start:'18:00',end:'19:00',date:''}),check:o=>!o.days.length&&!o.date?'Pick at least one day, or a single date, so it shows on your week.':(!o.start||!o.end)?'Set a start and an end time.':o.start===o.end?'The start and end times are the same.':hrs(o.start,o.end)>16?'That runs for '+fh(hrs(o.start,o.end))+' hours. Check AM and PM.':''},
   class:{list:'classes',label:'class',fields:[{pair:[{k:'code',label:'Course code',req:1},{k:'name',label:'Course name'}]},{k:'days',label:'Meets on',type:'days'},{pair:[{k:'start',label:'Starts',type:'time'},{k:'end',label:'Ends',type:'time'}]},{pair:[{k:'startDate',label:'First day',type:'date'},{k:'mode',label:'Format',type:'select',opts:['In person','Online','Hybrid']}]},{k:'room',label:'Room / notes',ph:'optional'},{k:'finalWeight',label:'Final exam weight (% of grade)',type:'number',ph:'20'},{k:'notebook',label:'NotebookLM link',ph:'optional'},{k:'claude',label:'Claude chat link',ph:'optional'}],make:()=>({id:uid(),code:'',name:'',days:[],start:'',end:'',startDate:'',mode:'In person',room:'',color:CLSCOL[S.classes.length%CLSCOL.length],current:'',target:90,finalWeight:20,notebook:'',claude:''})}
@@ -1410,7 +1420,7 @@ function defaults(){
       {id:'h-sleep',name:'Sleep',auto:'sleep'},
       {id:'h-night',name:'Night review',auto:'night'}
     ],
-    tasks:[],classes:[],deadlines:[],schedule:[],bills:[],weekly:[],expenses:[],savings:[],goals:[],weeklyGoals:[],monthGoals:[],projects:[],history:[],reviews:[],journey:{end:'',years:{}},gigs:[],income:[],cash:{amt:'',at:0,date:''},
+    tasks:[],classes:[],deadlines:[],schedule:[],bills:[],weekly:[],expenses:[],savings:[],goals:[],weeklyGoals:[],monthGoals:[],projects:[],history:[],reviews:[],journey:{end:'',years:{}},gigs:[],income:[],cash:{amt:'',at:0,date:''},videos:[],shots:[],hooks:[],
     trophies:{},
     next3:[{id:'n1',t:'',d:false},{id:'n2',t:'',d:false},{id:'n3',t:'',d:false}]
   };
@@ -1505,6 +1515,7 @@ const IC={
   today:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',
   week:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
   college:'<path d="M2.5 9.5 12 4.5l9.5 5-9.5 5z"/><path d="M6.5 12v4.6c0 1.4 2.5 2.9 5.5 2.9s5.5-1.5 5.5-2.9V12"/><path d="M21.5 9.5v6"/>',
+  content:'<rect x="3" y="5.500" width="13" height="13" rx="3"/><path d="m16 10.500 5-2.700v8.400l-5-2.700"/>',
   money:'<circle cx="12" cy="12" r="9"/><path d="M12 6.5v11M14.8 9.2c-.6-.8-1.6-1.2-2.8-1.2-1.7 0-2.9.8-2.9 2 0 2.8 5.9 1.3 5.9 4.1 0 1.2-1.3 2-3 2-1.3 0-2.4-.5-3-1.3"/>',
   body:'<path d="M6 7.5v9M3.5 9.5v5M18 7.5v9M20.5 9.5v5M6 12h12"/>',
   goals:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
@@ -1728,7 +1739,7 @@ function pageToday(){
 
   return `<div class="page" data-k="page-today">
     <div class="hero"><div><h1>${greet}${S.settings.name?', '+esc(S.settings.name):''}.</h1><p>${dlong(now)}${S.settings.city?' · '+esc(S.settings.city):''}${xmasLine(now)}</p>${line?`<p class="nowline">${line}</p>`:''}</div>${heroRing(score)}</div>
-    ${welcome}${banners(firstMove(key))}
+    ${welcome}${banners(firstMove(key))}${postBanner()}
     <div class="grid g2">
       <div class="stack">
         ${card('Top 3 priorities',prios+(pFull||!open.length?'':`<div class="morerow"><button class="btn sm ghost" type="button" data-act="fillPrios">Fill from my tasks</button></div>`),{k:'c-prio',right:`<span class="chip gold">${pDone}/3</span>`})}
@@ -2182,7 +2193,7 @@ function pageMore(){
   return `<div class="page" data-k="page-more">
     ${pageHead('More','The rest of your headquarters')}
     <div class="mts gap">
-      ${t('nav','body','body','Body','Steps, protein, sleep')}${t('nav','projects','projects','Projects',S.projects.filter(p=>p.status==='Active').length+' active')}
+      ${t('nav','content','content','Content','Ideas, scripts, clips')}${t('nav','body','body','Body','Steps, protein, sleep')}${t('nav','projects','projects','Projects',S.projects.filter(p=>p.status==='Active').length+' active')}
       ${t('nav','journal','journal','Journal',rv?rv+' review'+(rv===1?'':'s'):'Wins and reviews')}${t('openApp','gym-log','dumb','Gym Log','Workouts and coach')}
       ${t('openApp','rosette','note','Rosette','Guitar practice')}${t('openApp','documents','vault','Documents','Locked and private')}${t('nav','trophies','cup','Trophies',trophySum())}${t('nav','settings','settings','Settings','Sync, theme, backup')}
     </div>
@@ -2240,10 +2251,89 @@ function pageSettings(){
 /* =====================================================================
    APP SHELL — navigation, rendering, events
    ===================================================================== */
-const ui={page:'today',weekOff:0,bodyOff:0,monOff:0,dlFilter:'all',goalTab:'now',jTab:'days'};
-const PAGES={today:pageToday,week:pageWeek,college:pageCollege,money:pageMoney,body:pageBody,goals:pageGoals,trophies:pageTrophies,projects:pageProjects,journal:pageJournal,more:pageMore,settings:pageSettings};
-const MOREP=['body','projects','journal','settings'];
-const NAV=[['today','Today'],['week','Week'],['college','College'],['money','Money'],['goals','Goals'],['body','Body','d'],['projects','Projects','d'],['journal','Journal','d'],['trophies','Trophies','d'],['more','More','m']];
+const ui={page:'today',weekOff:0,bodyOff:0,monOff:0,dlFilter:'all',goalTab:'now',jTab:'days',cTab:'plan',vid:''};
+/* =====================================================================
+   CONTENT: ideas, scripts, clips to film, posting dates
+   ===================================================================== */
+const stageOf=v=>(STAGES.find(x=>x[0]===v.stage)||STAGES[0]);
+const clipsOf=v=>(v.shots||[]).map(id=>S.shots.find(x=>x.id===id)).filter(Boolean);
+const NEXTSTAGE={idea:['film','Film this one'],film:['edit','I’ve sent the clips'],edit:['ready','Mark as ready'],ready:['posted','Mark as posted']};
+const postWhen=v=>v.date?(v.date===todayKey()?'Today':v.date===fmt(addDays(NOW(),1))?'Tomorrow':dnice(v.date))+(v.time?', '+t12(v.time):''):'';
+function shotRow(x,o={}){
+  const used=S.videos.filter(v=>(v.shots||[]).includes(x.id)).length;
+  return `<div class="item ${x.done?'done':''}" data-k="${o.k||'sh'}-${x.id}"><label class="lab">${cbx(`shots.@${x.id}.done`,x.done,'Filmed: '+x.t)}<span class="txt">${esc(x.t)}${x.how?`<small>${esc(x.how)}</small>`:''}${!o.vid&&used>1?`<small class="gold">Used in ${used} videos</small>`:''}</span></label><div class="meta">${ibEdit('shot',x.id)}${o.vid?`<button class="ib" type="button" data-act="dropShot" data-id="${x.id}" data-v="${o.vid}" aria-label="Take this clip out of the video">${svg('x')}</button>`:ibDel('shot',x.id)}</div></div>`;
+}
+function videoCard(v){
+  const open=ui.vid===v.id,cl=clipsOf(v),got=cl.filter(x=>x.done).length,late=v.stage!=='posted'&&v.date&&v.date<todayKey(),nx=NEXTSTAGE[v.stage],P=`videos.@${v.id}.`,link=safeUrl(v.link);
+  const area=(k,l,ph,rows)=>`<label class="fld"><span>${l}</span><textarea data-set="${P}${k}" rows="${rows}" placeholder="${ph}" aria-label="${l}">${esc(v[k])}</textarea></label>`;
+  const cp=(k,l)=>v[k]?`<button type="button" class="btn sm ghost" data-act="copyVid" data-id="${v.id}" data-f="${k}">${l}</button>`:'';
+  return `<section class="card vid ${open?'open':''}" data-k="vd-${v.id}"><button type="button" class="vh" data-act="openVid" data-id="${v.id}" aria-expanded="${open}"><span class="vt"><b>${esc(v.t)}</b>${v.hook?`<q>${esc(v.hook)}</q>`:''}</span><svg viewBox="0 0 24 24" class="chev" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="chips"><span class="chip gold">${esc(v.topic||'Life')}</span>${cl.length&&v.stage!=='posted'&&v.stage!=='ready'?`<span class="chip ${got===cl.length?'ok':''}">${got} of ${cl.length} clips</span>`:''}${v.stage==='posted'?(v.on?`<span class="chip ok">${dshort(v.on)}</span>`:''):v.date?`<span class="chip ${late?'bad':'warn'}">${late?'Was due '+dshort(v.date):postWhen(v)}</span>`:''}</div>
+    ${open?`<div class="vb">
+      ${area('hook','First line','What makes someone stop scrolling',2)}
+      ${area('script','Script','What you say, in your own words',9)}
+      <div class="morerow">${cp('script','Copy script')}</div>
+      <div class="vs"><h4>Clips I need from you</h4>${cl.length?`<div class="list">${cl.map(x=>shotRow(x,{k:'vs-'+v.id,vid:v.id})).join('')}</div>`:'<div class="empty">No clips listed yet.</div>'}<div class="morerow">${addBtn('shot','Clip',{vid:v.id})}${S.shots.some(x=>!(v.shots||[]).includes(x.id))?`<button type="button" class="btn sm ghost" data-act="reuseShot" data-id="${v.id}">Reuse a clip</button>`:''}</div></div>
+      ${area('look','Editing notes','Look, music, text on screen',3)}
+      ${area('caption','Caption','Words under the post',3)}
+      <div class="morerow">${cp('caption','Copy caption')}</div>
+      <div class="row2"><label class="fld"><span>Post on</span>${inp(P+'date',v.date,{type:'date',aria:'Posting date'})}</label><label class="fld"><span>At</span>${inp(P+'time',v.time,{type:'time',aria:'Posting time'})}</label></div>
+      <label class="fld"><span>Finished video link</span>${inp(P+'link',v.link,{type:'url',ph:'Drive or iCloud link',aria:'Finished video link'})}</label>
+      <div class="morerow">${link?`<a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Open video ${svg('open')}</a>`:''}${v.stage==='ready'?`<a class="btn sm" href="https://www.tiktok.com/tiktokstudio/upload" target="_blank" rel="noopener noreferrer">TikTok Studio ${svg('open')}</a><a class="btn sm" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram ${svg('open')}</a>`:''}</div>
+      <label class="fld"><span>Stage</span><select data-set="${P}stage" aria-label="Stage">${STAGES.map(([k,l])=>`<option value="${k}" ${v.stage===k?'selected':''}>${l}</option>`).join('')}</select></label></div>`:''}
+    <div class="vf">${nx?`<button type="button" class="btn sm ${open?'pri':''}" data-act="stageVid" data-id="${v.id}" data-v="${nx[0]}">${nx[1]}</button>`:''}<span class="sp"></span>${ibEdit('video',v.id)}${ibDel('video',v.id)}</div></section>`;
+}
+function pageContent(){
+  const tab=ui.cTab,V=S.videos,by=k=>V.filter(v=>stageOf(v)[0]===k),need=S.shots.filter(x=>!x.done),wk=fmt(weekStart(NOW()));
+  const next=V.filter(v=>v.stage!=='posted'&&v.date).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)),posted=V.filter(v=>v.stage==='posted'&&v.on>=wk).length;
+  let body='';
+  if(tab==='plan'){
+    const sort=(k,l)=>k==='posted'?l.sort((a,b)=>String(b.on).localeCompare(String(a.on))):l.sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
+    const grp=(k,l)=>{const a=sort(k,by(k).slice());return a.length?`<div class="vg" data-k="vg-${k}"><h3 class="sech">${l}<span>${a.length}</span></h3><div class="grid g3 vgrid">${a.map(videoCard).join('')}</div></div>`:'';};
+    const done=sort('posted',by('posted').slice());
+    body=V.length?grp('ready','Ready to post')+grp('edit','Being edited')+grp('film','To film')+grp('idea','Ideas')+(done.length?fold('posted','Posted',`<div class="grid g3 vgrid">${done.map(videoCard).join('')}</div>`,{sum:String(done.length)}):''):emptyBox('No videos yet','Load the plan Claude made for you, or add your own idea.',`<button type="button" class="btn pri" data-act="loadPack">Load a plan</button>`);
+  }else if(tab==='film'){
+    const use=x=>S.videos.filter(v=>v.stage!=='posted'&&(v.shots||[]).includes(x.id)).length,got=S.shots.filter(x=>x.done);
+    body=S.shots.length?card(need.length?`${need.length} to film`:'Everything is filmed',need.length?`<div class="list">${need.slice().sort((a,b)=>use(b)-use(a)).map(x=>shotRow(x)).join('')}</div>`:'<div class="empty">Send the clips to Claude and the editing can start.</div>',{k:'c-need',right:addBtn('shot','Clip')})+(got.length?fold('filmed','Filmed',`<div class="list">${got.map(x=>shotRow(x)).join('')}</div>`,{sum:String(got.length)}):''):emptyBox('No clips to film','Clips from every video collect here, so you can film them in one go.',addBtn('shot','Add a clip'));
+  }else body=S.hooks.length?card(`${S.hooks.length} hooks`,`<div class="list">${S.hooks.map(h=>`<div class="item" data-k="hk-${h.id}"><div class="lab"><span class="txt">${esc(h.t)}${h.why?`<small>${esc(h.why)}</small>`:''}</span></div><div class="meta"><button type="button" class="btn sm" data-act="useHook" data-id="${h.id}">Use</button>${ibEdit('hook',h.id)}</div></div>`).join('')}</div>`,{k:'c-hooks',right:addBtn('hook','Hook')}):emptyBox('No hooks saved','Keep first lines that made you stop scrolling.',addBtn('hook','Add a hook'));
+  return `<div class="page" data-k="page-content">
+    ${pageHead('Content',next.length?`Next: ${esc(next[0].t)}, ${postWhen(next[0])}`:'From idea to posted',addBtn('video','Idea')+`<button type="button" class="btn sm ghost" data-act="loadPack">Load a plan</button>`)}
+    <div class="grid g3 cst"><section class="card stat"><small>To film</small><b>${need.length}</b><span>clips</span></section><section class="card stat"><small>Ready</small><b>${by('ready').length}</b><span>videos</span></section><section class="card stat"><small>Posted</small><b>${posted}</b><span>this week</span></section></div>
+    <div class="tabrow">${segc('cTab',tab,[['plan','Videos'],['film','Clips'],['hooks','Hooks']])}</div>
+    ${body}
+  </div>`;
+}
+/* On Today only when something is due. */
+function postBanner(){
+  const v=S.videos.filter(x=>x.stage!=='posted'&&x.date&&x.date<=todayKey()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));if(!v.length)return'';
+  return `<div class="banner" data-k="bn-post"><div class="ico">${svg('content')}</div><div class="bt"><span>${v[0].date<todayKey()?'Was due to be posted '+dshort(v[0].date):'To post today'+(v[0].time?', '+t12(v[0].time):'')}${v.length>1?` · and ${v.length-1} more`:''}</span><b>${esc(v[0].t)}</b></div><button class="btn sm pri" type="button" data-act="goVid" data-id="${v[0].id}">Open</button></div>`;
+}
+/* A plan is text Claude writes: {"videos":[…],"shots":[…],"hooks":[…]}. Only adds; anything already here is left alone. */
+function readPack(text){
+  const a=text.indexOf('{'),b=text.lastIndexOf('}');let o;try{o=JSON.parse(text.slice(a,b+1));}catch(e){return null;}
+  const str=(x,n)=>typeof x==='string'?x.slice(0,n):'',list=x=>Array.isArray(x)?x.filter(q=>q&&typeof q==='object').slice(0,200):[],id=x=>/^[\w-]{1,40}$/.test(x||'')?x:uid();
+  const out={videos:list(o.videos).filter(x=>str(x.t,1)).map(x=>Object.assign(ENT.video.make(),{id:id(x.id),t:str(x.t,160),hook:str(x.hook,300),topic:TOPICS.includes(x.topic)?x.topic:'Comeback',stage:STAGES.some(q=>q[0]===x.stage)?x.stage:'idea',script:str(x.script,6000),look:str(x.look,2000),caption:str(x.caption,2500),date:/^\d{4}-\d\d-\d\d$/.test(x.date)?x.date:'',time:/^\d\d:\d\d$/.test(x.time)?x.time:'',shots:Array.isArray(x.shots)?x.shots.filter(q=>/^[\w-]{1,40}$/.test(q)):[]})),
+    shots:list(o.shots).filter(x=>str(x.t,1)).map(x=>({id:id(x.id),t:str(x.t,160),how:str(x.how,600),done:false})),hooks:list(o.hooks).filter(x=>str(x.t,1)).map(x=>({id:id(x.id),t:str(x.t,300),why:str(x.why,300)}))};
+  return out.videos.length+out.shots.length+out.hooks.length?out:null;
+}
+function loadPack(){
+  const dlg=$('#dlg');if(dlg.open)dlg.close();
+  dlg.innerHTML=`<form class="dform" method="dialog"><h2>Load a plan</h2><p class="sub">Choose the file Claude sent you, or paste its text. It only adds. Nothing you have is changed.</p><label class="btn fileb">Choose the file<input type="file" accept=".txt,.json,text/plain,application/json" aria-label="Choose the plan file"></label><textarea name="p" rows="5" placeholder="…or paste the text here" aria-label="Plan text"></textarea><div class="ferr" role="alert"></div><div class="dacts"><span class="sp"></span><button type="button" class="btn ghost" data-q="no">Cancel</button><button type="submit" class="btn pri">Add it</button></div></form>`;
+  const f=dlg.querySelector('form'),err=f.querySelector('.ferr');
+  const add=text=>{
+    const k=readPack(text);if(!k){err.textContent='That does not look like a plan. Use the whole file, from the first { to the last }.';return;}
+    let n=0;const was={};['videos','shots','hooks'].forEach(q=>{const have=new Set(S[q].map(x=>x.id)),fresh=k[q].filter(x=>!have.has(x.id)&&have.add(x.id));was[q]=fresh.map(x=>x.id);S[q].push(...fresh);n+=fresh.length;});
+    dlg.close();if(!n){toast('You already have everything in that plan');return;}
+    ui.cTab='plan';commit();undoFn=()=>{['videos','shots','hooks'].forEach(q=>{S[q]=S[q].filter(x=>!was[q].includes(x.id));});};
+    toast(`Added ${was.videos.length} videos, ${was.shots.length} clips, ${was.hooks.length} hooks`,true);};
+  f.querySelector('input[type=file]').onchange=async e=>{const x=e.target.files[0];if(!x)return;if(x.size>2e6){err.textContent='That file is too big to be a plan.';return;}add(await x.text());};
+  f.onsubmit=e=>{e.preventDefault();add(f.p.value);};f.querySelector('[data-q=no]').onclick=()=>dlg.close();
+  dlg.showModal();
+}
+
+const PAGES={today:pageToday,week:pageWeek,college:pageCollege,money:pageMoney,body:pageBody,goals:pageGoals,trophies:pageTrophies,projects:pageProjects,journal:pageJournal,content:pageContent,more:pageMore,settings:pageSettings};
+const MOREP=['content','body','projects','journal','settings'];
+const NAV=[['today','Today'],['week','Week'],['college','College'],['money','Money'],['content','Content','d'],['goals','Goals'],['body','Body','d'],['projects','Projects','d'],['journal','Journal','d'],['trophies','Trophies','d'],['more','More','m']];
 
 const MARK=(id)=>`<svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="mk${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4dc8a"/><stop offset="1" stop-color="#b8921f"/></linearGradient></defs><circle cx="24" cy="24" r="21" fill="none" stroke="url(#mk${id})" stroke-width="1.6" opacity=".5"/><g class="spin"><path d="M24 3a21 21 0 0 1 18.2 10.5" fill="none" stroke="url(#mk${id})" stroke-width="3" stroke-linecap="round"/><path d="M24 45a21 21 0 0 1-18.2-10.5" fill="none" stroke="url(#mk${id})" stroke-width="3" stroke-linecap="round"/></g><circle cx="24" cy="24" r="12" fill="none" stroke="url(#mk${id})" stroke-width="2"/><circle cx="24" cy="24" r="5" fill="url(#mk${id})"/></svg>`;
 
@@ -2369,6 +2459,16 @@ const A={
   tog:el=>{ui[el.dataset.v]=!ui[el.dataset.v];render();},
   goalTab:el=>{ui.goalTab=el.dataset.v;render();},
   jTab:el=>{ui.jTab=el.dataset.v;render();},
+  cTab:el=>{ui.cTab=el.dataset.v;render();},
+  openVid:el=>{ui.vid=ui.vid===el.dataset.id?'':el.dataset.id;render();},
+  goVid:el=>{ui.cTab='plan';ui.vid=el.dataset.id;go('content');setTimeout(()=>{const c=document.querySelector(`[data-k="vd-${el.dataset.id}"]`);if(c)c.scrollIntoView({block:'center'});},60);},
+  stageVid:el=>{const v=S.videos.find(x=>x.id===el.dataset.id);if(!v)return;const id=v.id,was=v.stage,on=v.on;v.stage=el.dataset.v;if(v.stage==='posted')v.on=todayKey();commit();undoFn=()=>{const q=S.videos.find(x=>x.id===id);if(q){q.stage=was;q.on=on;}};toast(v.stage==='posted'?'Posted. Well done.':'Moved to '+stageOf(v)[1],true);},
+  dropShot:el=>{const v=S.videos.find(x=>x.id===el.dataset.v);if(!v)return;const id=v.id,was=v.shots.slice();v.shots=v.shots.filter(x=>x!==el.dataset.id);commit();undoFn=()=>{const q=S.videos.find(x=>x.id===id);if(q)q.shots=was;};toast('Taken out of this video',true);},
+  reuseShot:el=>{const id=el.dataset.id,v=S.videos.find(x=>x.id===id);if(!v)return;const o=S.shots.filter(x=>!(v.shots||[]).includes(x.id)).map(x=>[x.id,x.t+(x.done?' (filmed)':'')]);if(!o.length)return;
+    openForm({title:'Reuse a clip',values:{s:o[0][0]},fields:[{k:'s',label:'Which clip?',type:'select',opts:o}],onSave(x){const q=S.videos.find(y=>y.id===id);if(q)q.shots=(q.shots||[]).concat(x.s);commit();}});},
+  useHook:el=>{const h=S.hooks.find(x=>x.id===el.dataset.id);if(h)openEntity('video',null,{hook:h.t});},
+  copyVid:async el=>{const v=S.videos.find(x=>x.id===el.dataset.id);if(!v)return;try{await navigator.clipboard.writeText(v[el.dataset.f]);toast('Copied');}catch(e){toast('Copying was blocked. Press and hold the text instead.');}},
+  loadPack:()=>loadPack(),
   openDay:el=>{ui.openDay=ui.openDay===el.dataset.v?'':el.dataset.v;render();},
   monPrev:()=>{ui.monOff--;ui.allExp=false;render();},monNext:()=>{ui.monOff=Math.min(0,ui.monOff+1);render();},monNow:()=>{ui.monOff=0;render();},
   habitInfo:el=>toast(HABFILL[el.dataset.h]||'Fills itself in from your logs.'),
@@ -2758,10 +2858,13 @@ function parseTalk(raw,cx){
   function cls(c0,deep){
     let c=c0.replace(FILL,'').replace(/[.!?]+$/,'').trim();if(!c)return[];
     const l=c.toLowerCase();let m;
-    if(m=/^(?:open|go to|show me|show|take me to)\s+(?:my |the )?(today|week|college|money|goals|body|projects?|journal|troph(?:y|ies)(?: shelf)?|settings|gym log|rosette|guitar|documents?)(?: page| tab| app)?$/i.exec(l)){const w=m[1];return[it('go',{t:'Open '+w,to:/^troph/.test(w)?'trophies':/^project/.test(w)?'projects':/gym log/.test(w)?'@gym-log':/rosette|guitar/.test(w)?'@rosette':/^doc/.test(w)?'@documents':w})];}
+    if(m=/^(?:open|go to|show me|show|take me to)\s+(?:my |the )?(today|week|college|money|goals|body|projects?|journal|content|troph(?:y|ies)(?: shelf)?|settings|gym log|rosette|guitar|documents?)(?: page| tab| app)?$/i.exec(l)){const w=m[1];return[it('go',{t:'Open '+w,to:/^troph/.test(w)?'trophies':/^project/.test(w)?'projects':/gym log/.test(w)?'@gym-log':/rosette|guitar/.test(w)?'@rosette':/^doc/.test(w)?'@documents':w})];}
     if(m=/^(?:(?:today'?s |my |the )*(?:win|journal|diary)(?: (?:of|for) (?:the day|today)| today)?(?: is| was|:|,)?|i(?:'m| am) proud (?:of|that)|dear diary,?)\s+(.+)/i.exec(c))return[it('win',{t:cap(m[1].replace(/^(?:that|is|was)\s+/i,'').trim()),date:cx.today})];
     if(m=/^(?:first thing tomorrow|tomorrow'?s first move)(?: is|:|,)?\s+(.+)/i.exec(c))return[it('first',{t:cap(m[1].replace(/^(?:to|i(?:'ll| will| need to))\s+/i,'')),date:cx.today})];
     const range0=range(c),every=/\bevery\b/i.test(c)&&new RegExp('\\b(?:'+DN.join('|')+')s?\\b','i').test(c)||/\bevery ?day\b/i.test(c);
+    // videos and clips
+    if(m=/^(?:add |new |i have |i've got |i got |here'?s )*(?:a |an |another |my )*(?:new )?(?:video|content|reel|tik ?tok|short|post) idea(?: is| about|:|,| for)*\s+(.+)/i.exec(c))return[it('idea',{t:cap(m[1])})];
+    if(m=/^i(?:'ve| have)? (?:just )?(filmed|recorded|shot|posted|uploaded)\s+(.+)/i.exec(c)){const vid=/^(?:posted|uploaded)/i.test(m[1]),L=(vid?cx.videos:cx.shots)||[],hit=[];(vid?[m[2]]:m[2].split(/\s*(?:,|\band\b)\s*/i)).forEach(q=>{const f=q&&best(L,q);if(f&&!hit.some(h=>h.id===f.x.id))hit.push(it(vid?'posted':'filmed',{id:f.x.id,t:f.x.t,unsure:f.sc<.7}));});if(hit.length)return hit;if(L.length)return[it('none',{t:cap(c),why:vid?'I could not find that video.':'I could not find that clip.'})];}
     // goals, projects, habits, countdowns, bills: said by name
     if(m=/^(?:add |set |make |new |create )*(?:a |an |my |another )*(?:new )?(?:(big|long[- ]term|weekly|monthly) )?goal(?: for (?:the |this )?(week|month))?(?: called| is| to|:)*\s+(.+)/i.exec(c)){const w=((m[1]||'')+(m[2]||'')).toLowerCase();return[it('goal',{t:tidy(m[3]),span:/week/.test(w)?'week':/month/.test(w)?'month':'big'})];}
     if(m=/^(?:my )?next (?:step|move)(?: (?:for|on|in))? (.+?)(?: is|:)(?: to)?\s+(.+)/i.exec(c)){const p=best((cx.projects||[]).map(x=>({id:x.id,t:x.name})),m[1]);return[p?it('next',{id:p.x.id,p:p.x.t,t:cap(m[2])}):it('none',{t:cap(c),why:'I could not find that project.'})];}
@@ -2823,6 +2926,7 @@ function parseTalk(raw,cx){
     const w=when(c);
     if(cx.page==='college')return deadline().map(x=>Object.assign(x,{unsure:true}));
     if(cx.page==='goals')return[it('goal',{t:tidy(c),span:'big',unsure:true})];
+    if(cx.page==='content')return[it('idea',{t:cap(c),unsure:true})];
     if(cx.page==='journal')return[it('win',{t:cap(c),date:cx.today,unsure:true})];
     if(cx.page==='money')return[it('money',{raw:c0})];
     if(cx.page==='body')return[it('none',{t:cap(c),why:'Try “9,000 steps”, “160 grams of protein” or “slept 8 hours”.'})];
@@ -2830,7 +2934,7 @@ function parseTalk(raw,cx){
   }
   // cut into pieces, then glue back anything that does not stand alone ("milk and eggs")
   const s=String(raw||'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g,' ').replace(/\b([ap])\.\s?m\.?(?=\s|$|,)/gi,'$1m').trim(),bits=s.split(/(\s*(?:[;!?\n]|\.(?!\d)|,(?!\d{3}\b))\s*(?:(?:and|then|also)\s+)*|\s+(?:and then|and also|and|then|also|plus)\s+)/i),seg=[];
-  const free=x=>/^(?:.*\b)?(?:win|journal|proud|diary)\b/i.test(x)&&cls(x)&&cls(x)[0]&&cls(x)[0].kind==='win';
+  const free=x=>/\b(?:win|journal|proud|diary|idea)\b/i.test(x)&&cls(x)&&cls(x)[0]&&/^(?:win|idea)$/.test(cls(x)[0].kind);
   for(let i=0;i<bits.length;i+=2){
     const c=(bits[i]||'').trim(),sep=bits[i-1]||'';if(!c||!c.replace(FILL,'').trim())continue;
     const last=seg[seg.length-1],k=cls(c),mk=x=>x&&x.length&&x.every(q=>q.kind==='money');
@@ -2860,6 +2964,9 @@ const TALKS={
   body:(o,un)=>setAt(`body.${o.date}.${o.f}`,o.v,un),
   grade:(o,un)=>setAt(`classes.@${o.id}.current`,o.v,un),
   next:(o,un)=>setAt(`projects.@${o.id}.next`,o.t,un),
+  idea:(o,un)=>addTo('videos',Object.assign(ENT.video.make(),{t:o.t}),un),
+  filmed:(o,un)=>setAt(`shots.@${o.id}.done`,true,un),
+  posted:(o,un)=>{setAt(`videos.@${o.id}.stage`,'posted',un);setAt(`videos.@${o.id}.on`,todayKey(),un);},
   win:(o,un)=>{const w=(S.notes[o.date]||{}).win;setAt(`notes.${o.date}.win`,w&&w.trim()?w.trim()+'. '+o.t:o.t,un);},
   first:(o,un)=>setAt(`notes.${o.date}.first`,o.t,un),
   prio:(o,un)=>{
@@ -2871,13 +2978,13 @@ const TALKS={
     if(o.list==='prio'){const p=`priorities.${todayKey()}.${o.id}`,was=getPath(p);setPath(p,Object.assign({},was,{d:true}));un.push(()=>setPath(p,was));return;}
     const x=S[o.list].find(q=>q.id===o.id);if(x){x.done=true;un.push(()=>{const q=S[o.list].find(y=>y.id===o.id);if(q)q.done=false;});}}
 };
-const TALKTAG={task:'Task',deadline:'Deadline',newbill:'Bill',count:'Countdown',project:'New project',habit:'New habit',win:'Today’s win',first:'First move tomorrow',done:'Ticked off'};
+const TALKTAG={idea:'Video idea',filmed:'Clip filmed',posted:'Video posted',task:'Task',deadline:'Deadline',newbill:'Bill',count:'Countdown',project:'New project',habit:'New habit',win:'Today’s win',first:'First move tomorrow',done:'Ticked off'};
 function talkCx(){
   const key=todayKey(),P=S.priorities[key]||{},m={today:key,bills:S.bills,savings:S.savings,gigs:S.gigs,expenses:S.expenses};
   const open=[...['p0','p1','p2'].filter(k=>P[k]&&P[k].t&&!P[k].d).map(k=>({id:k,t:P[k].t,list:'prio'})),...S.tasks.filter(x=>!x.done).map(x=>({id:x.id,t:x.t,list:'tasks'})),...S.deadlines.filter(x=>!x.done).map(x=>({id:x.id,t:x.t,list:'deadlines'})),...S.weeklyGoals.filter(x=>!x.done).map(x=>({id:x.id,t:x.t,list:'weeklyGoals'})),...S.habits.filter(h=>!h.auto&&!habitDone(h,key)).map(h=>({id:h.id,t:h.name,list:'habit'}))];
-  return{today:key,page:ui.page,classes:S.classes,projects:S.projects,open,money:r=>parseSay(r,m)};
+  return{today:key,page:ui.page,classes:S.classes,projects:S.projects,shots:S.shots.filter(x=>!x.done).map(x=>({id:x.id,t:x.t})),videos:S.videos.filter(x=>x.stage!=='posted').map(x=>({id:x.id,t:x.t})),open,money:r=>parseSay(r,m)};
 }
-const SAYEG={today:['Remind me to call mom tomorrow','My top priority is finish my essay','I slept 8 hours'],week:['Study tomorrow from 6 to 8 pm','I work Saturday 2 to 9 pm','Dentist on Friday from 10 to 11 am'],college:['Math essay due Friday','English quiz on January 20th','My grade in math is 92'],money:['I spent 12 dollars on lunch','I have 240 left','I made 80 mowing lawns'],body:['9,500 steps and 160 grams of protein','I slept 7 and a half hours','I went to the gym'],goals:['New goal: run a 5K','Weekly goal: read two chapters','My goal for this month is save 200'],projects:['Next step for Clothing brand is order samples','Add a project YouTube channel','Remind me to film on Friday'],journal:['My win today was I showed up tired','First thing tomorrow is the gym','I’m proud of my grade']};
+const SAYEG={today:['Remind me to call mom tomorrow','My top priority is finish my essay','I slept 8 hours'],week:['Study tomorrow from 6 to 8 pm','I work Saturday 2 to 9 pm','Dentist on Friday from 10 to 11 am'],college:['Math essay due Friday','English quiz on January 20th','My grade in math is 92'],money:['I spent 12 dollars on lunch','I have 240 left','I made 80 mowing lawns'],body:['9,500 steps and 160 grams of protein','I slept 7 and a half hours','I went to the gym'],goals:['New goal: run a 5K','Weekly goal: read two chapters','My goal for this month is save 200'],projects:['Next step for Clothing brand is order samples','Add a project YouTube channel','Remind me to film on Friday'],content:['Video idea: why I went back to college','I filmed the gym set and the desk clip','Remind me to film on Friday'],journal:['My win today was I showed up tired','First thing tomorrow is the gym','I’m proud of my grade']};
 function applySay(items){
   const un=[],at=Date.now();
   // "money left" describes what is true after everything else in the same sentence
