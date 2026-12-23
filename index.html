@@ -554,7 +554,18 @@ button.chip.gold{background:rgba(212,175,55,.12)}
 .yrs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px}
 .yrs i{display:block;height:8px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}.yrs u{display:block;height:100%;background:linear-gradient(90deg,var(--goldd),var(--gold2))}
 .yrs small{display:block;margin-top:4px;font-size:11.5px;color:var(--mu)}.yrs .on small{color:var(--gold2);font-weight:700}
-.vgrid{align-items:start;margin-bottom:20px}.vgs{margin:0 0 12px}.vtop{gap:8px;margin:2px 0 14px}.vtop button.chip{min-height:38px;padding:0 14px;cursor:pointer;font:inherit;font-size:13px}.vtabs{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.how ol{margin:12px 0;padding-left:20px;display:grid;gap:10px;line-height:1.5}.sech{display:flex;gap:8px;align-items:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:4px 0 12px}.sech span{color:var(--mu);letter-spacing:0}
+.vgrid{align-items:start;margin-bottom:20px}.vgs{margin:0 0 12px}.okc{color:var(--ok,#8fd19e)!important}.badc{color:var(--bad,#ff8d7a)!important}
+.upl{position:relative;overflow:hidden;cursor:pointer}.upl input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:40px;min-height:0}.upl:focus-within{outline:2px solid var(--gold2);outline-offset:2px}.upb{font-size:12.5px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:linear-gradient(90deg,rgba(212,175,55,.28) var(--p),transparent var(--p));white-space:nowrap}
+.vbar{display:flex;gap:4px;margin-top:12px}.vbar i{flex:1;font-style:normal;height:4px;border-radius:4px;background:rgba(255,255,255,.1);margin-bottom:18px;position:relative}.vbar small{position:absolute;top:7px;left:0;right:0;text-align:center;font-size:10.5px;color:var(--mu);overflow:hidden;text-overflow:ellipsis}.vbar .on{background:var(--gold)}.vbar .on small{color:var(--gold2)}.vbar .go{background:linear-gradient(90deg,var(--gold) 50%,rgba(255,255,255,.1) 50%)}.vsay{margin:2px 0 0;font-size:13px}.vsay small{display:block;color:var(--mu)}.vsay.bad{color:#ff8d7a}
+.fin{display:grid;gap:12px}.fin h4{margin:0;font-size:14px}.fin video,.vwait{width:100%;max-width:270px;aspect-ratio:9/16;border-radius:14px;background:#000}.vwait{display:grid;place-items:center;color:var(--mu);font-size:13px}.fin .morerow{margin:0}.fin button.chip{min-height:38px}
+.calbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}.calbar .sp{flex:1}.calbar .seg{width:auto}.csel{scroll-margin-top:90px}.calc{padding:0!important;overflow:hidden}.csel>*,.fin>*{min-width:0}.csel .vbar small{font-size:9.5px}.csel{grid-template-columns:minmax(0,1fr);margin:0;display:grid;gap:12px}.cselh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.chd,.cany,.cbd{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr))}.chd>div{text-align:center;padding:10px 0;border-left:1px solid var(--line)}.chd small,.cwd{color:var(--mu);font-size:11px}.chd b{display:block;font-size:18px}.now b{color:var(--gold2)}.cany{border-block:1px solid var(--line);min-height:26px}.cany>div{border-left:1px solid var(--line);padding:2px;min-width:0}.cbd{max-height:560px;overflow:auto}.chr{position:relative}.chr small{position:absolute;right:6px;transform:translateY(-50%);font-size:10px;color:var(--mu);white-space:nowrap}
+.cdy{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(180deg,transparent 0 calc(var(--h) - 1px),var(--line) calc(var(--h) - 1px) var(--h))}.cdy.now,.cmd.now{background-color:rgba(212,175,55,.05)}.cdy .cev{position:absolute;left:2px;right:2px;width:auto}
+.cev{display:block;width:100%;min-height:36px;text-align:left;font:inherit;font-size:11.5px;line-height:1.25;padding:4px 6px;border-radius:8px;border:1px dashed rgba(212,175,55,.5);background:#17171d;color:inherit;cursor:pointer;overflow:hidden;margin-bottom:2px}.cev b{display:block;color:var(--gold2);font-size:11px;white-space:nowrap}.cev span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.cev.fin{border-style:solid}.cev.book{border-style:solid;background:#4a3b10}.cev.done{border:1px solid #3d6b49;background:#15241a}.cev.bad{border:1px solid #ff8d7a;background:#33191a}.cev.sel{outline:2px solid var(--gold2)}
+.schm{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.calw{display:grid;gap:14px;align-items:start}@media(min-width:1000px){.calw.has{grid-template-columns:minmax(0,1fr) 300px}.calw.has .row2{grid-template-columns:1fr}}.cwd{text-align:center;padding:8px 0}.cmd{min-height:96px;padding:4px;border-top:1px solid var(--line);border-left:1px solid var(--line);min-width:0}.cmd>small{color:var(--mu);font-size:11.5px;display:block;padding:2px 4px}.cmd.out{opacity:.45}.ckey{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;font-size:12.5px;color:var(--mu)}.ckey i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px;border:1px dashed var(--gold);background:none}.ckey .fin{border-style:solid}.ckey .book{border-style:solid;background:#4a3b10}.ckey .done{border:1px solid #3d6b49;background:#15241a}
+.setl{list-style:none;padding:0;margin:14px 0;display:grid;gap:12px}.setl small{display:block;color:var(--mu)}.setl .ok b{color:var(--gold2)}
+.csel .fin video,.csel .vwait{max-width:190px}
+@media(max-width:640px){.item:has(.upl,.upb){flex-wrap:wrap}.item:has(.upl,.upb) .lab{flex:1 1 100%}.item:has(.upl,.upb) .meta{margin-left:auto}.chd,.cany,.cbd{grid-template-columns:30px repeat(7,minmax(0,1fr))}.cev span{display:none}.cev{text-align:center;padding:4px 1px}.cev b{font-size:10px;letter-spacing:-.02em}.cmd{min-height:66px;padding:2px}.chr small{right:3px;font-size:9px}.vtabs .seg{width:100%;max-width:none}.vtabs .seg button{padding-inline:4px}}.vtop{gap:8px;margin:2px 0 14px}.vtop button.chip{min-height:38px;padding:0 14px;cursor:pointer;font:inherit;font-size:13px}.vtabs{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.how ol{margin:12px 0;padding-left:20px;display:grid;gap:10px;line-height:1.5}.sech{display:flex;gap:8px;align-items:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:4px 0 12px}.sech span{color:var(--mu);letter-spacing:0}
 .vid{padding:16px}.vid.open{grid-column:1/-1}.vh{display:flex;gap:10px;align-items:flex-start;width:100%;background:none;border:0;padding:0 0 10px;color:inherit;font:inherit;text-align:left;cursor:pointer}.vh .vt{flex:1;min-width:0;min-height:26px}.vh b{display:block;font-size:15.5px;line-height:1.35}.vh q{display:block;margin-top:5px;color:var(--mu);font-size:13.5px;line-height:1.45}.vh .chev{width:18px;height:18px;flex:none;margin-top:3px;fill:none;stroke:var(--mu);stroke-width:2;transition:transform .2s}.vid.open .chev{transform:rotate(180deg)}
 .vb{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:16px;max-width:760px}.vb .morerow{margin:0}.vb textarea{line-height:1.55}.vb .vs h4{margin:4px 0 6px;font-size:14px}.vb .vs .morerow{margin-top:8px}.vf{display:flex;align-items:center;gap:4px;margin-top:12px}.vf .sp{flex:1}
 .stat small{display:block;color:var(--mu);font-size:11px;letter-spacing:.12em;text-transform:uppercase}.stat b{font-size:24px;color:var(--gold2);margin-right:6px}.stat span{color:var(--mu);font-size:12.5px}.cst{margin-bottom:16px}@media (max-width:940px){.cst{grid-template-columns:repeat(3,1fr)!important;gap:10px}.cst .card{padding:12px}}
@@ -2258,7 +2269,7 @@ const ui={page:'today',weekOff:0,bodyOff:0,monOff:0,dlFilter:'all',goalTab:'now'
 const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 const stageOf=v=>(STAGES.find(x=>x[0]===v.stage)||STAGES[0]);
 const clipsOf=v=>(v.shots||[]).map(id=>S.shots.find(x=>x.id===id)).filter(Boolean);
-const NEXTSTAGE={idea:['film','Film this one'],film:['edit','I’ve sent the clips'],edit:['ready','Mark as ready'],ready:['posted','Mark as posted']};
+const NEXTSTAGE={idea:['film','Film this one'],film:['edit','Move to editing'],edit:['ready','Mark as ready'],ready:['posted','Mark as posted']};
 const postWhen=v=>v.date?(v.date===todayKey()?'Today':v.date===fmt(addDays(NOW(),1))?'Tomorrow':dnice(v.date))+(v.time?', '+t12(v.time):''):'';
 /* Film one week, post the next. A video dated next week (or sooner) is filmed this week. No date yet: later. */
 const filmWeek=v=>{if(!v.date)return 9;const n=Math.floor(Math.round((parse(v.date)-weekStart(parse(todayKey())))/864e5)/7);return n<=1?0:n===2?1:9;};
@@ -2268,17 +2279,148 @@ const wkNo=mon=>{const d=S.videos.map(v=>v.date).filter(Boolean).sort()[0];retur
 const POSTDAYS=[0,2,4,6];
 /* The next free posting day: four videos a week, starting with the week you film now. */
 function freeSlot(){const mon=addDays(weekStart(parse(todayKey())),7);for(let w=0;w<52;w++){const a=addDays(mon,7*w),ds=POSTDAYS.map(i=>fmt(addDays(a,i))),inWk=S.videos.filter(v=>v.date&&wkOf(v.date)===fmt(a)).map(v=>v.date);if(inWk.length>=4)continue;const d=ds.find(x=>!inWk.includes(x));if(d)return d;}return fmt(mon);}
+/* ---- Studio: clips go up, an edited video comes back, posts go out on time. The private parts live in studio/. ---- */
+const NETS=[['tiktok','TikTok'],['instagram','Instagram'],['youtube','YouTube']],MAXUP=52428800;
+const stu={jobs:{},up:{},urls:{},ok:null,about:null,busy:'',last:0};
+const jobOf=v=>stu.jobs[v.id],shotFiles=x=>x.files||[],upBusy=()=>Object.values(stu.up).some(u=>!u.err);
+const whenOf=v=>v.date?new Date(v.date+'T'+(v.time||'17:00')+':00'):null,netsOf=v=>v.nets||NETS.map(n=>n[0]);
+const working=v=>{const j=jobOf(v);return !!j&&(j.status==='queued'||j.status==='editing')&&Date.now()-Date.parse(j.updated_at)<54e5;};
+const booked=v=>!!(jobOf(v)&&(jobOf(v).posts||[]).length);
+async function stuCall(b){
+  let r;try{r=await sbFetch('/functions/v1/studio',{method:'POST',body:JSON.stringify(b)});}catch(e){throw new Error('No connection. Try again.');}
+  let j={};try{j=await r.json();}catch(e){}
+  if(!r.ok)throw new Error(r.status===404?'The studio is not set up yet.':j.error||'The studio server had a problem. Try again.');
+  return j;
+}
+async function stuPull(){
+  if(!sbSess||stu.pulling)return;stu.pulling=true;
+  try{
+    const r=await sbFetch('/rest/v1/studio_jobs?select=video_id,status,step,final_path,posts,post_at,updated_at');
+    if(!r.ok){if(r.status===404)stu.ok=false;return;}
+    const rows=await r.json();stu.ok=true;const was=JSON.stringify(stu.jobs);stu.jobs={};rows.forEach(j=>stu.jobs[j.video_id]=j);
+    let ch=false;const book=[];
+    S.videos.forEach(v=>{const j=jobOf(v);if(!j)return;
+      if(j.status==='done'&&j.final_path&&v.final!==j.final_path){v.final=j.final_path;if(v.stage!=='posted')v.stage='ready';ch=true;if(S.settings.autoPost&&!booked(v)&&whenOf(v)>new Date(Date.now()+12e4))book.push(v.id);}
+      else if(working(v)&&(v.stage==='film'||v.stage==='idea')){v.stage='edit';ch=true;}
+      const P=j.posts||[];if(P.length&&P.every(x=>x.state==='sent')&&v.stage!=='posted'){v.stage='posted';v.on=fmt(new Date(j.post_at));ch=true;}
+    });
+    if(ch)commit();else if(was!==JSON.stringify(stu.jobs)&&ui.page==='content')render();
+    for(const id of book)await stuBook(id,true);
+    if(rows.some(j=>(j.posts||[]).some(x=>x.state==='scheduled')&&Date.parse(j.post_at)<Date.now()-12e4)&&Date.now()-(stu.checked||0)>3e5){stu.checked=Date.now();stuCall({do:'check'}).then(()=>{stu.pulling=false;return stuPull();}).catch(()=>{});}
+  }catch(e){}finally{stu.pulling=false;stu.last=Date.now();}
+}
+setInterval(()=>{if(document.hidden||!sbSess||stu.ok===false&&Date.now()-stu.last<6e4)return;const act=S.videos.some(working);if(act||Date.now()-stu.last>(ui.page==='content'?6e4:3e5))stuPull();},8000);
+setTimeout(stuPull,500);addEventListener('hashchange',()=>{if(location.hash==='#content'&&Date.now()-stu.last>8000)stuPull();});
+/* One clip at a time, with a bar. A failed one can be tried again. */
+function putFile(path,file,onp){return new Promise((ok,no)=>{const c=sbCfg(),x=new XMLHttpRequest();x.open('POST',c.supabaseUrl.replace(/\/+$/,'')+'/storage/v1/object/studio/'+path);x.setRequestHeader('apikey',c.supabaseAnonKey);x.setRequestHeader('Authorization','Bearer '+sbSess.access_token);x.setRequestHeader('Content-Type',file.type||'video/mp4');x.upload.onprogress=e=>e.lengthComputable&&onp(e.loaded/e.total);x.onload=()=>x.status<300?ok():no(new Error(x.status===413?'That clip is over 50 MB.':/quota|exceed/i.test(x.responseText)?'The storage is full. Delete old clips first.':'It did not upload. Try again.'));x.onerror=()=>no(new Error('The connection dropped. Try again.'));x.send(file);});}
+let upLine=Promise.resolve();
+function upClips(id,files){
+  const x=S.shots.find(q=>q.id===id);if(!x||!files.length)return;
+  if(!sbSess){toast('Sign in first, in Settings.');return;}
+  if(stu.ok===false){studioSetup();return;}
+  const big=files.find(f=>f.size>MAXUP);if(big){stu.up[id]={err:`${big.name} is ${Math.round(big.size/1048576)} MB. The most is 50 MB. On your iPhone: Settings, Camera, Record Video, choose 1080p at 30 fps.`};render();return;}
+  stu.up[id]={pct:0,n:files.length};render();
+  upLine=upLine.then(async()=>{
+    try{
+      for(let i=0;i<files.length;i++){const f=files[i],ext=(f.name.match(/\.(\w{2,4})$/)||[,'mp4'])[1].toLowerCase(),path=`${sbSess.uid}/clips/${id.replace(/[^\w-]/g,'')}-${uid()}.${ext}`;
+        if(sbSess.expires_at*1000-Date.now()<3e5)await sbRefresh();
+        await putFile(path,f,q=>{const u=stu.up[id];if(!u)return;u.pct=Math.round((i+q)/files.length*100);document.querySelectorAll(`[data-up="${CSS.escape(id)}"]`).forEach(e=>{e.style.setProperty('--p',u.pct+'%');e.textContent='Uploading '+u.pct+'%';});});
+        const s=S.shots.find(q=>q.id===id);if(s){s.files=shotFiles(s).concat({p:path,n:f.name.slice(0,80),s:f.size});s.done=true;}
+      }
+      delete stu.up[id];commit();toast('Uploaded');
+      for(const v of S.videos.filter(v=>v.stage==='film'&&v.date&&(v.shots||[]).includes(id)))if(clipsOf(v).every(c=>shotFiles(c).length)&&!jobOf(v))await stuEdit(v.id);
+    }catch(e){stu.up[id]={err:e.message};render();}
+  });
+}
+async function stuEdit(id,note){
+  const v=S.videos.find(x=>x.id===id);if(!v)return;const clips=clipsOf(v).flatMap(c=>shotFiles(c).map(f=>({t:c.t,how:c.how,path:f.p})));
+  try{stu.busy=id;render();await stuCall({do:'edit',note:note||'',video:{id:v.id,t:v.t,hook:v.hook,script:v.script,look:v.look,caption:v.caption},clips});const q=S.videos.find(x=>x.id===id);if(q){q.stage='edit';commit();}toast('Editing started');}
+  catch(e){toast(e.message);}finally{stu.busy='';await stuPull();render();}
+}
+async function stuBook(id,auto){
+  const v=S.videos.find(x=>x.id===id);if(!v)return;
+  if(!v.date){toast('Choose a day first.');return;}if(!v.time){v.time='17:00';commit();}
+  try{stu.busy=id;render();const at=whenOf(v).toISOString();await stuCall(booked(v)&&!auto?{do:'move',video_id:id,at}:{do:'post',video_id:id,at,nets:netsOf(v),caption:v.caption,title:v.hook||v.t});toast('Scheduled for '+postWhen(v));}
+  catch(e){toast(e.message);}finally{stu.busy='';await stuPull();render();}
+}
+async function fileUrl(path,name){const r=await sbFetch('/storage/v1/object/sign/studio/'+path,{method:'POST',body:JSON.stringify({expiresIn:21600})});if(!r.ok)throw new Error('The video could not be opened.');return sbCfg().supabaseUrl.replace(/\/+$/,'')+'/storage/v1'+(await r.json()).signedURL+(name?'&download='+encodeURIComponent(name):'');}
+function finalSrc(v){const u=stu.urls[v.final];if(u&&u.t>Date.now()-18e6)return u.u;if(sbSess&&!(u&&u.w)){stu.urls[v.final]={w:1};fileUrl(v.final).then(x=>{stu.urls[v.final]={u:x,t:Date.now()};render();}).catch(()=>{setTimeout(()=>delete stu.urls[v.final],15000);});}return'';}
+/* Where a video is, in words and as a bar. */
+function vidState(v){
+  const j=jobOf(v),cl=clipsOf(v),got=cl.filter(c=>shotFiles(c).length).length,P=j&&j.posts||[],bad=P.find(x=>x.state==='error');
+  if(bad)return[4,'Problem posting to '+(NETS.find(n=>n[0]===bad.net)||[,'it'])[1],'bad',bad.why];
+  if(v.stage==='posted')return[5,'Posted','ok'];
+  if(P.length)return[4,'Scheduled','ok'];
+  if(working(v))return[2,j.step||'Editing','warn'];
+  if(j&&j.status==='failed')return[1,'Editing stopped','bad',j.step];
+  if(j&&(j.status==='queued'||j.status==='editing'))return[1,'The editor went quiet','bad','Press Edit again.'];
+  if(v.final)return[3,'Finished','ok'];
+  if(cl.some(c=>stu.up[c.id]&&!stu.up[c.id].err))return[1,'Uploading','warn'];
+  return got?[1,`${got} of ${cl.length} uploaded`,'']:[0,'',''];
+}
+function vidBar(v){const[n,t,c,why]=vidState(v);return n?`<div class="vbar" role="img" aria-label="${esc(t)}">${['Clips','Editing','Finished','Scheduled','Posted'].map((l,i)=>`<i class="${i<n-(working(v)?1:0)?'on':i===n-1&&working(v)?'go':''}"><small>${l}</small></i>`).join('')}</div><p class="vsay ${c}">${esc(t)}${why?`<small>${esc(why)}</small>`:''}</p>`:'';}
+function upBit(x){const u=stu.up[x.id],n=shotFiles(x).length;return u&&!u.err?`<span class="upb" data-up="${esc(x.id)}" style="--p:${u.pct}%">Uploading ${u.pct}%</span>`:`<label class="btn sm ${n?'ghost':''} upl">${n?'Add another take':'Upload'}<input type="file" accept="video/*,audio/*,image/*,.mov,.m4a" multiple data-upin="${esc(x.id)}" aria-label="Upload: ${esc(x.t)}"></label>`;}
+function finalBox(v){
+  if(!v.final)return'';const src=finalSrc(v),b=booked(v),mv=b&&Math.abs(Date.parse(jobOf(v).post_at)-whenOf(v))>3e4,busy=stu.busy===v.id;
+  return `<div class="fin"><h4>Finished video</h4>${src?`<video controls playsinline preload="metadata" src="${esc(src)}"></video>`:'<div class="vwait">Opening the video.</div>'}
+    <div class="morerow"><button type="button" class="btn sm" data-act="saveFinal" data-id="${v.id}">Download</button>${b||v.stage==='posted'?'':`<button type="button" class="btn sm ghost" data-act="askEdit" data-id="${v.id}">Ask for a change</button>`}</div>
+    ${v.stage==='posted'?'':`<div class="chips">${NETS.map(([k,l])=>`<button type="button" class="chip ${netsOf(v).includes(k)?'gold':''}" data-act="vNet" data-id="${v.id}" data-v="${k}" aria-pressed="${netsOf(v).includes(k)}" ${b?'disabled':''}>${l}</button>`).join('')}</div>
+    <div class="morerow">${b&&!mv?`<span class="chip ok">Posts ${esc(postWhen(v))}</span>`:`<button type="button" class="btn sm pri" data-act="bookVid" data-id="${v.id}" ${busy?'disabled':''}>${busy?'One moment':mv?'Save the new time':'Approve and schedule'}</button>`}${b?`<button type="button" class="btn sm ghost" data-act="unbook" data-id="${v.id}" ${busy?'disabled':''}>Take off the schedule</button>`:''}</div>`}</div>`;
+}
+/* The schedule, like a calendar. Drag a video to move it, or tap it and change the time. */
+function pageSchedule(){
+  const mon=addDays(weekStart(parse(todayKey())),7*(ui.calOff||0)),V=S.videos.filter(v=>v.date),mode=ui.calV||'week',today=todayKey(),sel=S.videos.find(v=>v.id===ui.calSel);
+  const kind=v=>{const j=jobOf(v);return j&&(j.posts||[]).some(x=>x.state==='error')?'bad':v.stage==='posted'?'done':booked(v)?'book':v.final?'fin':'';};
+  const ev=(v,st)=>`<button type="button" class="cev ${kind(v)} ${ui.calSel===v.id?'sel':''}" draggable="${v.stage!=='posted'}" data-drag="${v.id}" data-act="calPick" data-id="${v.id}" data-k="ce-${v.id}" ${st?`style="${st}"`:''} aria-label="${esc(v.t)}, ${esc(postWhen(v))}"><b>${v.time?t12(v.time).replace(':00',''):'Any time'}</b><span>${esc(v.t)}</span></button>`;
+  let grid='',title='';
+  if(mode==='week'){
+    const ds=[...Array(7)].map((_,i)=>fmt(addDays(mon,i))),H=46,A=7;title=dshort(ds[0])+' to '+dshort(ds[6]);
+    grid=`<div class="schw"><div class="chd"><i></i>${ds.map((d,i)=>`<div class="${d===today?'now':''}"><small>${DAYS[i].slice(0,3)}</small><b>${+d.slice(8)}</b></div>`).join('')}</div>
+      <div class="cany"><i></i>${ds.map(d=>`<div data-day="${d}">${V.filter(v=>v.date===d&&(!v.time||v.time<'07:00')).map(v=>ev(v)).join('')}</div>`).join('')}</div>
+      <div class="cbd"><div class="chr">${[...Array(17)].map((_,i)=>`<small style="top:${i*H}px">${i?t12(pad(i+A)+':00').replace(':00',''):''}</small>`).join('')}</div>${ds.map(d=>`<div class="cdy ${d===today?'now':''}" data-day="${d}" data-hr="${A}" style="height:${17*H}px;--h:${H}px">${V.filter(v=>v.date===d&&v.time>='07:00').map(v=>{const[h,m]=v.time.split(':').map(Number);return ev(v,`top:${Math.min((h-A+m/60)*H,16.2*H)}px`);}).join('')}</div>`).join('')}</div></div>`;
+  }else{
+    const f=parse(todayKey());f.setDate(1);f.setMonth(f.getMonth()+(ui.calOff||0));const s0=weekStart(f),m=f.getMonth();title=f.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+    const n=Math.ceil((dow(f)+new Date(f.getFullYear(),m+1,0).getDate())/7)*7;
+    grid=`<div class="schm">${DAYS.map(d=>`<small class="cwd">${d.slice(0,3)}</small>`).join('')}${[...Array(n)].map((_,i)=>{const x=addDays(s0,i),d=fmt(x);return `<div class="cmd ${x.getMonth()===m?'':'out'} ${d===today?'now':''}" data-day="${d}"><small>${x.getDate()}</small>${V.filter(v=>v.date===d).sort((a,b)=>a.time.localeCompare(b.time)).map(v=>ev(v)).join('')}</div>`;}).join('')}</div>`;
+  }
+  return `<div class="calbar"><button type="button" class="btn sm ghost" data-act="calGo" data-v="-1" aria-label="Earlier">‹</button><b>${title}</b><button type="button" class="btn sm ghost" data-act="calGo" data-v="1" aria-label="Later">›</button><button type="button" class="btn sm ghost" data-act="calGo" data-v="0">Today</button><span class="sp"></span>${segc('calV',mode,[['week','Week'],['month','Month']])}</div>
+    <div class="calw ${sel?'has':''}"><section class="card calc">${grid}</section>${sel?`<section class="card csel" data-k="csel"><div class="cselh"><b>${esc(sel.t)}</b><button type="button" class="ib" data-act="calPick" data-id="${sel.id}" aria-label="Close">${svg('x')}</button></div><div class="row2"><label class="fld"><span>Post on</span>${inp(`videos.@${sel.id}.date`,sel.date,{type:'date',aria:'Posting date'})}</label><label class="fld"><span>At</span>${inp(`videos.@${sel.id}.time`,sel.time,{type:'time',aria:'Posting time'})}</label></div>${vidBar(sel)}${finalBox(sel)}<div class="morerow"><button type="button" class="btn sm ghost" data-act="goVid" data-id="${sel.id}">Open this video</button></div></section>`:''}</div>
+    <div class="ckey"><span><i></i>Planned</span><span><i class="fin"></i>Finished</span><span><i class="book"></i>Scheduled</span><span><i class="done"></i>Posted</span></div>
+    <label class="tgl"><input type="checkbox" data-set="settings.autoPost" ${S.settings.autoPost?'checked':''}><span>Schedule finished videos for me, without asking</span></label>`;
+}
+function moveVid(id,date,time){const v=S.videos.find(x=>x.id===id);if(!v||v.stage==='posted')return;const was=[v.date,v.time];v.date=date;if(time)v.time=time;if(booked(v)&&whenOf(v)<new Date(Date.now()+12e4)){[v.date,v.time]=was;render();toast('Choose a time in the future.');return;}const b=booked(v);commit();if(b){stuBook(id);return;}undoFn=()=>{const q=S.videos.find(x=>x.id===id);if(q)[q.date,q.time]=was;};toast('Moved to '+postWhen(v),true);}
+document.addEventListener('dragstart',e=>{const t=e.target.closest&&e.target.closest('[data-drag]');if(t){e.dataTransfer.setData('text/plain',t.dataset.drag);e.dataTransfer.effectAllowed='move';}});
+document.addEventListener('dragover',e=>{if(e.target.closest&&e.target.closest('[data-day]'))e.preventDefault();});
+document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('[data-day]');if(!d)return;e.preventDefault();let time='';if(d.dataset.hr){const q=Math.max(0,Math.round((e.clientY-d.getBoundingClientRect().top)/46*4)/4);time=pad(Math.min(23,+d.dataset.hr+Math.floor(q)))+':'+pad(Math.round(q%1*60));}moveVid(e.dataTransfer.getData('text/plain'),d.dataset.day,time);});
+document.addEventListener('change',e=>{const i=e.target;if(i.dataset&&i.dataset.upin){const f=[...i.files];i.value='';upClips(i.dataset.upin,f);}});
+addEventListener('beforeunload',e=>{if(upBusy())e.preventDefault();});
+/* What is connected, in plain words. */
+async function studioSetup(){
+  const dlg=$('#dlg');if(dlg.open)dlg.close();const row=(ok,t,s)=>`<li class="${ok?'ok':''}"><b>${ok?'✓ ':''}${t}</b><small>${s}</small></li>`;
+  const draw=(a,err)=>{const nets=a&&a.nets||[];dlg.innerHTML=`<form class="dform how" method="dialog"><h2>Connections</h2>${err?`<p class="sub">${esc(err)}</p>`:''}<ul class="setl">${row(!!sbSess,'Signed in',sbSess?'Your clips stay in your own private storage.':'Sign in under Settings first.')}${row(!!a,'Uploads',a?'Ready.':'Not set up yet. Claude will walk you through it.')}${row(a&&a.edit,'Automatic editing',a&&a.edit?'Starts when a video has all its clips.':'Not connected yet.')}${NETS.map(([k,l])=>row(nets.some(n=>n.net===k),l,nets.some(n=>n.net===k)?'Posts as '+esc(nets.find(n=>n.net===k).name):'Not connected yet.')).join('')}${row(false,'Storage',`Your raw clips use ${mb(S.shots)} MB. The free space is 1,000 MB, finished videos included.`)}</ul>${oldClips().length?`<button type="button" class="btn sm ghost" data-act="clearClips">Clear ${mb(oldClips())} MB of clips from posted videos</button>`:''}<div class="dacts"><span class="sp"></span><button type="submit" class="btn pri">Close</button></div></form>`;};
+  draw(stu.about,sbSess?'Checking.':'');dlg.showModal();if(!sbSess)return;
+  try{stu.about=await stuCall({do:'about'});stu.ok=true;if(dlg.querySelector('.setl'))draw(stu.about);stuPull();}catch(e){if(dlg.querySelector('.setl'))draw(null,e.message);}
+}
+/* Raw clips nobody needs any more: every video that uses them is already posted. */
+const oldClips=()=>S.shots.filter(x=>shotFiles(x).length&&!stu.up[x.id]&&(u=>u.length&&u.every(v=>v.stage==='posted'))(S.videos.filter(v=>(v.shots||[]).includes(x.id))));
+const mb=a=>Math.round(a.flatMap(shotFiles).reduce((n,f)=>n+(f.s||0),0)/1048576);
+async function clearClips(){
+  const L=oldClips(),paths=L.flatMap(shotFiles).map(f=>f.p);if(!paths.length)return;
+  const r=await sbFetch('/storage/v1/object/studio',{method:'DELETE',body:JSON.stringify({prefixes:paths})});
+  if(!r.ok)throw new Error('The clips could not be cleared. Try again.');
+  L.forEach(x=>{const q=S.shots.find(y=>y.id===x.id);if(q)q.files=shotFiles(q).filter(f=>!paths.includes(f.p));});commit();
+}
 function shotRow(x,o={}){
   const used=S.videos.filter(v=>(v.shots||[]).includes(x.id)).length;
-  return `<div class="item ${x.done?'done':''}" data-k="${o.k||'sh'}-${x.id}"><label class="lab">${cbx(`shots.@${x.id}.done`,x.done,'Filmed: '+x.t)}<span class="txt">${esc(x.t)}${x.how?`<small>${esc(x.how)}</small>`:''}${!o.vid&&used>1?`<small class="gold">Used in ${used} videos</small>`:''}</span></label><div class="meta">${ibEdit('shot',x.id)}${o.vid?`<button class="ib" type="button" data-act="dropShot" data-id="${x.id}" data-v="${o.vid}" aria-label="Take this clip out of the video">${svg('x')}</button>`:ibDel('shot',x.id)}</div></div>`;
+  return `<div class="item ${x.done?'done':''}" data-k="${o.k||'sh'}-${x.id}"><label class="lab">${cbx(`shots.@${x.id}.done`,x.done,'Filmed: '+x.t)}<span class="txt">${esc(x.t)}${x.how?`<small>${esc(x.how)}</small>`:''}${!o.vid&&used>1?`<small class="gold">Used in ${used} videos</small>`:''}${shotFiles(x).length?`<small class="okc">${plural(shotFiles(x).length,'take')} uploaded</small>`:''}${stu.up[x.id]&&stu.up[x.id].err?`<small class="badc">${esc(stu.up[x.id].err)}</small>`:''}</span></label><div class="meta">${upBit(x)}${ibEdit('shot',x.id)}${o.vid?`<button class="ib" type="button" data-act="dropShot" data-id="${x.id}" data-v="${o.vid}" aria-label="Take this clip out of the video">${svg('x')}</button>`:ibDel('shot',x.id)}</div></div>`;
 }
 function videoCard(v){
   const open=ui.vid===v.id,cl=clipsOf(v),got=cl.filter(x=>x.done).length,late=v.stage!=='posted'&&v.date&&v.date<todayKey(),nx=NEXTSTAGE[v.stage],P=`videos.@${v.id}.`,link=safeUrl(v.link);
   const area=(k,l,ph,rows)=>`<label class="fld"><span>${l}</span><textarea data-set="${P}${k}" rows="${rows}" placeholder="${ph}" aria-label="${l}">${esc(v[k])}</textarea></label>`;
   const cp=(k,l)=>v[k]?`<button type="button" class="btn sm ghost" data-act="copyVid" data-id="${v.id}" data-f="${k}">${l}</button>`:'';
   return `<section class="card vid ${open?'open':''}" data-k="vd-${v.id}"><button type="button" class="vh" data-act="openVid" data-id="${v.id}" aria-expanded="${open}"><span class="vt"><b>${esc(v.t)}</b>${v.hook?`<q>${esc(v.hook)}</q>`:''}</span><svg viewBox="0 0 24 24" class="chev" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-    <div class="chips"><span class="chip gold">${esc(v.topic||'Life')}</span>${cl.length&&v.stage!=='posted'&&v.stage!=='ready'?`<span class="chip ${got===cl.length?'ok':''}">${got} of ${cl.length} clips</span>`:''}${(v.stage==='edit'||v.stage==='ready')?`<span class="chip ${v.stage==='ready'?'ok':''}">${stageOf(v)[1]}</span>`:''}${v.stage==='posted'?(v.on?`<span class="chip ok">${dshort(v.on)}</span>`:''):v.date?`<span class="chip ${late?'bad':'warn'}">${late?'Was due '+dshort(v.date):postWhen(v)}</span>`:''}</div>
-    ${open?`<div class="vb">
+    <div class="chips"><span class="chip gold">${esc(v.topic||'Life')}</span>${cl.length&&v.stage!=='posted'&&v.stage!=='ready'?`<span class="chip ${got===cl.length?'ok':''}">${got} of ${cl.length} clips</span>`:''}${(v.stage==='edit'||v.stage==='ready')?`<span class="chip ${v.stage==='ready'?'ok':''}">${stageOf(v)[1]}</span>`:''}${v.stage==='posted'?(v.on?`<span class="chip ok">${dshort(v.on)}</span>`:''):v.date?`<span class="chip ${late?'bad':'warn'}">${late?'Was due '+dshort(v.date):postWhen(v)}</span>`:''}</div>${vidBar(v)}
+    ${open?`<div class="vb">${finalBox(v)}
       ${area('hook','First line','What makes someone stop scrolling',2)}
       ${area('script','Script','What you say, in your own words',9)}
       <div class="morerow">${cp('script','Copy script')}</div>
@@ -2287,10 +2429,9 @@ function videoCard(v){
       ${area('caption','Caption','Words under the post',3)}
       <div class="morerow">${cp('caption','Copy caption')}</div>
       <div class="row2"><label class="fld"><span>Post on</span>${inp(P+'date',v.date,{type:'date',aria:'Posting date'})}</label><label class="fld"><span>At</span>${inp(P+'time',v.time,{type:'time',aria:'Posting time'})}</label></div>
-      <label class="fld"><span>Finished video link</span>${inp(P+'link',v.link,{type:'url',ph:'Drive or iCloud link',aria:'Finished video link'})}</label>
-      <div class="morerow">${link?`<a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Open video ${svg('open')}</a>`:''}${v.stage==='ready'?`<a class="btn sm" href="https://www.tiktok.com/tiktokstudio/upload" target="_blank" rel="noopener noreferrer">TikTok Studio ${svg('open')}</a><a class="btn sm" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram ${svg('open')}</a>`:''}</div>
+      <div class="morerow">${link?`<a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Open video ${svg('open')}</a>`:''}${v.stage==='ready'&&!v.final?`<a class="btn sm" href="https://www.tiktok.com/tiktokstudio/upload" target="_blank" rel="noopener noreferrer">TikTok Studio ${svg('open')}</a><a class="btn sm" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram ${svg('open')}</a>`:''}</div>
       <label class="fld"><span>Stage</span><select data-set="${P}stage" aria-label="Stage">${STAGES.map(([k,l])=>`<option value="${k}" ${v.stage===k?'selected':''}>${l}</option>`).join('')}</select></label></div>`:''}
-    <div class="vf">${!v.date&&(v.stage==='idea'||v.stage==='film')?`<button type="button" class="btn sm ${open?'pri':''}" data-act="planVid" data-id="${v.id}">Add to a week</button>`:nx?`<button type="button" class="btn sm ${open?'pri':''}" data-act="stageVid" data-id="${v.id}" data-v="${nx[0]}">${nx[1]}</button>`:''}<span class="sp"></span>${ibEdit('video',v.id)}${ibDel('video',v.id)}</div></section>`;
+    <div class="vf">${!v.date&&(v.stage==='idea'||v.stage==='film')?`<button type="button" class="btn sm ${open?'pri':''}" data-act="planVid" data-id="${v.id}">Add to a week</button>`:working(v)||booked(v)?'':(()=>{const j=jobOf(v);return !v.final&&v.stage!=='posted'&&clipsOf(v).some(c=>shotFiles(c).length)?`<button type="button" class="btn sm pri" data-act="editVid" data-id="${v.id}" ${stu.busy===v.id?'disabled':''}>${stu.busy===v.id?'One moment':j?'Edit again':'Start editing'}</button>`:'';})()||(nx?`<button type="button" class="btn sm ${open?'pri':''}" data-act="stageVid" data-id="${v.id}" data-v="${nx[0]}">${nx[1]}</button>`:'')}<span class="sp"></span>${ibEdit('video',v.id)}${ibDel('video',v.id)}</div></section>`;
 }
 function pageContent(){
   const tab=ui.cTab,V=S.videos,by=k=>V.filter(v=>stageOf(v)[0]===k),need=S.shots.filter(x=>!x.done),wk=fmt(weekStart(NOW()));
@@ -2307,16 +2448,17 @@ function pageContent(){
     const free=live.filter(v=>!v.date),tops=[...TOPICS,...new Set(free.map(v=>v.topic).filter(t=>!TOPICS.includes(t)))].filter(t=>free.some(v=>v.topic===t)),cur=tops.includes(ui.vTopic)?ui.vTopic:tops[0];
     const later=free.length?fold('vlater','Ideas for later',`<div class="chips vtop">${tops.map(t=>`<button type="button" class="chip ${t===cur?'gold':''}" data-act="vTopic" data-v="${esc(t)}" aria-pressed="${t===cur}">${esc(t)} ${free.filter(v=>v.topic===t).length}</button>`).join('')}</div><div class="grid g3 vgrid">${free.filter(v=>v.topic===cur).map(videoCard).join('')}</div>`,{sum:plural(free.length,'idea')}):'';
     body=V.length?weeks+later+(done.length?fold('posted','Posted',`<div class="grid g3 vgrid">${done.map(videoCard).join('')}</div>`,{sum:String(done.length)}):''):emptyBox('No videos yet','Load the plan Claude made for you, or add your own idea.',`<button type="button" class="btn pri" data-act="loadPack">Load a plan</button>`);
-  }else if(tab==='film'){
+  }else if(tab==='cal')body=pageSchedule();
+  else if(tab==='film'){
     const use=x=>S.videos.filter(v=>v.stage!=='posted'&&(v.shots||[]).includes(x.id)).length,got=S.shots.filter(x=>x.done);
     const list=a=>`<div class="list">${a.slice().sort((a,b)=>use(b)-use(a)).map(x=>shotRow(x)).join('')}</div>`,main=wkShots.length?now:need,rest=wkShots.length?need.filter(x=>!now.includes(x)):[];
-    body=S.shots.length?card(main.length?(wkShots.length?`${main.length} to film this week`:`${main.length} to film`):wkShots.length?'This week is filmed':'Everything is filmed',main.length?list(main):'<div class="empty">Send the clips to Claude and the editing can start.</div>',{k:'c-need',right:addBtn('shot','Clip')})+(rest.length?fold('clater','For later videos',list(rest),{sum:String(rest.length)}):'')+(got.length?fold('filmed','Filmed',`<div class="list">${got.map(x=>shotRow(x)).join('')}</div>`,{sum:String(got.length)}):''):emptyBox('No clips to film','Clips from every video collect here, so you can film them in one go.',addBtn('shot','Add a clip'));
+    body=S.shots.length?card(main.length?(wkShots.length?`${main.length} to film this week`:`${main.length} to film`):wkShots.length?'This week is filmed':'Everything is filmed',main.length?list(main):'<div class="empty">Upload them and the editing starts by itself.</div>',{k:'c-need',right:addBtn('shot','Clip')})+(rest.length?fold('clater','For later videos',list(rest),{sum:String(rest.length)}):'')+(got.length?fold('filmed','Filmed',`<div class="list">${got.map(x=>shotRow(x)).join('')}</div>`,{sum:String(got.length)}):''):emptyBox('No clips to film','Clips from every video collect here, so you can film them in one go.',addBtn('shot','Add a clip'));
   }else{const hl=a=>`<div class="list">${a.map(h=>`<div class="item" data-k="hk-${h.id}"><div class="lab"><span class="txt">${esc(h.t)}${h.why?`<small>${esc(h.why)}</small>`:''}</span></div><div class="meta"><button type="button" class="btn sm" data-act="useHook" data-id="${h.id}">Use</button>${ibEdit('hook',h.id)}</div></div>`).join('')}</div>`,best=S.hooks.filter(h=>h.top),more=S.hooks.filter(h=>!h.top);
     body=S.hooks.length?best.length?card('Best right now',hl(best),{k:'c-hooks',right:addBtn('hook','Hook')})+(more.length?fold('hmore','More hooks',hl(more),{sum:String(more.length)}):''):card(plural(more.length,'hook'),hl(more),{k:'c-hooks',right:addBtn('hook','Hook')}):emptyBox('No hooks saved','Keep first lines that made you stop scrolling.',addBtn('hook','Add a hook'));}
   return `<div class="page" data-k="page-content">
     ${pageHead('Content',next.length?`Next: ${esc(next[0].t)}, ${postWhen(next[0])}`:'From idea to posted',addBtn('video','Idea')+`<button type="button" class="btn sm ghost" data-act="loadPack">Load a plan</button>`)}
     <div class="grid g3 cst"><section class="card stat"><small>To film</small><b>${wkShots.length?now.length:need.length}</b><span>${wkShots.length?'this week':'clips'}</span></section><section class="card stat"><small>Ready</small><b>${by('ready').length}</b><span>videos</span></section><section class="card stat"><small>Posted</small><b>${posted}</b><span>this week</span></section></div>
-    <div class="tabrow vtabs">${segc('cTab',tab,[['plan','Videos'],['film','Clips'],['hooks','Hooks']])}<button type="button" class="btn sm ghost" data-act="howContent">How it works</button></div>
+    <div class="tabrow vtabs">${segc('cTab',tab,[['plan','Videos'],['film','Clips'],['cal','Schedule'],['hooks','Hooks']])}<button type="button" class="btn sm ghost" data-act="howContent">How it works</button><button type="button" class="btn sm ghost" data-act="studioSetup">Connections</button></div>
     ${body}
   </div>`;
 }
@@ -2331,8 +2473,8 @@ function readPack(text){
   const str=(x,n)=>typeof x==='string'?x.slice(0,n):'',list=x=>Array.isArray(x)?x.filter(q=>q&&typeof q==='object').slice(0,200):[],id=x=>/^[\w-]{1,40}$/.test(x||'')?x:uid();
   const out={videos:list(o.videos).filter(x=>str(x.t,1)).map(x=>Object.assign(ENT.video.make(),{id:id(x.id),t:str(x.t,160),hook:str(x.hook,300),topic:TOPICS.includes(x.topic)?x.topic:'Comeback',stage:STAGES.some(q=>q[0]===x.stage)?x.stage:'idea',script:str(x.script,6000),look:str(x.look,2000),caption:str(x.caption,2500),date:/^\d{4}-\d\d-\d\d$/.test(x.date)?x.date:'',time:/^\d\d:\d\d$/.test(x.time)?x.time:'',shots:Array.isArray(x.shots)?x.shots.filter(q=>/^[\w-]{1,40}$/.test(q)):[]})),
     shots:list(o.shots).filter(x=>str(x.t,1)).map(x=>({id:id(x.id),t:str(x.t,160),how:str(x.how,600),done:false})),hooks:list(o.hooks).filter(x=>str(x.t,1)).map(x=>({id:id(x.id),t:str(x.t,300),why:str(x.why,300),...(x.top===true?{top:true}:{})}))};
-  /* "was" holds what an earlier plan said. A field is refreshed only if it still says exactly that. */
-  out.was={};list(o.videos).forEach(x=>{if(x.was&&typeof x.was==='object'&&typeof x.id==='string')out.was[x.id]=x.was;});
+  /* "was" holds what an earlier plan said (one text, or a list of them). A field is refreshed only if it still says exactly that. */
+  out.was={};out.hwas={};list(o.hooks).forEach(x=>{if(x.was&&Array.isArray(x.was.t))out.hwas[x.id]=x.was.t;});list(o.videos).forEach(x=>{if(x.was&&typeof x.was==='object'&&typeof x.id==='string')out.was[x.id]=x.was;});
   return out.videos.length+out.shots.length+out.hooks.length?out:null;
 }
 function loadPack(){
@@ -2342,9 +2484,10 @@ function loadPack(){
   const add=text=>{
     const k=readPack(text);if(!k){err.textContent='That does not look like a plan. Use the whole file, from the first { to the last }.';return;}
     let n=0;const was={};['videos','shots','hooks'].forEach(q=>{const have=new Set(S[q].map(x=>x.id)),fresh=k[q].filter(x=>!have.has(x.id)&&have.add(x.id));was[q]=fresh.map(x=>x.id);S[q].push(...fresh);n+=fresh.length;});
-    const upd=[];k.videos.forEach(x=>{const w=k.was[x.id],q=w&&!was.videos.includes(x.id)&&S.videos.find(y=>y.id===x.id);if(!q||q.stage==='posted')return;const old={};['t','hook','topic','script','look','caption','date','shots'].forEach(f=>{if(Object.prototype.hasOwnProperty.call(w,f)&&JSON.stringify(q[f]||(f==='shots'?[]:''))===JSON.stringify(w[f])&&JSON.stringify(q[f])!==JSON.stringify(x[f])){old[f]=q[f];q[f]=x[f];}});if(Object.keys(old).length)upd.push([x.id,old]);});
+    const upd=[];k.videos.forEach(x=>{const w=k.was[x.id],q=w&&!was.videos.includes(x.id)&&S.videos.find(y=>y.id===x.id);if(!q||q.stage==='posted')return;const old={};['t','hook','topic','script','look','caption','date','shots'].forEach(f=>{if(Object.prototype.hasOwnProperty.call(w,f)&&(Array.isArray(w[f])&&(f!=='shots'||Array.isArray(w[f][0]))?w[f]:[w[f]]).some(o=>JSON.stringify(q[f]||(f==='shots'?[]:''))===JSON.stringify(o))&&JSON.stringify(q[f])!==JSON.stringify(x[f])){old[f]=q[f];q[f]=x[f];}});if(Object.keys(old).length)upd.push([x.id,old]);});
+    k.hooks.forEach(x=>{const h=S.hooks.find(y=>y.id===x.id),w=k.hwas[x.id];if(h&&w&&w.includes(h.t)){upd.push([x.id,{t:h.t}]);h.t=x.t;}});
     dlg.close();if(!n&&!upd.length){toast('You already have everything in that plan');return;}
-    ui.cTab='plan';commit();undoFn=()=>{['videos','shots','hooks'].forEach(q=>{S[q]=S[q].filter(x=>!was[q].includes(x.id));});upd.forEach(([i,old])=>{const v=S.videos.find(x=>x.id===i);if(v)Object.assign(v,old);});};
+    ui.cTab='plan';commit();undoFn=()=>{['videos','shots','hooks'].forEach(q=>{S[q]=S[q].filter(x=>!was[q].includes(x.id));});upd.forEach(([i,old])=>{const v=S.videos.find(x=>x.id===i)||S.hooks.find(x=>x.id===i);if(v)Object.assign(v,old);});};
     toast(`Added ${plural(was.videos.length,'video')}, ${plural(was.shots.length,'clip')}, ${plural(was.hooks.length,'hook')}${upd.length?`. Updated ${upd.length}`:''}`,true);};
   f.querySelector('input[type=file]').onchange=async e=>{const x=e.target.files[0];if(!x)return;if(x.size>2e6){err.textContent='That file is too big to be a plan.';return;}add(await x.text());};
   f.onsubmit=e=>{e.preventDefault();add(f.p.value);};f.querySelector('[data-q=no]').onclick=()=>dlg.close();
@@ -2482,12 +2625,23 @@ const A={
   cTab:el=>{ui.cTab=el.dataset.v;render();},
   vTopic:el=>{ui.vTopic=el.dataset.v;ui.vid='';render();},
   planVid:el=>{const v=S.videos.find(x=>x.id===el.dataset.id);if(!v)return;const id=v.id,was=v.stage,d=freeSlot();v.date=d;v.stage='film';commit();undoFn=()=>{const q=S.videos.find(x=>x.id===id);if(q){q.date='';q.stage=was;}};toast(`Added to Week ${wkNo(wkOf(d))}, posts ${dnice(d)}`,true);},
+  calV:el=>{ui.calV=el.dataset.v;ui.calOff=0;render();},
+  calGo:el=>{const n=+el.dataset.v;ui.calOff=n?(ui.calOff||0)+n:0;render();},
+  calPick:el=>{ui.calSel=ui.calSel===el.dataset.id?'':el.dataset.id;render();if(ui.calSel&&innerWidth<1000)setTimeout(()=>{const c=$('.csel');if(c)c.scrollIntoView({block:'start',behavior:'smooth'});},60);},
+  clearClips:async el=>{if(!el.dataset.sure){el.dataset.sure=1;el.textContent='Sure? Finished videos stay. Raw clips cannot come back.';return;}el.disabled=true;try{await clearClips();toast('Old clips cleared');}catch(e){toast(e.message);}studioSetup();},
+  studioSetup:()=>studioSetup(),
+  editVid:el=>stuEdit(el.dataset.id),
+  bookVid:el=>stuBook(el.dataset.id),
+  unbook:async el=>{const id=el.dataset.id;try{stu.busy=id;render();await stuCall({do:'unpost',video_id:id});toast('Taken off the schedule');}catch(e){toast(e.message);}finally{stu.busy='';await stuPull();render();}},
+  vNet:el=>{const v=S.videos.find(x=>x.id===el.dataset.id);if(!v||booked(v))return;const k=el.dataset.v,n=netsOf(v);v.nets=n.includes(k)?n.filter(x=>x!==k):n.concat(k);commit();},
+  saveFinal:async el=>{const v=S.videos.find(x=>x.id===el.dataset.id);if(!v)return;try{const a=document.createElement('a');a.href=await fileUrl(v.final,(v.t.replace(/[^\w -]/g,'').trim()||'video')+'.mp4');a.rel='noopener';document.body.append(a);a.click();a.remove();}catch(e){toast(e.message);}},
+  askEdit:el=>{const id=el.dataset.id,dlg=$('#dlg');if(dlg.open)dlg.close();dlg.innerHTML=`<form class="dform" method="dialog"><h2>What should change?</h2><label class="fld"><span>In your own words</span><textarea name="n" rows="4" required placeholder="e.g. Cut the start, smaller captions"></textarea></label><div class="dacts"><span class="sp"></span><button type="button" class="btn ghost" onclick="this.closest(&#39;dialog&#39;).close()">Cancel</button><button type="submit" class="btn pri">Send</button></div></form>`;dlg.querySelector('form').onsubmit=e=>{const n=e.target.n.value.trim();if(n)stuEdit(id,n);};dlg.showModal();},
   howContent:()=>{const dlg=$('#dlg');if(dlg.open)dlg.close();dlg.innerHTML=`<form class="dform how" method="dialog"><h2>How Content works</h2><p class="sub">You film one week and post the next.</p><ol>
     <li><b>Sunday: load the plan.</b> Claude sends a file. Press Load a plan and choose it.</li>
-    <li><b>Film.</b> Open Clips. It lists only this week’s clips and where to put the phone. Tick each one.</li>
-    <li><b>Send the clips to Claude.</b> Then press I’ve sent the clips on that video.</li>
-    <li><b>Get the finished video back.</b> Press Mark as ready, copy the caption, and schedule it on TikTok and Instagram.</li>
-    <li><b>After it is up,</b> press Mark as posted. Today reminds you on posting days.</li></ol>
+    <li><b>Film.</b> Open Clips. It lists only this week’s clips and where to put the phone.</li>
+    <li><b>Upload.</b> Press Upload next to each clip. When a video has all its clips, the editing starts by itself.</li>
+    <li><b>Watch the bar.</b> Each video shows where it is: Clips, Editing, Finished, Scheduled, Posted.</li>
+    <li><b>Approve.</b> Watch the finished video, then press Approve and schedule. It goes out at the time you chose.</li></ol>
     <p class="sub"><b>Ideas for later</b> is a shelf. Press Add to a week when you want one. <b>Hooks</b> are first lines. Press Use to start a video from one.</p>
     <div class="dacts"><span class="sp"></span><button type="submit" class="btn pri">Got it</button></div></form>`;dlg.showModal();},
   openVid:el=>{ui.vid=ui.vid===el.dataset.id?'':el.dataset.id;render();},
@@ -3305,7 +3459,7 @@ if(!isArt()&&/^https?:$/.test(location.protocol)){
     navigator.serviceWorker.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{});})).catch(()=>{});
     // A new version has arrived: switch to it the next time the planner is out of sight, never mid-use.
     navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)fresh=true;});
-    document.addEventListener('visibilitychange',()=>{if(document.hidden&&fresh&&!$('#appwrap')&&!$('#dlg').open){saveNow();location.reload();}});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&fresh&&!upBusy()&&!$('#appwrap')&&!$('#dlg').open){saveNow();location.reload();}});
   }
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 }
