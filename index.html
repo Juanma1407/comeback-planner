@@ -2280,7 +2280,7 @@ const POSTDAYS=[0,2,4,6];
 /* The next free posting day: four videos a week, starting with the week you film now. */
 function freeSlot(){const mon=addDays(weekStart(parse(todayKey())),7);for(let w=0;w<52;w++){const a=addDays(mon,7*w),ds=POSTDAYS.map(i=>fmt(addDays(a,i))),inWk=S.videos.filter(v=>v.date&&wkOf(v.date)===fmt(a)).map(v=>v.date);if(inWk.length>=4)continue;const d=ds.find(x=>!inWk.includes(x));if(d)return d;}return fmt(mon);}
 /* ---- Studio: clips go up, an edited video comes back, posts go out on time. The private parts live in studio/. ---- */
-const NETS=[['tiktok','TikTok'],['instagram','Instagram'],['youtube','YouTube']],MAXUP=52428800;
+const NETS=[['tiktok','TikTok'],['instagram','Instagram'],['youtube','YouTube']],PIECE=47185920,ROOM=1e9;
 const stu={jobs:{},up:{},urls:{},ok:null,about:null,busy:'',last:0};
 const jobOf=v=>stu.jobs[v.id],shotFiles=x=>x.files||[],upBusy=()=>Object.values(stu.up).some(u=>!u.err);
 const whenOf=v=>v.date?new Date(v.date+'T'+(v.time||'17:00')+':00'):null,netsOf=v=>v.nets||NETS.map(n=>n[0]);
@@ -2312,28 +2312,54 @@ async function stuPull(){
 setInterval(()=>{if(document.hidden||!sbSess||stu.ok===false&&Date.now()-stu.last<6e4)return;const act=S.videos.some(working);if(act||Date.now()-stu.last>(ui.page==='content'?6e4:3e5))stuPull();},8000);
 setTimeout(stuPull,500);addEventListener('hashchange',()=>{if(location.hash==='#content'&&Date.now()-stu.last>8000)stuPull();});
 /* One clip at a time, with a bar. A failed one can be tried again. */
-function putFile(path,file,onp){return new Promise((ok,no)=>{const c=sbCfg(),x=new XMLHttpRequest();x.open('POST',c.supabaseUrl.replace(/\/+$/,'')+'/storage/v1/object/studio/'+path);x.setRequestHeader('apikey',c.supabaseAnonKey);x.setRequestHeader('Authorization','Bearer '+sbSess.access_token);x.setRequestHeader('Content-Type',file.type||'video/mp4');x.upload.onprogress=e=>e.lengthComputable&&onp(e.loaded/e.total);x.onload=()=>x.status<300?ok():no(new Error(x.status===413?'That clip is over 50 MB.':/quota|exceed/i.test(x.responseText)?'The storage is full. Delete old clips first.':'It did not upload. Try again.'));x.onerror=()=>no(new Error('The connection dropped. Try again.'));x.send(file);});}
+function putFile(path,file,onp){return new Promise((ok,no)=>{const c=sbCfg(),x=new XMLHttpRequest();x.open('POST',c.supabaseUrl.replace(/\/+$/,'')+'/storage/v1/object/studio/'+path);x.setRequestHeader('apikey',c.supabaseAnonKey);x.setRequestHeader('Authorization','Bearer '+sbSess.access_token);x.setRequestHeader('Content-Type',file.type||'video/mp4');x.upload.onprogress=e=>e.lengthComputable&&onp(e.loaded/e.total);x.onload=()=>x.status<300?ok():no(/quota|storage.*full/i.test(x.responseText)?Object.assign(new Error('The storage is full. Clear old clips under Connections.'),{stop:1}):new Error('It did not upload. Try again.'));x.onerror=()=>no(new Error('The connection dropped. Try again.'));x.send(file);});}
 let upLine=Promise.resolve();
 function upClips(id,files){
   const x=S.shots.find(q=>q.id===id);if(!x||!files.length)return;
   if(!sbSess){toast('Sign in first, in Settings.');return;}
   if(stu.ok===false){studioSetup();return;}
-  const big=files.find(f=>f.size>MAXUP);if(big){stu.up[id]={err:`${big.name} is ${Math.round(big.size/1048576)} MB. The most is 50 MB. On your iPhone: Settings, Camera, Record Video, choose 1080p at 30 fps.`};render();return;}
-  stu.up[id]={pct:0,n:files.length};render();
+  stu.up[id]={pct:0,say:'Uploading',n:files.length};render();
+  const tell=(say,pct)=>{const u=stu.up[id];if(!u)return;u.say=say;u.pct=Math.min(100,Math.round(pct*100));document.querySelectorAll(`[data-up="${CSS.escape(id)}"]`).forEach(e=>{e.style.setProperty('--p',u.pct+'%');e.textContent=say+' '+u.pct+'%';});};
   upLine=upLine.then(async()=>{
+    let wake=null;try{wake=await navigator.wakeLock.request('screen');}catch(e){}
     try{
-      for(let i=0;i<files.length;i++){const f=files[i],ext=(f.name.match(/\.(\w{2,4})$/)||[,'mp4'])[1].toLowerCase(),path=`${sbSess.uid}/clips/${id.replace(/[^\w-]/g,'')}-${uid()}.${ext}`;
-        if(sbSess.expires_at*1000-Date.now()<3e5)await sbRefresh();
-        await putFile(path,f,q=>{const u=stu.up[id];if(!u)return;u.pct=Math.round((i+q)/files.length*100);document.querySelectorAll(`[data-up="${CSS.escape(id)}"]`).forEach(e=>{e.style.setProperty('--p',u.pct+'%');e.textContent='Uploading '+u.pct+'%';});});
-        const s=S.shots.find(q=>q.id===id);if(s){s.files=shotFiles(s).concat({p:path,n:f.name.slice(0,80),s:f.size});s.done=true;}
+      for(let i=0;i<files.length;i++){const raw=files[i],nth=files.length>1?`${i+1} of ${files.length}: `:'',f=await shrink(raw,q=>tell(nth+'Preparing',q));
+        const used=S.shots.flatMap(shotFiles).reduce((n,x)=>n+(x.s||0),0);if(used+f.size>ROOM)throw new Error(`There is no room for this one: it is ${Math.round(f.size/1e6)} MB and your clips already use ${Math.round(used/1e6)} of 1,000 MB. Clear old clips under Connections.`);
+        const ext=(f.name.match(/\.(\w{2,4})$/)||[,'mp4'])[1].toLowerCase(),base=`${sbSess.uid}/clips/${id.replace(/[^\w-]/g,'')}-${uid()}.${ext}`,n=Math.max(1,Math.ceil(f.size/PIECE)),parts=[];
+        for(let k=0;k<n;k++){const bit=n>1?f.slice(k*PIECE,Math.min(f.size,(k+1)*PIECE),'application/octet-stream'):f,path=n>1?`${base}.part${k+1}`:base;
+          for(let go=1;;go++){try{if(sbSess.expires_at*1000-Date.now()<3e5)await sbRefresh();await putFile(path,bit,q=>tell(nth+'Uploading',(k*PIECE+q*bit.size)/f.size));break;}catch(e){if(go===3||e.stop){if(parts.length)sbFetch('/storage/v1/object/studio',{method:'DELETE',body:JSON.stringify({prefixes:parts})}).catch(()=>{});throw e;}await new Promise(z=>setTimeout(z,1500*go));}}
+          parts.push(path);}
+        const s=S.shots.find(q=>q.id===id);if(s){s.files=shotFiles(s).concat({p:parts[0],n:raw.name.slice(0,80),s:f.size,...(n>1?{parts}:{})});s.done=true;}
       }
       delete stu.up[id];commit();toast('Uploaded');
       for(const v of S.videos.filter(v=>v.stage==='film'&&v.date&&(v.shots||[]).includes(id)))if(clipsOf(v).every(c=>shotFiles(c).length)&&!jobOf(v))await stuEdit(v.id);
-    }catch(e){stu.up[id]={err:e.message};render();}
+    }catch(e){stu.up[id]={err:e.message};commit();}finally{try{wake&&wake.release();}catch(e){}}
   });
 }
+/* Big clips are made smaller on the phone first: 1080p, 30 pictures a second, sound untouched. Anything unusual (HDR colour, a phone that cannot do it, a result that does not match) goes up exactly as it was filmed. */
+async function shrink(file,onp){
+  if(file.size<=PIECE||!/^video\/|^$/.test(file.type)||!window.VideoEncoder)return file;
+  let conv,dog;
+  try{
+    const M=await import('./studio/mediabunny.js'),input=new M.Input({source:new M.BlobSource(file),formats:M.ALL_FORMATS}),v=await input.getPrimaryVideoTrack(),a=await input.getPrimaryAudioTrack();
+    if(!v||await v.hasHighDynamicRange()||!await v.canDecode())return file;
+    const w=await v.getDisplayWidth(),h=await v.getDisplayHeight(),len=await input.computeDuration(),k=Math.min(1,1080/Math.min(w,h)),rate=12e6;
+    if(!(len>0)||rate*len/8>file.size*.7)return file;
+    const even=n=>Math.round(n*k/2)*2,out=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target:new M.BufferTarget()}),fps=(await v.computePacketStats(120)).averagePacketRate,codec=await M.getFirstEncodableVideoCodec(['avc','hevc','vp9'],{width:even(w),height:even(h),bitrate:rate});
+    if(!codec)return file;
+    conv=await M.Conversion.init({input,output:out,tracks:'primary',video:{width:even(w),height:even(h),fit:'fill',codec,bitrate:rate,...(fps>31?{frameRate:30}:{})}});
+    if(!conv.isValid||conv.discardedTracks.some(d=>d.track===v||d.track===a))return file;
+    let seen=Date.now(),stuck=false;conv.onProgress=q=>{seen=Date.now();onp(q);};onp(0);
+    dog=setInterval(()=>{if(document.hidden)seen=Date.now();else if(Date.now()-seen>25000){stuck=true;conv.cancel();}},1000);
+    await Promise.race([conv.execute(),new Promise((_,no)=>{const t=setInterval(()=>{if(stuck){clearInterval(t);no(new Error('stuck'));}else if(conv.state!=='executing'&&conv.state!=='idle')clearInterval(t);},500);})]);
+    const b=new Blob([out.target.buffer],{type:'video/mp4'}),chk=new M.Input({source:new M.BlobSource(b),formats:M.ALL_FORMATS});
+    if(b.size>=file.size||Math.abs(await chk.computeDuration()-len)>.5||!!a!==!!await chk.getPrimaryAudioTrack())return file;
+    return new File([b],file.name.replace(/\.\w+$/,'')+'.mp4',{type:'video/mp4'});
+  }catch(e){return file;}finally{clearInterval(dog);}
+}
 async function stuEdit(id,note){
-  const v=S.videos.find(x=>x.id===id);if(!v)return;const clips=clipsOf(v).flatMap(c=>shotFiles(c).map(f=>({t:c.t,how:c.how,path:f.p})));
+  const v=S.videos.find(x=>x.id===id);if(!v)return;const clips=clipsOf(v).flatMap(c=>shotFiles(c).flatMap((f,i)=>(f.parts||[f.p]).map((path,k,A)=>({t:A.length>1?`PIECE ${k+1} of ${A.length} of take ${i+1}: ${c.t}`:c.t,how:c.how,path}))));
+  if(clips.length>20){toast('That is too much film for one video. Take a clip out and try again.');return;}
   try{stu.busy=id;render();await stuCall({do:'edit',note:note||'',video:{id:v.id,t:v.t,hook:v.hook,script:v.script,look:v.look,caption:v.caption},clips});const q=S.videos.find(x=>x.id===id);if(q){q.stage='edit';commit();}toast('Editing started');}
   catch(e){toast(e.message);}finally{stu.busy='';await stuPull();render();}
 }
@@ -2359,7 +2385,7 @@ function vidState(v){
   return got?[1,`${got} of ${cl.length} uploaded`,'']:[0,'',''];
 }
 function vidBar(v){const[n,t,c,why]=vidState(v);return n?`<div class="vbar" role="img" aria-label="${esc(t)}">${['Clips','Editing','Finished','Scheduled','Posted'].map((l,i)=>`<i class="${i<n-(working(v)?1:0)?'on':i===n-1&&working(v)?'go':''}"><small>${l}</small></i>`).join('')}</div><p class="vsay ${c}">${esc(t)}${why?`<small>${esc(why)}</small>`:''}</p>`:'';}
-function upBit(x){const u=stu.up[x.id],n=shotFiles(x).length;return u&&!u.err?`<span class="upb" data-up="${esc(x.id)}" style="--p:${u.pct}%">Uploading ${u.pct}%</span>`:`<label class="btn sm ${n?'ghost':''} upl">${n?'Add another take':'Upload'}<input type="file" accept="video/*,audio/*,image/*,.mov,.m4a" multiple data-upin="${esc(x.id)}" aria-label="Upload: ${esc(x.t)}"></label>`;}
+function upBit(x){const u=stu.up[x.id],n=shotFiles(x).length;return u&&!u.err?`<span class="upb" data-up="${esc(x.id)}" style="--p:${u.pct}%">${esc(u.say)} ${u.pct}%</span>`:`<label class="btn sm ${n?'ghost':''} upl">${n?'Add another take':'Upload'}<input type="file" accept="video/*,audio/*,image/*,.mov,.m4a" multiple data-upin="${esc(x.id)}" aria-label="Upload: ${esc(x.t)}"></label>`;}
 function finalBox(v){
   if(!v.final)return'';const src=finalSrc(v),b=booked(v),mv=b&&Math.abs(Date.parse(jobOf(v).post_at)-whenOf(v))>3e4,busy=stu.busy===v.id;
   return `<div class="fin"><h4>Finished video</h4>${src?`<video controls playsinline preload="metadata" src="${esc(src)}"></video>`:'<div class="vwait">Opening the video.</div>'}
@@ -2397,15 +2423,15 @@ addEventListener('beforeunload',e=>{if(upBusy())e.preventDefault();});
 /* What is connected, in plain words. */
 async function studioSetup(){
   const dlg=$('#dlg');if(dlg.open)dlg.close();const row=(ok,t,s)=>`<li class="${ok?'ok':''}"><b>${ok?'✓ ':''}${t}</b><small>${s}</small></li>`;
-  const draw=(a,err)=>{const nets=a&&a.nets||[];dlg.innerHTML=`<form class="dform how" method="dialog"><h2>Connections</h2>${err?`<p class="sub">${esc(err)}</p>`:''}<ul class="setl">${row(!!sbSess,'Signed in',sbSess?'Your clips stay in your own private storage.':'Sign in under Settings first.')}${row(!!a,'Uploads',a?'Ready.':'Not set up yet. Claude will walk you through it.')}${row(a&&a.edit,'Automatic editing',a&&a.edit?'Starts when a video has all its clips.':'Not connected yet.')}${NETS.map(([k,l])=>row(nets.some(n=>n.net===k),l,nets.some(n=>n.net===k)?'Posts as '+esc(nets.find(n=>n.net===k).name):'Not connected yet.')).join('')}${row(false,'Storage',`Your raw clips use ${mb(S.shots)} MB. The free space is 1,000 MB, finished videos included.`)}</ul>${oldClips().length?`<button type="button" class="btn sm ghost" style="white-space:normal;height:auto;max-width:100%" data-act="clearClips">Clear ${mb(oldClips())} MB of clips from posted videos</button>`:''}<div class="dacts"><span class="sp"></span><button type="submit" class="btn pri">Close</button></div></form>`;};
+  const draw=(a,err)=>{const nets=a&&a.nets||[];dlg.innerHTML=`<form class="dform how" method="dialog"><h2>Connections</h2>${err?`<p class="sub">${esc(err)}</p>`:''}<ul class="setl">${row(!!sbSess,'Signed in',sbSess?'Your clips stay in your own private storage.':'Sign in under Settings first.')}${row(!!a,'Uploads',a?'Ready.':'Not set up yet. Claude will walk you through it.')}${row(a&&a.edit,'Automatic editing',a&&a.edit?'Starts when a video has all its clips.':'Not connected yet.')}${NETS.map(([k,l])=>row(nets.some(n=>n.net===k),l,nets.some(n=>n.net===k)?'Posts as '+esc(nets.find(n=>n.net===k).name):'Not connected yet.')).join('')}${row(false,'Storage',`Your raw clips use ${mb(S.shots)} MB. The free space is 1,000 MB, finished videos included.`)}</ul>${oldClips().length?`<button type="button" class="btn sm ghost" style="white-space:normal;height:auto;max-width:100%" data-act="clearClips">Clear ${mb(oldClips())} MB of clips you no longer need</button>`:''}<div class="dacts"><span class="sp"></span><button type="submit" class="btn pri">Close</button></div></form>`;};
   draw(stu.about,sbSess?'Checking.':'');dlg.showModal();if(!sbSess)return;
   try{stu.about=await stuCall({do:'about'});stu.ok=true;if(dlg.querySelector('.setl'))draw(stu.about);stuPull();}catch(e){if(dlg.querySelector('.setl'))draw(null,e.message);}
 }
-/* Raw clips nobody needs any more: every video that uses them is already posted. */
-const oldClips=()=>S.shots.filter(x=>shotFiles(x).length&&!stu.up[x.id]&&(u=>u.length&&u.every(v=>v.stage==='posted'))(S.videos.filter(v=>(v.shots||[]).includes(x.id))));
+/* Raw clips nobody needs any more: every video that uses them is finished and scheduled, or posted. */
+const oldClips=()=>S.shots.filter(x=>shotFiles(x).length&&!stu.up[x.id]&&(u=>u.length&&u.every(v=>v.stage==='posted'||v.final&&booked(v)))(S.videos.filter(v=>(v.shots||[]).includes(x.id))));
 const mb=a=>Math.round(a.flatMap(shotFiles).reduce((n,f)=>n+(f.s||0),0)/1048576);
 async function clearClips(){
-  const L=oldClips(),paths=L.flatMap(shotFiles).map(f=>f.p);if(!paths.length)return;
+  const L=oldClips(),paths=L.flatMap(shotFiles).flatMap(f=>f.parts||[f.p]);if(!paths.length)return;
   const r=await sbFetch('/storage/v1/object/studio',{method:'DELETE',body:JSON.stringify({prefixes:paths})});
   if(!r.ok)throw new Error('The clips could not be cleared. Try again.');
   L.forEach(x=>{const q=S.shots.find(y=>y.id===x.id);if(q)q.files=shotFiles(q).filter(f=>!paths.includes(f.p));});commit();
