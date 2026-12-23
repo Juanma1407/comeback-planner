@@ -63,7 +63,56 @@ end $$;
 revoke all on function public.studio_report(uuid, text, text, text) from public;
 grant execute on function public.studio_report(uuid, text, text, text) to anon, authenticated;
 
-grant all on public.studio_owner, public.studio_jobs, public.studio_passes to service_role;
+-- What the server last read from Canvas. The app can only look.
+create table if not exists public.studio_sync(user_id uuid not null references auth.users(id) on delete cascade, kind text not null, data jsonb not null default '{}', at timestamptz not null default now(), primary key (user_id, kind));
+alter table public.studio_sync enable row level security;
+revoke all on public.studio_sync from anon, authenticated;
+grant select on public.studio_sync to authenticated;
+drop policy if exists "studio sync own" on public.studio_sync;
+create policy "studio sync own" on public.studio_sync for select to authenticated using (user_id = auth.uid());
 
--- Check: this should show your own email.
-select email as "studio belongs to" from auth.users where id in (select user_id from public.studio_owner);
+-- Phone reminders: which phones may ring, and what is coming up.
+create table if not exists public.studio_push(endpoint text primary key, user_id uuid not null default auth.uid() references auth.users(id) on delete cascade, p256dh text not null, auth text not null, made timestamptz not null default now());
+create table if not exists public.studio_reminders(user_id uuid not null default auth.uid() references auth.users(id) on delete cascade, id text not null, at timestamptz not null, title text not null, body text not null default '', url text not null default '#today', sent timestamptz, primary key (user_id, id));
+create index if not exists studio_reminders_due on public.studio_reminders(at) where sent is null;
+alter table public.studio_push enable row level security;
+alter table public.studio_reminders enable row level security;
+revoke all on public.studio_push, public.studio_reminders from anon, authenticated;
+grant select, insert, update, delete on public.studio_push, public.studio_reminders to authenticated;
+drop policy if exists "studio push own" on public.studio_push;
+create policy "studio push own" on public.studio_push for all to authenticated using (user_id = auth.uid() and public.studio_is_owner()) with check (user_id = auth.uid() and public.studio_is_owner());
+drop policy if exists "studio reminders own" on public.studio_reminders;
+create policy "studio reminders own" on public.studio_reminders for all to authenticated using (user_id = auth.uid() and public.studio_is_owner()) with check (user_id = auth.uid() and public.studio_is_owner());
+
+-- Server secrets it makes for itself. Nobody can read them from the app.
+create table if not exists public.studio_vault(name text primary key, value text not null);
+alter table public.studio_vault enable row level security;
+revoke all on public.studio_vault from anon, authenticated;
+insert into public.studio_vault values ('tick', gen_random_uuid()::text || gen_random_uuid()::text) on conflict do nothing;
+insert into public.studio_vault values ('next_pull', now()::text) on conflict do nothing;
+
+-- Once a minute: wake the server, but only when a reminder is due or the grades and views are 3 hours old.
+create or replace function public.studio_tick() returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare fresh boolean; due boolean;
+begin
+  update public.studio_vault set value = (now() + interval '3 hours')::text where name = 'next_pull' and value::timestamptz <= now();
+  fresh := found;
+  select exists (select 1 from public.studio_reminders where sent is null and at <= now() and at > now() - interval '10 minutes') into due;
+  if not (fresh or due) then return false; end if;
+  perform net.http_post(url := 'https://akzpgweheewvcglzosbs.supabase.co/functions/v1/studio',
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-tick', (select value from public.studio_vault where name = 'tick')),
+    body := jsonb_build_object('do', 'tick', 'pull', fresh), timeout_milliseconds := 60000);
+  return true;
+end $$;
+revoke all on function public.studio_tick() from public, anon, authenticated;
+do $$ begin
+  create extension if not exists pg_net;
+  create extension if not exists pg_cron;
+  perform cron.schedule('studio-tick', '* * * * *', 'select public.studio_tick()');
+exception when others then raise notice 'Timed reminders are not on yet: %', sqlerrm; end $$;
+
+grant all on public.studio_owner, public.studio_jobs, public.studio_passes, public.studio_sync, public.studio_push, public.studio_reminders, public.studio_vault to service_role;
+
+-- Check: this should show your own email, and "on" for reminders.
+select email as "studio belongs to", case when to_regnamespace('cron') is null then 'off' else 'on' end as "timed reminders" from auth.users where id in (select user_id from public.studio_owner);
