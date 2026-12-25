@@ -663,7 +663,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
   .rings{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.rings .tile{grid-column:span 2}.rings .tile:nth-child(n+4){grid-column:span 3}
   .rings .ring{width:68px!important;height:68px!important}.rings small{text-transform:none;letter-spacing:0;font-size:12px}
   .wd .nada{margin:0;text-align:left;padding:0 4px 4px}
-  .wd.past:not(.open)>:not(.dh){display:none}.wd.past{padding:4px 10px;opacity:.8}.wd.past .dh{border:0;margin:0;padding:2px 4px}.wd.past .dh b{padding:10px 0;cursor:pointer}
+  .wd.past:not(.open):not(.wsel)>:not(.dh){display:none}.wd.past{padding:4px 10px;opacity:.8}.wd.past .dh{border:0;margin:0;padding:2px 4px}.wd.past .dh b{padding:10px 0;cursor:pointer}
   .exp{grid-template-columns:minmax(0,1fr) 92px}
   .hist .meta{margin-left:4px!important}
   .step>div:last-child .amt{text-align:left}
@@ -690,6 +690,50 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 #appwrap.wait{visibility:hidden}
 .fly{position:fixed;inset:0;z-index:95;overflow:hidden;touch-action:none}.fly canvas{position:absolute;inset:0;width:100%;height:100%}.flybg{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 45%,#0e2558,#050b1a 70%)}.flybg.g{background:radial-gradient(circle at 50% 45%,#3a1a0c,#0a0504 70%)}
 .side-add{margin-top:12px;display:flex;gap:8px}.side-add .btn{flex:1;justify-content:center}.side-add .ib{width:44px;height:auto;min-height:40px;border:1px solid var(--line);border-radius:12px;color:var(--gold2)}.topbar .plus+.plus{margin-left:8px}@media (max-width:940px){.side-add{display:none}}
+/* ---------- phone layout: nothing below shows on wider screens ---------- */
+.pho,.pts{display:none!important}
+@media (max-width:640px){
+  .pho{display:revert!important}.pho.btn{display:inline-flex!important}
+  .pts{display:flex!important;margin:0 0 14px;max-width:none;width:100%}.pts button{flex:1 1 auto;min-height:42px;padding:6px 4px;font-size:13.5px;white-space:nowrap}
+  .pts i,.seg i.pho{font-style:normal;font-size:11px;font-weight:700;margin-left:5px;padding:1px 6px;border-radius:9px;background:rgba(212,175,55,.16);color:var(--gold2)}
+  .seg i.pho{display:inline-block!important}
+  .pagehead>div:first-child p{font-size:14px}
+  /* rows: the words, what they are, and one pencil beside them */
+  .item:not(.in-row):not(:has(.acts .btn)):has(>label+.meta+.acts){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center}
+  .item:not(.in-row):not(:has(.acts .btn)):has(>label+.meta+.acts)>.meta{grid-area:2/1}
+  .item:not(.in-row):not(:has(.acts .btn)):has(>label+.meta+.acts)>.acts{grid-area:1/2/3/3;align-self:center}
+  .page[data-pt]>.grid:has(>.stack){gap:0}.page[data-pt]>.grid>.stack{gap:0}.page[data-pt]>.grid>.stack>*{margin-bottom:14px}
+  .stack>.oldcd{margin-top:-8px}.oldcd .btn{border:0;min-height:36px;padding:4px 2px}.page[data-k=page-today] [data-k=c-sched]>p.sub{display:none}
+  .banners:not(.pop)>.banner:nth-child(n+3){display:none}.banners>.pho{justify-self:start;align-self:flex-start}
+  /* cards that open with a tap */
+  .pxb{position:absolute;inset:0;z-index:1;width:100%;border:0;background:none;padding:0;cursor:pointer;border-radius:18px}
+  .pxb .chev{position:absolute;right:16px;top:20px}.pop>* .pxb{bottom:auto;height:58px}.pop>* .pxb .chev,.bsum[aria-expanded=true] .chev{transform:rotate(180deg)}
+  .cls>.top,.proj>.tp{padding-right:28px}.cls .ibx,.cls>.top .ib,.proj>.tp .ib,.proj>.tp select{position:relative;z-index:2}
+  .pline{margin:6px 0 0;color:var(--mu);font-size:13.5px;line-height:1.45}.pline b{color:var(--gold2)}
+  .cls:not(.pop)>:not(.stripe):not(.top):not(.sub):not(.pline):not(.mini){display:none}
+  .cls:not(.pop) .mini .row:nth-child(n+2),.cls:not(.pop)>.top .ib,.proj:not(.pop)>.tp .ib,.proj:not(.pop)>.tp .stsel,.cls.pop>.pline,.proj.pop>.pline{display:none!important}
+  .proj:not(.pop)>:not(.tp):not(.pline){display:none}
+  .cls.pop>:not(.top):not(.stripe),.proj.pop>:not(.tp){position:relative;z-index:2}
+  /* week: a strip of days, one day at a time */
+  .wstrip{display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:0 0 14px}
+  .wstrip button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:66px;padding:9px 0 6px;border:1px solid transparent;border-radius:14px;background:none;color:var(--tx);font:inherit;cursor:pointer}
+  .wstrip small{font-size:11px;color:var(--mu)}.wstrip b{font-size:16px;font-weight:650}.wstrip span{display:flex;gap:3px;height:5px}.wstrip i{width:5px;height:5px;border-radius:50%;background:var(--c)}
+  .wstrip .now b{color:var(--gold2)}.wstrip .on{background:rgba(212,175,55,.14);border-color:var(--line)}.wstrip .on small{color:var(--gold2)}
+  [data-pt=day] .wk .wd:not(.wsel),[data-pt=day]>.legend,[data-pt=day]>.wtiles{display:none}
+  [data-pt=day] .wd.past.wsel{opacity:1;padding:14px}[data-pt=day] .wd.past.wsel .cnt{display:none}
+  [data-pt=day] .wd{min-height:180px}[data-pt=day] .wd .wb{padding:13px 14px}[data-pt=day] .wd .wb b{font-size:15.5px}[data-pt=day] .wd .wb span{font-size:13.5px}[data-pt=day] .wd .wf{font-size:14.5px}
+  /* body: today is open, other days are one line */
+  .page[data-k=page-body]>div:not([class]){display:none}.page[data-k=page-body]>.card{margin-bottom:14px}
+  .brow.fut{display:none}.brow.was:not(.pop){grid-template-areas:"d b";grid-template-columns:58px minmax(0,1fr)}.brow.was:not(.pop)>:not(.dl):not(.bsum),.brow.today .bsum,.brow.was.pop .bsum{display:none!important}
+  .bsum{grid-area:b;display:flex!important;align-items:center;justify-content:flex-end;gap:8px;min-height:44px;border:0;background:none;color:var(--mu);font:inherit;font-size:13.5px;text-align:right;cursor:pointer}
+  /* goals, content, more */
+  .page[data-k=page-goals]:not([data-pt=years])>.journey{display:none}
+  .page[data-k=page-goals]{display:flex;flex-direction:column}.page[data-k=page-goals]>*{order:3;min-width:0}.page[data-k=page-goals]>.pagehead{order:0}.page[data-k=page-goals]>.tabrow{order:1}.page[data-k=page-goals]>.journey{order:2}
+  .page[data-k=page-content]>.cst,.page[data-k=page-content]>.pagehead [data-act=loadPack],.vtabs>.btn{display:none}
+  .page[data-k=page-content]>.card{margin-bottom:12px}.pfoot{display:flex!important;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .vid:not(.open) .vf:not(:has(.pri)),.vid:not(.open)>.chips>.chip.gold:first-child,.item .txt .how:not(.pop){display:none}.vid:not(.open)>.chips{margin-bottom:0}
+  .page[data-k=page-more] .mts{grid-template-columns:repeat(3,minmax(0,1fr))}.page[data-k=page-more] .mt{align-items:center;text-align:center;justify-content:center;gap:8px;min-height:98px;padding:14px 4px}.page[data-k=page-more] .mt>span:not(.g3i){display:none}
+}
 </style>
 </head>
 <body>
@@ -1045,7 +1089,7 @@ function openEntity(name,id,preset){
     onSave(out){
       if(isNew){
         const it=Object.assign(ent.make(),preset||{},out);
-        S[ent.list].push(it);if(ent.saved)ent.saved(it,out,true);
+        S[ent.list].push(it);if(ent.saved)ent.saved(it,out,true);seeNew(name,it);
       }else{
         // Find it again: sync may have replaced the list while the form was open.
         let it=S[ent.list].find(x=>x.id===id);
@@ -1683,7 +1727,7 @@ function banners(extra,only,also){
     if(od.length||sn.length){
       const head=od.length>1?od.length+' bills are overdue':od.length?od[0].t+' is overdue':sn[0].t+' is due '+when(sn[0]);
       const rest=(od.length>1?od.map(x=>x.t+amt(x)):od.length?['Was due '+dnice(od[0].date)+amt(od[0])]:[dnice(sn[0].date)+amt(sn[0])]).concat((od.length?sn:sn.slice(1)).map(x=>x.t+' is due '+when(x)+amt(x)));
-      out.push(`<div class="banner ${od.length?'alert':''}" data-k="bn-bills"><div class="ico">$</div><div class="bt"><b>${esc(head)}</b>${rest.slice(0,3).map(t=>`<span class="bl">${esc(t)}</span>`).join('')}</div><button class="btn sm" type="button" data-act="nav" data-p="money">Open</button></div>`);
+      out.push(`<div class="banner ${od.length?'alert':''}" data-k="bn-bills"><div class="ico">$</div><div class="bt"><b>${esc(head)}</b>${rest.slice(0,3).map(t=>`<span class="bl">${esc(t)}</span>`).join('')}</div><button class="btn sm" type="button" data-act="nav" data-p="money" data-t="bills">Open</button></div>`);
     }
   }
   if(also)out.push(...also);
@@ -1702,7 +1746,29 @@ function banners(extra,only,also){
   if(want('backup')&&((le&&age>=14)||(!le&&age>=3))){
     out.push(`<div class="banner" data-k="bn-backup"><div class="ico">⇩</div><div class="bt"><b>Backup time</b><span>${le?`Last backup was ${age} days ago.`:'You have not made a backup yet.'} It takes one tap.</span></div><button class="btn sm" type="button" data-act="export">Back up</button></div>`);
   }
-  return out.length?`<div class="banners">${out.join('')}</div>`:'';
+  return out.length?`<div class="banners ${pop('bn')}">${out.join('')}${out.length>2?`<button type="button" class="pho btn sm ghost" data-act="px" data-v="bn">${ui.px.bn?'Show fewer':out.length-2+' more'}</button>`:''}</div>`:'';
+}
+
+/* ---------- phone layout ----------
+   Phones (640px and narrower) show one part of a long page at a time. Everything here is hidden on wider screens. */
+const PT={
+  today:[['plan','Plan',['.banners','.page>.banner','[data-k=c-prio]','.cds','.oldcd','[data-k=c-sched]','[data-k=fold-night]','[data-k=fold-money]']],['tasks','Tasks',['[data-k=c-tasks]']],['habits','Habits',['[data-k=c-hab]']],['film','Film',['[data-k=fold-film]']]],
+  college:[['cls','Classes',['.tiles','.clsg','[data-k=fold-flow]']],['dl','Deadlines',['.dlw']]],
+  money:[['over','Overview',['[data-k=c-cash]','.page>.tiles','[data-k=c-sav]']],['bills','Bills',['[data-k=c-bills]','[data-k=c-wk]']],['spend','Spending',['[data-k=c-spend]']],['pay','Pay',['[data-k=c-pay]','[data-k=fold-payset]','[data-k=c-side]']]],
+  body:[['log','Log',['[data-k=c-log]']],['week','Progress',['[data-k=c-glance]','[data-k=c-shape]']],['past','History',['[data-k=c-trend]','[data-k=c-hist]']]],
+  settings:[['you','You',['[data-k=c-sync]','[data-k=c-you]','[data-k=c-targets]','[data-k=c-about]']],['look','Look',['[data-k=c-theme]']],['rem','Reminders',['[data-k=c-rem]','[data-k=c-out]']],['data','Backup',['[data-k=c-backup]','[data-k=c-review]','.danger']]]
+};
+const PTNEW={bill:'bills',weekly:'bills',saving:'over',gig:'pay',income:'pay',expense:'spend',deadline:'dl',class:'cls',task:'tasks',habit:'habits',countdown:'plan',block:'plan'};
+document.head.insertAdjacentHTML('beforeend',`<style>@media (max-width:640px){${Object.entries(PT).map(([p,T])=>T.map(([t,,sel])=>sel.map(x=>x.startsWith('.page>')?`.page[data-k=page-${p}]:not([data-pt=${t}])>${x.slice(6)}`:`.page[data-k=page-${p}]:not([data-pt=${t}]) ${x}`).join(',')+'{display:none!important}').join('')).join('')}}</style>`);
+const ptOf=p=>ui.pt[p]||PT[p][0][0];
+const ptBar=(p,n={})=>`<div class="seg wide pts" data-k="pts" role="group" aria-label="Parts of this page">${PT[p].filter(t=>n[t[0]]!==false).map(([v,l])=>`<button type="button" data-act="pt" data-p="${p}" data-v="${v}" class="${ptOf(p)===v?'on':''}" aria-pressed="${ptOf(p)===v}">${l}${n[v]?`<i>${n[v]}</i>`:''}</button>`).join('')}</div>`;
+const chev='<svg viewBox="0 0 24 24" class="chev" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+const pxBtn=(k,l)=>`<button type="button" class="pho pxb" data-act="px" data-v="${k}" aria-expanded="${!!ui.px[k]}" aria-label="${l}">${chev}</button>`;
+const pop=k=>ui.px[k]?'pop':'';
+// something just added must be on screen, not behind another tab
+function seeNew(name,it){
+  const t=PTNEW[name],T=PT[ui.page];if(t&&T&&T.some(x=>x[0]===t))ui.pt[ui.page]=t;
+  if(name==='block'&&ui.page==='week')ui.wd=it.date||'all';
 }
 
 /* ---------- small shared pieces ---------- */
@@ -1802,8 +1868,10 @@ function pageToday(){
 
   const welcome=(!S.settings.welcomeDismissed)?`<div class="banner" data-k="bn-welcome"><div class="ico">★</div><div class="bt"><b>Welcome${S.settings.name?', '+esc(S.settings.name):''}.</b><span>${esc(S.settings.text.welcome||'Start with your shifts in Week, your classes in College and your bills in Money.')}</span></div><button class="btn sm" type="button" data-act="dismissWelcome">Got it</button></div>`:'';
 
-  return `<div class="page" data-k="page-today">
+  if(ui.pt.today==='film'&&!film)ui.pt.today='';
+  return `<div class="page" data-k="page-today" data-pt="${ptOf('today')}">
     <div class="hero"><div><h1>${greet}${S.settings.name?', '+esc(S.settings.name):''}.</h1><p>${dlong(now)}${S.settings.city?' · '+esc(S.settings.city):''}${xmasLine(now)}</p>${line?`<p class="nowline">${line}</p>`:''}</div>${heroRing(score)}</div>
+    ${ptBar('today',{tasks:open.length,habits:S.habits.length?hDone+'/'+S.habits.length:'',film:film?left.length:false})}
     ${welcome}${banners(firstMove(key),null,attBanners())}${postBanner()}
     <div class="grid g2">
       <div class="stack">
@@ -1816,7 +1884,7 @@ function pageToday(){
         ${card('Habits and body',habits+body,{k:'c-hab',right:`<span class="chip gold">${hDone}/${S.habits.length}</span><button class="btn sm" type="button" data-act="tog" data-v="habEdit">${ui.habEdit?'Done':'Edit'}</button>`})}
         ${film}
         ${nightCard}
-        ${fold('money','Money coming up',moneySoon+`<div class="morerow"><button class="btn sm" type="button" data-act="nav" data-p="money">Open Money</button></div>`,{open:false,sum:soon.length?`${soon.length} · ${money(soon.reduce((a,b)=>a+num(b.amount),0))}`:'None due'})}
+        ${fold('money','Money coming up',moneySoon+`<div class="morerow"><button class="btn sm" type="button" data-act="nav" data-p="money" data-t="bills">Open Money</button></div>`,{open:false,sum:soon.length?`${soon.length} · ${money(soon.reduce((a,b)=>a+num(b.amount),0))}`:'None due'})}
       </div>
     </div>
   </div>`;
@@ -1828,6 +1896,7 @@ function pageToday(){
 function pageWeek(){
   const now=NOW(),ws=addDays(weekStart(now),7*ui.weekOff),today=todayKey();
   const dates=weekDates(ws),st=weekStats(ws),T=S.settings;
+  const wsel=ui.wd==='all'||dates.includes(ui.wd)?ui.wd:ui.weekOff===0?today:'all',strip=[];
   const days=dates.map((date,i)=>{
     const bl=blocksFor(date),flags=[];
     const f=(e,id,t)=>flags.push(`<button type="button" class="wf" data-act="edit" data-e="${e}" data-id="${id}">${esc(t)}</button>`);
@@ -1841,8 +1910,9 @@ function pageWeek(){
       const attrs=b.sid?`data-act="edit" data-e="block" data-id="${b.sid}"`:`data-act="edit" data-e="class" data-id="${b.cid}"`;
       return `<button type="button" class="wb ${dn?'done':''}" style="--c:${b.color}" ${attrs}><b>${esc(b.title)}${dn?' ✓':''}</b><span>${t12(b.start)} – ${t12(b.end)}${late?' (next day)':''}</span></button>`;
     }).join('')+flags.join('');
+    strip.push(`<button type="button" data-act="wday" data-v="${date}" class="${wsel===date?'on':''} ${date===today?'now':''}" aria-pressed="${wsel===date}" aria-label="${DAYSF[i]} ${parse(date).getDate()}, ${plural(bl.length+flags.length,'thing')}"><small>${DAYS[i][0]}</small><b>${parse(date).getDate()}</b><span>${bl.map(b=>b.color).concat(flags.map(()=>'var(--gold)')).slice(0,3).map(c=>`<i style="--c:${c}"></i>`).join('')}</span></button>`);
     const n=bl.length+flags.length,past=date<today&&ui.weekOff===0,op=ui.openDay===date;
-    return `<div class="wd ${date===today?'today':''} ${past?'past':''} ${op?'open':''}" data-k="wd-${date}"><div class="dh"><b ${past?`data-act="openDay" data-v="${date}"`:''}>${DAYS[i]} <span>${parse(date).getDate()}</span>${date===today?' <em>Today</em>':''}${past?`<em class="cnt">${n?n+(op?' ▴':' ▾'):''}</em>`:''}</b><button type="button" class="ib" data-act="add" data-e="block" data-preset='${esc(JSON.stringify({date}))}' aria-label="Add a block on ${DAYSF[i]}">${svg('plus')}</button></div>${body||'<div class="nada">Free</div>'}</div>`;
+    return `<div class="wd ${date===today?'today':''} ${past?'past':''} ${op?'open':''} ${wsel===date?'wsel':''}" data-k="wd-${date}"><div class="dh"><b ${past?`data-act="openDay" data-v="${date}"`:''}>${DAYS[i]} <span>${parse(date).getDate()}</span>${date===today?' <em>Today</em>':''}${past?`<em class="cnt">${n?n+(op?' ▴':' ▾'):''}</em>`:''}</b><button type="button" class="ib" data-act="add" data-e="block" data-preset='${esc(JSON.stringify({date}))}' aria-label="Add a block on ${DAYSF[i]}">${svg('plus')}</button></div>${body||'<div class="nada">Free</div>'}</div>`;
   }).join('');
   const label=ui.weekOff===0?'This week':ui.weekOff===1?'Next week':ui.weekOff===-1?'Last week':'';
   const we=addDays(ws,6),wsTxt=`${MON[ws.getMonth()]} ${ws.getDate()} – ${MON[we.getMonth()]} ${we.getDate()}`;
@@ -1850,11 +1920,12 @@ function pageWeek(){
   const lost=S.schedule.filter(b=>!b.date&&!(b.days||[]).length);
   const rv=S.reviews.find(r=>r.id==='w-'+fmt(addDays(ws,-7)));
   const small=t=>`<span class="un"> ${t}</span>`;
-  return `<div class="page p-week" data-k="page-week">
+  return `<div class="page p-week" data-k="page-week" data-pt="${wsel==='all'?'all':'day'}">
     ${pageHead('Week',`${label?label+' · ':''}${wsTxt}`,`<div class="seg"><button type="button" data-act="weekPrev" aria-label="Previous week">‹</button><button type="button" data-act="weekNow" class="${ui.weekOff===0?'on':''}">This week</button><button type="button" data-act="weekNext" aria-label="Next week">›</button></div>${addBtn('block','Block')}<button class="btn sm" type="button" data-act="weeklyReset">Review</button>`)}
     ${ui.weekOff===0?banners('',['week']):''}
     ${rv&&rv.focus?`<div class="banner" data-k="wk-focus"><div class="ico">◎</div><div class="bt"><span>Focus for this week</span><b>${esc(rv.focus)}</b></div></div>`:''}
     ${lost.length?card('Not on your week yet',`<p class="sub" style="margin-bottom:8px">These blocks have no day, so they never showed up. Tap one to set it.</p><div class="list">${lost.map(b=>`<div class="item in-row" data-k="lb-${b.id}"><div class="lab"><span class="txt">${esc(b.title)}</span></div><div class="acts on">${ibEdit('block',b.id)}${ibDel('block',b.id)}</div></div>`).join('')}</div>`,{cls:'gap',k:'c-lost'}):''}
+    <div class="pho wstrip" data-k="wstrip">${strip.join('')}<button type="button" data-act="wday" data-v="all" class="${wsel==='all'?'on':''}" aria-pressed="${wsel==='all'}"><small>Week</small><b>All</b><span></span></button></div>
     <div class="wk">${days}</div>
     <div class="tiles wtiles">
       <div class="tile"><small>Work hours</small><b>${fh(st.workPlan)}${T.hoursTarget?small('/ ~'+T.hoursTarget):''}</b><em>${fh(st.workDone)} h worked so far</em></div>
@@ -1881,9 +1952,10 @@ function pageCollege(){
     const dls=S.deadlines.filter(d=>d.course===c.id&&!d.done).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')).slice(0,3);
     const pct=c.current===''?0:clamp(Number(c.current)/Number(c.target||90)*100),nb=safeUrl(c.notebook),cl=safeUrl(c.claude);
     const lk=(u,l)=>u?`<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${l} ${svg('open')}</a>`:'';
-    return `<section class="card cls" style="--c:${c.color}" data-k="cls-${c.id}"><div class="stripe"></div>
-      <div class="top"><div><h4>${esc(c.code)}</h4><div class="cn">${esc(c.name)}</div></div><div style="display:flex;gap:4px;align-items:center">${status}${ibEdit('class',c.id)}</div></div>
+    return `<section class="card cls ${pop(c.id)}" style="--c:${c.color}" data-k="cls-${c.id}"><div class="stripe"></div>
+      <div class="top"><div><h4>${esc(c.code)}</h4><div class="cn">${esc(c.name)}</div></div><div style="display:flex;gap:4px;align-items:center">${status}${ibEdit('class',c.id)}</div>${pxBtn(c.id,'Show or hide '+esc(c.code))}</div>
       <p class="sub" style="margin-top:6px">${when}${c.room?' · '+esc(c.room):''}</p>
+      ${c.current===''||c.current==null?'':`<p class="pho pline"><b>${fh(Number(c.current))}%</b> now, ${letter(c.current)}</p>`}
       <div class="grade"><div class="l">${letter(c.current)}</div><div class="f"><label class="fld"><span>Current %</span>${inp(`classes.@${c.id}.current`,c.current,{type:'number',ph:'—',aria:c.code+' current grade'})}</label><label class="fld"><span>Target %</span>${inp(`classes.@${c.id}.target`,c.target,{type:'number',aria:c.code+' target grade'})}</label></div></div>
       ${c.current===''||c.current==null?'':bar(pct,Number(c.current)>=Number(c.target)?'ok':'')}
       ${gradeLine(c)}
@@ -1901,15 +1973,15 @@ function pageCollege(){
   const L=S.settings.links,tool=(k,h,p,ph)=>`<div class="wf3"><h4>${h}</h4><p>${p}</p><div class="lk">${inp('settings.links.'+k,L[k],{ph,aria:h+' link'})}${safeUrl(L[k])?`<a class="ib" target="_blank" rel="noopener noreferrer" href="${esc(safeUrl(L[k]))}" aria-label="Open ${h}">${svg('open')}</a>`:''}</div></div>`;
   const flow=`<div class="tiles3">${tool('jarvis',esc(S.settings.text.jarvis||'Assistant'),'The chat you use for reminders, bills, calls and admin. Paste its web address once and the arrow opens it.','Paste the chat’s web address')}${tool('notebook','NotebookLM','Your NotebookLM home page. Each class has its own notebook link on its card above.','Paste the home page address')}${tool('claude','Claude','The chat you use for studying: hints before answers, feedback on your writing.','Paste the chat’s web address')}</div>`;
   const sw=weekStats(weekStart(NOW()));
-  return `<div class="page" data-k="page-college">
+  return `<div class="page" data-k="page-college" data-pt="${ptOf('college')}">
     ${pageHead('College',esc(S.settings.text.college||'Classes, grades and deadlines'),addBtn('class','Class'))}
-    ${canvasBar()}${S.classes.length?`<div class="tiles gap t3">
+    ${ptBar('college',{dl:S.deadlines.filter(d=>!d.done).length})}${canvasBar()}${S.classes.length?`<div class="tiles gap t3">
       <div class="tile"><small>${n==null?'Semester':n>0?'Starts in':'Semester'}</small><b>${n==null?'—':n>0?n+'<span class="un"> days</span>':'Week '+(Math.floor(-n/7)+1)}</b><em>${n==null?'set the first day':n>0?dnice(first):'keep going'}</em></div>
       <div class="tile"><small>GPA so far</small><b>${avg==null?'—':gpaNow(graded).toFixed(1)+' <span class="un">'+letter(avg)+', '+fh(avg)+'%</span>'}</b><em>${avg==null?'4.0 is the target':graded.length+' of '+S.classes.length+' graded, 4.0 is the target'}</em></div>
       <div class="tile"><small>Study this week</small><b>${fh(sw.studyDone)}<span class="un"> / ${fh(sw.studyPlan)} h</span></b><em>tick study blocks on Today</em></div>
     </div>`:''}
-    <div class="gap">${card('Deadlines',chips+`<div class="list">${dlRows}</div>`,{k:'c-dl',right:addBtn('deadline','Add')})}</div>
-    ${S.classes.length?`<div class="grid g2e gap">${cards}</div>`:`<div class="gap">${emptyBox('No classes yet','Add each class once and it fills in your week, deadlines and grade targets.',addBtn('class','Add your first class'))}</div>`}
+    <div class="gap dlw">${card('Deadlines',chips+`<div class="list">${dlRows}</div>`,{k:'c-dl',right:addBtn('deadline','Add')})}</div>
+    ${S.classes.length?`<div class="grid g2e gap clsg">${cards}</div>`:`<div class="gap clsg">${emptyBox('No classes yet','Add each class once and it fills in your week, deadlines and grade targets.',addBtn('class','Add your first class'))}</div>`}
     ${fold('flow','Study tools',flow,{sum:'Shortcuts to the apps you study with'})}
   </div>`;
 }
@@ -1984,9 +2056,9 @@ function pageMoney(){
   const setup=`<div class="row2">${f('hourlyRate','Hourly rate ($)',cfg.hourlyRate,{type:'number',ph:'e.g. 15'})}${f('hoursTarget','Weekly hours goal',cfg.hoursTarget,{type:'number'})}${f('payday','A payday',cfg.payday,{type:'date'})}${f('payWeeks','Weeks per paycheck',cfg.payWeeks,{type:'number',ph:'1 or 2'})}${f('taxPct','Tax withheld (%)',cfg.taxPct,{type:'number',ph:'e.g. 12'})}${f('paycheckNet','Usual take-home ($)',cfg.paycheckNet,{type:'number',ph:'optional'})}</div><p class="tiny" style="margin-top:10px">With weeks per paycheck set, the next payday works itself out. A usual take-home figure replaces the estimate.</p>`;
   const jobIn=S.income.filter(x=>x.src==='job').sort((a,b)=>String(b.date).localeCompare(a.date)).slice(0,3);
   const saved=S.savings.reduce((s,g)=>s+num(g.saved),0),od=unpaid.filter(b=>b.date&&b.date<key);
-  return `<div class="page" data-k="page-money">
+  return `<div class="page" data-k="page-money" data-pt="${ptOf('money')}">
     ${pageHead('Money',esc(S.settings.text.money||'Bills, weekly spending and savings'),addBtn('bill','Bill'))}
-    ${cashCard()}
+    ${ptBar('money',{bills:unpaid.length})}${cashCard()}
     <div class="tiles gap">
       <div class="tile"><small>Still to pay</small><b>${money(unpaidKnown)}</b><em>${unknown?unknown+' amount'+(unknown>1?'s':'')+' still to set':unpaid.length+' bill'+(unpaid.length===1?'':'s')}</em></div>
       <div class="tile"><small>${od.length?'Overdue':'Next due'}</small><b style="${od.length?'color:var(--bad)':''}">${od.length?money(od.reduce((a,b)=>a+num(b.amount),0)):nextBill?relDays(diffDays(key,nextBill.date)).replace('in ',''):'—'}</b><em>${od.length?esc(od.map(b=>b.t).join(', ')):nextBill?esc(nextBill.t)+' · '+money(nextBill.amount):'nothing dated'}</em></div>
@@ -2041,14 +2113,15 @@ function trendCard(){
     <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:6px"><b style="font-size:28px;color:var(--gold2)">${fmtV(last)}</b><span class="sub">this week · ${dl}</span></div>
     <div class="trendwrap"><svg class="trend" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Trend over the last ${n} weeks"><defs><linearGradient id="trg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4af37" stop-opacity=".35"/><stop offset="1" stop-color="#d4af37" stop-opacity="0"/></linearGradient></defs>${area?`<path d="${area}" fill="url(#trg)"/>`:''}${n>1?`<path class="ln" d="${line}" fill="none" stroke="#e8c85a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`:''}</svg>${pts.map((p,i)=>`<i class="tdot ${i===n-1?'last':''}" style="left:${(p[0]/W*100).toFixed(2)}%;top:${p[1].toFixed(1)}px"></i>`).join('')}</div>
     <div style="display:flex;justify-content:space-between" class="tiny"><span>${dshort(rows[0].weekStart)}</span><span>now</span></div>
-    ${n<2?'<p class="tiny" style="margin-top:8px">Do a weekly review each week and your trend line builds up here.</p>':''}`);
+    ${n<2?'<p class="tiny" style="margin-top:8px">Do a weekly review each week and your trend line builds up here.</p>':''}`,{k:'c-trend'});
 }
 function pageBody(){
   const now=NOW(),ws=addDays(weekStart(now),7*ui.bodyOff),dates=weekDates(ws),today=todayKey();
   const T=S.settings.targets,st=weekStats(ws);
   const rows=dates.map((date,i)=>{
     const b=bodyOf(date);
-    return `<div class="brow ${date===today?'today':''}" data-k="br-${date}"><div class="dl gd"><b>${DAYS[i]}</b><small>${dshort(date)}</small></div><div class="gs">${inp(`body.${date}.steps`,b.steps,{type:'number',ph:'steps',aria:DAYS[i]+' steps',cls:num(b.steps)>=T.steps?'hit':''})}</div><div class="gp">${inp(`body.${date}.protein`,b.protein,{type:'number',ph:'protein g',aria:DAYS[i]+' protein',cls:num(b.protein)>=T.proteinMin?'hit':''})}</div><div class="gz">${inp(`body.${date}.sleep`,b.sleep,{type:'number',ph:'sleep h',aria:DAYS[i]+' sleep',cls:num(b.sleep)>=T.sleep?'hit':''})}</div><label class="tgl gg"><input type="checkbox" data-set="body.${date}.gym" ${b.gym?'checked':''} aria-label="${DAYS[i]} gym"><span>Gym</span></label><label class="tgl gm"><input type="checkbox" data-set="body.${date}.muay" ${b.muay?'checked':''} aria-label="${DAYS[i]} Muay Thai"><span>Muay</span></label></div>`;
+    const bs=[num(b.steps)?num(b.steps).toLocaleString('en-US')+' steps':'',num(b.protein)?num(b.protein)+' g':'',num(b.sleep)?fh(num(b.sleep))+' h':'',b.gym?'Gym':'',b.muay?'Muay':''].filter(Boolean).join(' · ');
+    return `<div class="brow ${date===today?'today':date>today?'fut':'was'} ${pop('br-'+date)}" data-k="br-${date}"><div class="dl gd"><b>${DAYS[i]}</b><small>${dshort(date)}</small></div><div class="gs">${inp(`body.${date}.steps`,b.steps,{type:'number',ph:'steps',aria:DAYS[i]+' steps',cls:num(b.steps)>=T.steps?'hit':''})}</div><div class="gp">${inp(`body.${date}.protein`,b.protein,{type:'number',ph:'protein g',aria:DAYS[i]+' protein',cls:num(b.protein)>=T.proteinMin?'hit':''})}</div><div class="gz">${inp(`body.${date}.sleep`,b.sleep,{type:'number',ph:'sleep h',aria:DAYS[i]+' sleep',cls:num(b.sleep)>=T.sleep?'hit':''})}</div><label class="tgl gg"><input type="checkbox" data-set="body.${date}.gym" ${b.gym?'checked':''} aria-label="${DAYS[i]} gym"><span>Gym</span></label><label class="tgl gm"><input type="checkbox" data-set="body.${date}.muay" ${b.muay?'checked':''} aria-label="${DAYS[i]} Muay Thai"><span>Muay</span></label><button type="button" class="pho bsum" data-act="px" data-v="br-${date}" aria-label="Fill in ${DAYSF[i]}"><span>${bs||'Nothing logged'}</span>${chev}</button></div>`;
   }).join('');
   const pct=(v,t)=>t?clamp(v/t*100):0;
   const wsTxt=`${MON[ws.getMonth()]} ${ws.getDate()} – ${MON[addDays(ws,6).getMonth()]} ${addDays(ws,6).getDate()}`;
@@ -2062,13 +2135,13 @@ function pageBody(){
   const rings=`<div class="rings">${metrics.map(m=>`<div class="tile"><small>${m[0]}</small>${ring(m[4],84,'','sm')}<em>${m[3]}</em></div>`).join('')}</div>`;
   const hist=S.history.slice(-4).reverse();
   const histHtml=hist.length?`<div class="list">${hist.map(h=>`<div class="item hist"><div class="lab"><span class="txt"><b>${dshort(h.weekStart)}</b> week</span></div><div class="meta"><span class="chip">${h.gym} gym</span><span class="chip">${h.muay} muay</span><span class="chip">${Math.round(h.avgSteps).toLocaleString('en-US')} steps</span><span class="chip">${Math.round(h.avgProtein)} g</span><span class="chip">${fh(h.avgSleep)} h</span></div></div>`).join('')}</div>`:'<div class="empty">Your finished weeks will appear here after each weekly review.</div>';
-  return `<div class="page" data-k="page-body">
+  return `<div class="page" data-k="page-body" data-pt="${ptOf('body')}">
     ${pageHead('Body',`${ui.bodyOff===0?'This week':ui.bodyOff===-1?'Last week':wsTxt} · ${wsTxt}`,`<div class="seg"><button type="button" data-act="bodyPrev" aria-label="Previous week">‹</button><button type="button" data-act="bodyNow" class="${ui.bodyOff===0?'on':''}">This week</button><button type="button" data-act="bodyNext" aria-label="Next week">›</button></div><button class="btn" type="button" data-act="editTargets">Targets</button><button class="btn" type="button" data-act="openApp" data-v="gym-log">Gym Log</button>`)}
-    ${card('Week at a glance',rings)}
+    ${ptBar('body')}${card('Week at a glance',rings,{k:'c-glance'})}
     <div style="height:18px"></div>
-    ${card('Daily log',`<div class="brow hd"><div>Day</div><div>Steps</div><div>Protein (g)</div><div>Sleep (h)</div><div>Gym</div><div>Muay</div></div>${rows}<p class="tiny" style="margin:10px 6px 0">Green = target hit. Steps, protein and sleep tick your daily habits automatically.</p>`)}
+    ${card('Daily log',`<div class="brow hd"><div>Day</div><div>Steps</div><div>Protein (g)</div><div>Sleep (h)</div><div>Gym</div><div>Muay</div></div>${rows}<p class="tiny" style="margin:10px 6px 0">Green = target hit. Steps, protein and sleep tick your daily habits automatically.</p>`,{k:'c-log'})}
     <div style="height:18px"></div>
-    <div class="card"><div class="ch"><h3>This week’s shape</h3></div><div class="charts">
+    <div class="card" data-k="c-shape"><div class="ch"><h3>This week’s shape</h3></div><div class="charts">
       <div><div class="chtitle"><b>Steps</b><span>goal ${Number(T.steps).toLocaleString('en-US')}</span></div>${miniChart(dates,'steps',T.steps,Math.max(T.steps*1.3,...dates.map(d=>num(bodyOf(d).steps))),'goal',v=>v>=T.steps)}</div>
       <div><div class="chtitle"><b>Protein</b><span>goal ${T.proteinMin}–${T.proteinMax} g</span></div>${miniChart(dates,'protein',T.proteinMin,Math.max(T.proteinMax*1.25,...dates.map(d=>num(bodyOf(d).protein))),'goal',v=>v>=T.proteinMin)}</div>
       <div><div class="chtitle"><b>Sleep</b><span>goal ${T.sleep} h</span></div>${miniChart(dates,'sleep',T.sleep,Math.max(T.sleep*1.3,...dates.map(d=>num(bodyOf(d).sleep))),'goal',v=>v>=T.sleep)}</div>
@@ -2076,7 +2149,7 @@ function pageBody(){
     <div style="height:18px"></div>
     ${trendCard()}
     <div style="height:18px"></div>
-    ${card('Previous weeks',histHtml)}
+    ${card('Previous weeks',histHtml,{k:'c-hist'})}
   </div>`;
 }
 
@@ -2130,7 +2203,7 @@ function pageGoals(){
       <form class="addrow" data-form="addStep"><input type="hidden" name="g" value="${g.id}"><input name="t" placeholder="Add a step…" autocomplete="off" enterkeyhint="done" aria-label="New step"><button class="btn sm pri" type="submit">Add</button></form>${steps.length?`<p class="tiny" style="margin-top:8px">${dn} of ${steps.length} steps done</p>`:''}</section>`;}).join('');
     body=S.goals.length?`<div class="grid g2e">${goals}</div>`:emptyBox('No big goals yet','What does the 25-year-old you have? Start with one.',addBtn('goal','Add your first goal'));
   }else body=`<p class="sub gap">Give each year one theme and a few targets. Send a target to this month when it is time to work on it.</p><div class="stack">${[1,2,3,4,5].map(i=>yearCard(i,J)).join('')}</div>`;
-  return `<div class="page" data-k="page-goals">
+  return `<div class="page" data-k="page-goals" data-pt="${tab}">
     ${pageHead('Goals',esc(S.settings.text.goals||'Five years, one week at a time'),addBtn('goal','Goal'))}
     ${journeyCard()}
     <div class="tabrow">${segc('goalTab',tab,[['now','Now'],['goals','Big goals'],['years','5 years']])}</div>
@@ -2144,7 +2217,8 @@ function pageGoals(){
 function pageProjects(){
   const cards=S.projects.map(p=>{
     const link=safeUrl(p.link),hit=p.ctrTarget&&p.count>=p.ctrTarget;
-    return `<section class="card proj ${p.status==='Later'?'later':''}" data-k="pj-${p.id}"><div class="tp"><div><h4>${esc(p.name)}</h4><div style="margin-top:6px"><select class="stsel" data-set="projects.@${p.id}.status" aria-label="Status">${['Active','Planning','Paused','Later','Done'].map(o=>`<option ${p.status===o?'selected':''}>${o}</option>`).join('')}</select></div></div><div style="display:flex">${link?`<a class="ib" href="${esc(link)}" target="_blank" rel="noopener noreferrer" aria-label="Open link">${svg('open')}</a>`:''}${ibEdit('project',p.id)}</div></div>
+    return `<section class="card proj ${p.status==='Later'?'later':''} ${pop(p.id)}" data-k="pj-${p.id}"><div class="tp"><div><h4>${esc(p.name)}</h4><div style="margin-top:6px"><select class="stsel" data-set="projects.@${p.id}.status" aria-label="Status">${['Active','Planning','Paused','Later','Done'].map(o=>`<option ${p.status===o?'selected':''}>${o}</option>`).join('')}</select></div></div><div style="display:flex">${link?`<a class="ib" href="${esc(link)}" target="_blank" rel="noopener noreferrer" aria-label="Open link">${svg('open')}</a>`:''}${ibEdit('project',p.id)}</div>${pxBtn(p.id,'Show or hide '+esc(p.name))}</div>
+      <p class="pho pline"><b>${num(p.progress)}%</b> · ${esc(p.status)}${String(p.next||'').trim()?`<br>Next: ${esc(p.next)}`:''}</p>
       <div class="pbl"><span>Progress</span><em>${num(p.progress)}%</em></div>
       <input type="range" min="0" max="100" step="5" value="${num(p.progress)}" style="--p:${num(p.progress)}%" data-set="projects.@${p.id}.progress" aria-label="${esc(p.name)} progress">
       ${p.ctrLabel?`<div class="ctr"><div class="cl"><b>${esc(p.ctrLabel)}</b><small>this week · goal ${p.ctrTarget||'—'}</small></div><button class="rb" type="button" data-act="bump" data-path="projects.@${p.id}.count" data-d="-1" aria-label="Minus one">−</button><div class="v" style="${hit?'color:var(--ok)':''}">${num(p.count)}</div><button class="rb" type="button" data-act="bump" data-path="projects.@${p.id}.count" data-d="1" aria-label="Plus one">+</button></div>`:''}
@@ -2291,23 +2365,24 @@ function pageSettings(){
   const dstate=ui.desktopState;
   const dbtn=(dstate==='available'||(dstate==='installed'&&ui.desktop&&ui.desktop.install.open))
     ?`<div class="set-row"><div class="lbl"><b>${dstate==='installed'?'Open the Mac app':'Install as a Mac app'}</b><span>Its own window and Dock icon, with the same synced data.</span></div><button class="btn pri" type="button" data-act="desktopInstall">${dstate==='installed'?'Open app':'Install'}</button></div>`:'';
-  return `<div class="page" data-k="page-settings">
+  return `<div class="page" data-k="page-settings" data-pt="${ptOf('settings')}">
     ${pageHead('Settings','Backup, reminders and housekeeping')}
+    ${ptBar('settings')}
     <div class="grid g2e">
       <div class="stack">
-        ${card('Sync',`<div class="set-row"><div class="lbl"><b>Status: <span class="gold">${esc(SYNC_TXT[st]||'')}</span></b><span>${esc(syncMsg)}</span>${(st==='offline'&&sync.err)?`<span style="color:var(--warn);word-break:break-word">Details: ${esc(sync.err)}</span>`:''}</div></div>${dbtn}${(!isArt()&&sbCfg())?(sbSess?`<div class="set-row"><div class="lbl"><b>Signed in</b><span>${esc(sbSess.email)}</span></div><button class="btn" type="button" data-act="signOut">Sign out</button></div>`:`<div class="set-row"><div class="lbl"><b>Sign in or create an account</b><span>Use the same email and password on every device.</span></div><button class="btn pri" type="button" data-act="signIn">Sign in</button></div>`):''}<p class="tiny" style="margin-top:8px">Only you can read your synced data. Changes made on two devices are combined. If both change the very same box, one of the two is kept.</p>`)}
-        ${card('Theme',`<div class="set-row col"><div class="lbl"><b>Look</b><span>Switch any time — your data never changes.</span></div><div class="seg"><button type="button" class="${cfg.theme==='christmas'?'on':''}" data-act="theme" data-v="christmas">🎄 Christmas</button><button type="button" class="${cfg.theme!=='christmas'?'on':''}" data-act="theme" data-v="classic">Classic gold</button></div></div>${cfg.theme==='christmas'?`<div class="set-row"><div class="lbl"><b>Falling snow</b><span>Gentle snowfall over the app.</span></div>${cbx('settings.snow',cfg.snow!==false,'Falling snow')}</div><div class="set-row"><div class="lbl"><b>String lights</b><span>Twinkling lights along the top.</span></div>${cbx('settings.lights',cfg.lights!==false,'String lights')}</div>`:''}<div class="set-row"><div class="lbl"><b>3D effects</b><span>The gold ring, the 20 → 25 staircase, and flying into Gym Log and Rosette.</span></div>${cbx('settings.fx3d',cfg.fx3d!==false,'3D effects')}</div>`)}
-        ${card('About you',`<div class="row2"><label class="fld"><span>First name</span>${inp('settings.name',cfg.name,{ph:'Shown in the greeting'})}</label><label class="fld"><span>City (optional)</span>${inp('settings.city',cfg.city,{ph:'e.g. Austin, TX'})}</label></div>`)}
+        ${card('Sync',`<div class="set-row"><div class="lbl"><b>Status: <span class="gold">${esc(SYNC_TXT[st]||'')}</span></b><span>${esc(syncMsg)}</span>${(st==='offline'&&sync.err)?`<span style="color:var(--warn);word-break:break-word">Details: ${esc(sync.err)}</span>`:''}</div></div>${dbtn}${(!isArt()&&sbCfg())?(sbSess?`<div class="set-row"><div class="lbl"><b>Signed in</b><span>${esc(sbSess.email)}</span></div><button class="btn" type="button" data-act="signOut">Sign out</button></div>`:`<div class="set-row"><div class="lbl"><b>Sign in or create an account</b><span>Use the same email and password on every device.</span></div><button class="btn pri" type="button" data-act="signIn">Sign in</button></div>`):''}<p class="tiny" style="margin-top:8px">Only you can read your synced data. Changes made on two devices are combined. If both change the very same box, one of the two is kept.</p>`,{k:'c-sync'})}
+        ${card('Theme',`<div class="set-row col"><div class="lbl"><b>Look</b><span>Switch any time — your data never changes.</span></div><div class="seg"><button type="button" class="${cfg.theme==='christmas'?'on':''}" data-act="theme" data-v="christmas">🎄 Christmas</button><button type="button" class="${cfg.theme!=='christmas'?'on':''}" data-act="theme" data-v="classic">Classic gold</button></div></div>${cfg.theme==='christmas'?`<div class="set-row"><div class="lbl"><b>Falling snow</b><span>Gentle snowfall over the app.</span></div>${cbx('settings.snow',cfg.snow!==false,'Falling snow')}</div><div class="set-row"><div class="lbl"><b>String lights</b><span>Twinkling lights along the top.</span></div>${cbx('settings.lights',cfg.lights!==false,'String lights')}</div>`:''}<div class="set-row"><div class="lbl"><b>3D effects</b><span>The gold ring, the 20 → 25 staircase, and flying into Gym Log and Rosette.</span></div>${cbx('settings.fx3d',cfg.fx3d!==false,'3D effects')}</div>`,{k:'c-theme'})}
+        ${card('About you',`<div class="row2"><label class="fld"><span>First name</span>${inp('settings.name',cfg.name,{ph:'Shown in the greeting'})}</label><label class="fld"><span>City (optional)</span>${inp('settings.city',cfg.city,{ph:'e.g. Austin, TX'})}</label></div>`,{k:'c-you'})}
         ${card('Backup',`<div class="set-row"><div class="lbl"><b>Download a backup</b><span>${le?'Last backup: '+dnice(le):'No backup yet'} · saves a .json file you can keep anywhere</span></div><button class="btn pri" type="button" data-act="export">Download</button></div>
           <div class="set-row"><div class="lbl"><b>Restore from a backup</b><span>Pick a backup file. This replaces what is in the planner now (with undo).</span></div><button class="btn" type="button" data-act="import">Choose file…</button></div>
-          ${snapRows()}<p class="tiny" style="margin-top:8px">Your data lives on this device and, when signed in, in your account. Keep a backup anyway.</p>`)}
-        ${card('Weekly review',`<div class="set-row"><div class="lbl"><b>Review and start a fresh week</b><span>Keeps this week in your history, then unticks weekly goals, weekly costs and project counters.</span></div><button class="btn" type="button" data-act="weeklyReset">Review</button></div>`)}
+          ${snapRows()}<p class="tiny" style="margin-top:8px">Your data lives on this device and, when signed in, in your account. Keep a backup anyway.</p>`,{k:'c-backup'})}
+        ${card('Weekly review',`<div class="set-row"><div class="lbl"><b>Review and start a fresh week</b><span>Keeps this week in your history, then unticks weekly goals, weekly costs and project counters.</span></div><button class="btn" type="button" data-act="weeklyReset">Review</button></div>`,{k:'c-review'})}
       </div>
       <div class="stack">
         ${remindCard()}
-        ${card('Clock-out times',`<p class="sub">On days you have a shift, Today shows a reminder at these times.</p><div class="co">${co}</div>`)}
-        ${card('Targets',`<div class="set-row"><div class="lbl"><b>Fitness targets</b><span>Gym ${S.settings.targets.gym}× · Muay Thai ${S.settings.targets.muayMin}–${S.settings.targets.muayMax}× · ${Number(S.settings.targets.steps).toLocaleString('en-US')} steps · protein ${S.settings.targets.proteinMin}–${S.settings.targets.proteinMax} g · sleep ${S.settings.targets.sleep} h</span></div><button class="btn" type="button" data-act="editTargets">Edit</button></div>`)}
-        ${card('About',`<p class="sub">Comeback Planner${S.settings.name?' · built for '+esc(S.settings.name):''}.<br>Your data lives on this device and, once you sign in, syncs privately to your own account. No tracking, no ads.</p>`)}
+        ${card('Clock-out times',`<p class="sub">On days you have a shift, Today shows a reminder at these times.</p><div class="co">${co}</div>`,{k:'c-out'})}
+        ${card('Targets',`<div class="set-row"><div class="lbl"><b>Fitness targets</b><span>Gym ${S.settings.targets.gym}× · Muay Thai ${S.settings.targets.muayMin}–${S.settings.targets.muayMax}× · ${Number(S.settings.targets.steps).toLocaleString('en-US')} steps · protein ${S.settings.targets.proteinMin}–${S.settings.targets.proteinMax} g · sleep ${S.settings.targets.sleep} h</span></div><button class="btn" type="button" data-act="editTargets">Edit</button></div>`,{k:'c-targets'})}
+        ${card('About',`<p class="sub">Comeback Planner${S.settings.name?' · built for '+esc(S.settings.name):''}.<br>Your data lives on this device and, once you sign in, syncs privately to your own account. No tracking, no ads.</p>`,{k:'c-about'})}
       </div>
     </div>
     <div class="danger">${card('Danger zone',`<div class="set-row"><div class="lbl"><b>Reset everything to the starter plan</b><span>Erases all your entries. Download a backup first.</span></div><button class="btn danger" type="button" data-act="resetAll">Erase all</button></div>`)}</div>
@@ -2317,7 +2392,7 @@ function pageSettings(){
 /* =====================================================================
    APP SHELL — navigation, rendering, events
    ===================================================================== */
-const ui={page:'today',weekOff:0,bodyOff:0,monOff:0,dlFilter:'all',goalTab:'now',jTab:'days',cTab:'plan',vid:''};
+const ui={pt:{},px:{},wd:'',page:'today',weekOff:0,bodyOff:0,monOff:0,dlFilter:'all',goalTab:'now',jTab:'days',cTab:'plan',vid:''};
 /* =====================================================================
    CONTENT: ideas, scripts, clips to film, posting dates
    ===================================================================== */
@@ -2508,7 +2583,7 @@ async function clearClips(){
 }
 function shotRow(x,o={}){
   const used=S.videos.filter(v=>(v.shots||[]).includes(x.id)).length;
-  return `<div class="item ${x.done?'done':''}" data-k="${o.k||'sh'}-${x.id}"><label class="lab">${cbx(`shots.@${x.id}.done`,x.done,'Filmed: '+x.t)}<span class="txt">${o.vid&&x.roll?'<em class="rol">B-roll</em> ':''}${esc(x.t)}${x.how?`<small>${esc(x.how)}</small>`:''}${!o.vid&&used>1?`<small class="gold">Used in ${used} videos</small>`:''}${shotFiles(x).length?`<small class="okc">${plural(shotFiles(x).length,'take')} uploaded</small>`:''}${stu.up[x.id]&&stu.up[x.id].err?`<small class="badc">${esc(stu.up[x.id].err)}</small>`:''}</span></label><div class="meta">${upBit(x)}${ibEdit('shot',x.id)}${o.vid?`<button class="ib" type="button" data-act="dropShot" data-id="${x.id}" data-v="${o.vid}" aria-label="Take this clip out of the video">${svg('x')}</button>`:ibDel('shot',x.id)}</div></div>`;
+  return `<div class="item ${x.done?'done':''}" data-k="${o.k||'sh'}-${x.id}"><label class="lab">${cbx(`shots.@${x.id}.done`,x.done,'Filmed: '+x.t)}<span class="txt">${o.vid&&x.roll?'<em class="rol">B-roll</em> ':''}${esc(x.t)}${x.how?`<small class="how ${pop('how-'+x.id)}">${esc(x.how)}</small>`:''}${!o.vid&&used>1?`<small class="gold">Used in ${used} videos</small>`:''}${shotFiles(x).length?`<small class="okc">${plural(shotFiles(x).length,'take')} uploaded</small>`:''}${stu.up[x.id]&&stu.up[x.id].err?`<small class="badc">${esc(stu.up[x.id].err)}</small>`:''}</span></label><div class="meta">${x.how?`<button type="button" class="pho btn sm ghost" data-act="px" data-v="how-${x.id}" aria-expanded="${!!ui.px['how-'+x.id]}">${ui.px['how-'+x.id]?'Hide':'How to film it'}</button>`:''}${upBit(x)}${ibEdit('shot',x.id)}${o.vid?`<button class="ib" type="button" data-act="dropShot" data-id="${x.id}" data-v="${o.vid}" aria-label="Take this clip out of the video">${svg('x')}</button>`:ibDel('shot',x.id)}</div></div>`;
 }
 const sameHook=(a,b)=>{const n=t=>String(t||'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').trim().toLowerCase();return !!n(a)&&n(a)===n(b);};
 const hookWhy=v=>{const h=S.hooks.find(h=>h.why&&sameHook(h.t,v.hook));return h?`<p class="sub hwhy"><b>Why this hook:</b> ${esc(h.why)}</p>`:'';};
@@ -2762,8 +2837,9 @@ function pageContent(){
   return `<div class="page" data-k="page-content">
     ${pageHead('Content',next.length?`Next: ${esc(next[0].t)}, ${postWhen(next[0])}`:'From idea to posted',addBtn('video','Idea')+`<button type="button" class="btn sm ghost" data-act="loadPack">Load a plan</button>`)}
     <div class="grid g3 cst"><section class="card stat"><small>To film</small><b>${wkShots.length?now.length:need.length}</b><span>${wkShots.length?'this week':'clips'}</span></section><section class="card stat"><small>Ready</small><b>${by('ready').length}</b><span>videos</span></section><section class="card stat"><small>Posted</small><b>${posted}</b><span>this week</span></section></div>
-    <div class="tabrow vtabs">${segc('cTab',tab,[['plan','Videos'],['film','Clips'],['cal','Schedule'],['hooks','Results']])}<button type="button" class="btn sm ghost" data-act="howContent">How it works</button><button type="button" class="btn sm ghost" data-act="studioSetup">Connections</button></div>
+    <div class="tabrow vtabs">${segc('cTab',tab,[['plan','Videos'],['film','Clips'+((wkShots.length?now:need).length?`<i class="pho">${(wkShots.length?now:need).length}</i>`:'')],['cal','Schedule'],['hooks','Results']])}<button type="button" class="btn sm ghost" data-act="howContent">How it works</button><button type="button" class="btn sm ghost" data-act="studioSetup">Connections</button></div>
     ${body}
+    <div class="pho pfoot"><button type="button" class="btn sm ghost" data-act="howContent">How it works</button><button type="button" class="btn sm ghost" data-act="studioSetup">Connections</button><button type="button" class="btn sm ghost" data-act="loadPack">Load a plan</button></div>
   </div>`;
 }
 /* On Today only when something is due. */
@@ -2848,8 +2924,9 @@ function afterFresh(){
 }
 const hashOf=p=>p==='settings'?'prefs':p;
 const pageOf=h=>h==='prefs'?'settings':h;
-function go(p,keepScroll){
+function go(p,keepScroll,tab){
   if(!PAGES[p])p='today';
+  ui.pt[p]=tab||'';ui.wd='';
   // finish any box being typed in first, so its save cannot collide with drawing the new page
   const f=document.activeElement;if(f&&f!==document.body&&$('#main').contains(f))f.blur();
   ui.page=p;
@@ -3023,7 +3100,10 @@ const A={
     if(!await ask(`Go back to the copy from ${pre?'before the big upgrade':'the start of '+dnice(el.dataset.v)}?\n\nEverything entered since then is replaced, on your other devices too. You can undo right after.`,{ok:'Go back',danger:true}))return;
     pushUndo();const u=undoFn;S=migrate(JSON.parse(raw));saveNow();render(true);undoFn=u;toast('Earlier copy restored',true);
   },
-  nav:el=>go(el.dataset.p),
+  nav:el=>go(el.dataset.p,false,el.dataset.t),
+  pt:el=>{ui.pt[el.dataset.p]=el.dataset.v;render();},
+  px:el=>{ui.px[el.dataset.v]=!ui.px[el.dataset.v];render();},
+  wday:el=>{ui.wd=el.dataset.v;render();},
   undo:()=>doUndo(),
   weekPrev:()=>{ui.weekOff--;render();},weekNext:()=>{ui.weekOff++;render();},weekNow:()=>{ui.weekOff=0;render();},
   bodyPrev:()=>{ui.bodyOff--;render();},bodyNext:()=>{ui.bodyOff++;render();},bodyNow:()=>{ui.bodyOff=0;render();},
